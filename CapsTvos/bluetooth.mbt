@@ -69,7 +69,7 @@ fn TvOsBluetoothDriver::ensure_central(
         return None
       }
       let decl = @Objc2Runtime.ClassDecl::new(
-        tvos_next_objc_class_name("HoltTvOsBleCentralDelegate"),
+        tvos_next_objc_class_name("CapsTvOsBleCentralDelegate"),
       ).conform("CBCentralManagerDelegate")
       let decl = @CoreBluetooth.CBCentralManagerDelegate::on_did_discover_peripheral(
         decl,

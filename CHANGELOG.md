@@ -1,9 +1,15 @@
 # Changelog
 
+## 0.1.2
+
+- CapsTvos, CapsWatchos and CapsVisionos: neutral default app ids, keychain
+  services, defaults prefixes, Objective-C class names and cache paths
+  (`caps.*`, `Caps*`) instead of product-named ones.
+
 ## 0.1.1
 
 - Bump `opraying/caps` dependency to `0.1.1`.
-- Extract `CapsTvos`, `CapsWatchos`, and `CapsVisionos` native capability bundles (`tvos_cap_bundle`, `watchos_cap_bundle`, `visionos_cap_bundle`) from `holt`.
+- Extract `CapsTvos`, `CapsWatchos`, and `CapsVisionos` native capability bundles (`tvos_cap_bundle`, `watchos_cap_bundle`, `visionos_cap_bundle`).
 
 ## 0.1.0
 

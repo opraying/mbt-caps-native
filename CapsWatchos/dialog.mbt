@@ -1,5 +1,5 @@
 ///|
-/// Platform implementation of `holt/caps/dialog` (WatchOsUnsupportedDialogDriver).
+/// Platform implementation of the dialog capability (WatchOsUnsupportedDialogDriver).
 /// Wired into `NativeCapBundle` by `cap_bundle.mbt`.
 pub struct WatchOsUnsupportedDialogDriver {
   _unused : Unit

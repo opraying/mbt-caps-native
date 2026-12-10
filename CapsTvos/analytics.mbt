@@ -16,7 +16,7 @@ pub struct TvOsAnalyticsDriver {
 ///|
 pub fn TvOsAnalyticsDriver::new(
   headless~ : Bool = false,
-  defaults_prefix~ : String = "holt.analytics.tvos.",
+  defaults_prefix~ : String = "caps.analytics.tvos.",
 ) -> TvOsAnalyticsDriver {
   if headless {
     return {

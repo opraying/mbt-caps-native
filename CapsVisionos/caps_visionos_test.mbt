@@ -1,9 +1,6 @@
 ///|
 test "visionos_cap_bundle headless=true configures Headset form factor and OpticId biometrics" {
-  let bundle = @caps.visionos_cap_bundle(
-    app_id="dev.holt.vision",
-    headless=true,
-  )
+  let bundle = @caps.visionos_cap_bundle(app_id="app.vision", headless=true)
   assert_eq((bundle.core.sys_info)().platform, "visionos")
   assert_eq(bundle.device.form_factor(), @caps_device.DeviceFormFactor::Headset)
   assert_eq(

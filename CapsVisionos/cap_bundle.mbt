@@ -18,8 +18,8 @@ fn visionos_core_cap_hooks(
   device : VisionOsDeviceDriver,
   clipboard : &@caps_clipboard.ClipboardDriver,
 ) -> @caps_bundle.CoreCapHooks {
-  let kv_pref = "holt.visionos.kv.\{app_id}."
-  let kc_service = "holt.visionos.\{app_id}"
+  let kv_pref = "caps.visionos.kv.\{app_id}."
+  let kc_service = "caps.visionos.\{app_id}"
   {
     clipboard_read: fn() { clipboard.read_text() },
     clipboard_write: fn(s) { clipboard.write_text(s) },
@@ -141,7 +141,7 @@ fn visionos_core_cap_hooks(
 /// Build the unified visionOS `NativeCapBundle`.
 pub fn visionos_cap_bundle(
   headless~ : Bool = false,
-  app_id~ : String = "dev.holt.visionos",
+  app_id~ : String = "app.visionos",
   app_links~ : @caps_app_links.DeepLinkHost = @caps_app_links.DeepLinkHost::new(),
 ) -> @caps_bundle.NativeCapBundle {
   let runtime_available = is_uikit_available()

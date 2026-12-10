@@ -224,7 +224,7 @@ fn WatchOsCompanionDriver::ensure_session(
     None => {
       let s = @WatchConnectivity.WCSession::default_session()
       let decl = @Objc2Runtime.ClassDecl::new(
-        watchos_cc_next_class_name("HoltWatchWCSessionDelegate"),
+        watchos_cc_next_class_name("CapsWatchWCSessionDelegate"),
       ).conform("WCSessionDelegate")
       let decl = @WatchConnectivity.WCSessionDelegate::on_activation_did_complete_with_state(
         decl,

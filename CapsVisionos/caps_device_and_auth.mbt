@@ -149,7 +149,7 @@ pub struct VisionOsBiometricsDriver {
 ///|
 pub fn VisionOsBiometricsDriver::new(
   headless~ : Bool = false,
-  service~ : String = "holt.visionos.bio",
+  service~ : String = "caps.visionos.bio",
 ) -> VisionOsBiometricsDriver {
   let mem = if headless {
     Some(

@@ -34,7 +34,7 @@ fn WatchOsBluetoothDriver::ensure_central(
     Some(c) => Some(c)
     None => {
       let decl = @Objc2Runtime.ClassDecl::new(
-        watchos_next_class_name("HoltWatchBleCentralDelegate"),
+        watchos_next_class_name("CapsWatchBleCentralDelegate"),
       ).conform("CBCentralManagerDelegate")
       let decl = @CoreBluetooth.CBCentralManagerDelegate::on_did_discover_peripheral(
         decl,

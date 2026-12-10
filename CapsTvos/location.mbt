@@ -39,7 +39,7 @@ fn TvOsLocationDriver::ensure_manager(
       }
       let mgr = @CoreLocation.CLLocationManager::new()
       let decl = @Objc2Runtime.ClassDecl::new(
-        tvos_next_objc_class_name("HoltTvOsLocationDelegate"),
+        tvos_next_objc_class_name("CapsTvOsLocationDelegate"),
       ).conform("CLLocationManagerDelegate")
       let decl = @CoreLocation.CLLocationManagerDelegate::on_did_update_locations(
         decl,

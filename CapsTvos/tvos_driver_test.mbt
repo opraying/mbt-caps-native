@@ -18,7 +18,7 @@ test "tvOS Caches-only storage invariant and Sqlite3 routing" {
   assert_true(!docs_rerouted.contains("/Documents/"))
 
   let app_sup_rerouted = @driver.tvos_resolve_caches_path(
-    "/Users/demo/Library/Application Support/Holt/data.db",
+    "/Users/demo/Library/Application Support/App/data.db",
   )
   assert_true(app_sup_rerouted.has_prefix(caches))
   assert_true(!app_sup_rerouted.contains("/Application Support/"))

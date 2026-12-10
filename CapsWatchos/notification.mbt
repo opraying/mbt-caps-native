@@ -1,5 +1,5 @@
 ///|
-/// Platform implementation of `holt/caps/notification` (WatchOsNotificationDriver).
+/// Platform implementation of the notification capability (WatchOsNotificationDriver).
 /// Wired into `NativeCapBundle` by `cap_bundle.mbt`.
 pub struct WatchOsNotificationDriver {
   active : Map[String, Bool]

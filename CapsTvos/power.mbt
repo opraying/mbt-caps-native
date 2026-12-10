@@ -89,7 +89,7 @@ pub impl @caps_power.PowerDriver for TvOsPowerDriver with fn set_keep_awake(
         if self.system_activity is None {
           let tok = info.begin_activity_with_options(
             @Foundation.NSActivityOptions::idle_system_sleep_disabled(),
-            reason="holt-tvos-system-keep-awake",
+            reason="caps-tvos-system-keep-awake",
           )
           self.system_activity = Some(tok)
         }

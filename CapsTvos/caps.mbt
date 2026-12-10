@@ -71,7 +71,7 @@ pub struct TvOsCapBridge {
 
 ///|
 pub fn TvOsCapBridge::new(
-  app_id~ : String = "dev.holt.tvos-host",
+  app_id~ : String = "app.tvos",
   wake~ : () -> Unit = fn() { () },
 ) -> TvOsCapBridge {
   {
@@ -122,12 +122,12 @@ pub fn TvOsCapBridge::sys_cpu_count(_self : TvOsCapBridge) -> Int32 {
 
 ///|
 fn TvOsCapBridge::kv_prefix(self : TvOsCapBridge) -> String {
-  "holt.tvos.kv.\{self.app_id}."
+  "caps.tvos.kv.\{self.app_id}."
 }
 
 ///|
 fn TvOsCapBridge::kv_index_key(self : TvOsCapBridge) -> String {
-  "holt.tvos.kv.\{self.app_id}.__keys__"
+  "caps.tvos.kv.\{self.app_id}.__keys__"
 }
 
 ///|
@@ -151,7 +151,7 @@ fn TvOsCapBridge::save_kv_keys(
 
 ///|
 fn TvOsCapBridge::kc_service(self : TvOsCapBridge) -> String {
-  "holt.tvos.\{self.app_id}"
+  "caps.tvos.\{self.app_id}"
 }
 
 ///|

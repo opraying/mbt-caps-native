@@ -37,7 +37,7 @@ fn WatchOsLocationDriver::ensure_manager(
     None => {
       let mgr = @CoreLocation.CLLocationManager::new()
       let decl = @Objc2Runtime.ClassDecl::new(
-        watchos_next_class_name("HoltWatchLocationDelegate"),
+        watchos_next_class_name("CapsWatchLocationDelegate"),
       ).conform("CLLocationManagerDelegate")
       let decl = @CoreLocation.CLLocationManagerDelegate::on_did_update_locations(
         decl,

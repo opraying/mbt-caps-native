@@ -7,7 +7,7 @@
 /// (writes fail on device or are rejected by App Store Review). Every SQLite
 /// database, disk cache, and sandboxed FS root MUST route strictly under
 /// `NSCachesDirectory` (`tvos_caches_dir()`), with `NSTemporaryDirectory()` /
-/// `/tmp/holt-tvos-caches` host fallback only if `URLsForDirectory` is empty.
+/// `/tmp/caps-tvos-caches` host fallback only if `URLsForDirectory` is empty.
 
 ///|
 fn tvos_ensure_dir(path : String) -> Bool {
@@ -24,7 +24,7 @@ fn tvos_ensure_dir(path : String) -> Bool {
 /// Returns the tvOS writable Caches directory resolved from
 /// `NSFileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)`
 /// (`NSCachesDirectory`), falling back to `NSTemporaryDirectory()` /
-/// `/tmp/holt-tvos-caches` only if Foundation returns no URLs.
+/// `/tmp/caps-tvos-caches` only if Foundation returns no URLs.
 ///
 /// tvOS provides NO persistent `Documents/` or `Application Support/` storage;
 /// all SQLite files and caches MUST live under this directory.
@@ -44,20 +44,20 @@ pub fn tvos_caches_dir() -> String {
   }
   let resolved = if base != "" {
     if base.has_suffix("/") {
-      base + "holt-tvos"
+      base + "caps-tvos"
     } else {
-      base + "/holt-tvos"
+      base + "/caps-tvos"
     }
   } else {
     let tmp = @Foundation.ns_temporary_directory()
     if tmp != "" {
       if tmp.has_suffix("/") {
-        tmp + "holt-tvos-caches"
+        tmp + "caps-tvos-caches"
       } else {
-        tmp + "/holt-tvos-caches"
+        tmp + "/caps-tvos-caches"
       }
     } else {
-      "/tmp/holt-tvos-caches"
+      "/tmp/caps-tvos-caches"
     }
   }
   ignore(tvos_ensure_dir(resolved))

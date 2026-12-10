@@ -56,7 +56,7 @@ pub fn WatchOsExtensionsDriver::container_root(
     None => ()
   }
   let tmp = watchos_cc_trim_trailing_slash(@Foundation.ns_temporary_directory())
-  "\{tmp}/holt-app-group-watchos"
+  "\{tmp}/caps-app-group-watchos"
 }
 
 ///|

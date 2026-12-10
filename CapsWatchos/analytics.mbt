@@ -14,7 +14,7 @@ pub struct WatchOsAnalyticsDriver {
 
 ///|
 pub fn WatchOsAnalyticsDriver::new(
-  defaults_prefix~ : String = "holt.analytics.watchos.",
+  defaults_prefix~ : String = "caps.analytics.watchos.",
 ) -> WatchOsAnalyticsDriver {
   let defaults = @Foundation.NSUserDefaults::standard_user_defaults()
   let id_key = defaults_prefix + "app_instance_id"

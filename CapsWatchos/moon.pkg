@@ -1,5 +1,5 @@
 // Extracted pure-MoonBit watchOS native OS capability bundle over `opraying/objc2`.
-// Zero `.c` stubs, zero `holt/runtime/host`.
+// Zero `.c` stubs.
 import {
   "opraying/caps-native/CapsApple" @apple_common,
   "opraying/caps/CapBundle" @caps_bundle,

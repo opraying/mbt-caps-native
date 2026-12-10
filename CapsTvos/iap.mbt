@@ -59,7 +59,7 @@ fn TvOsIapDriver::ensure_observer(self : TvOsIapDriver) -> Unit {
     return
   }
   let decl = @Objc2Runtime.ClassDecl::new(
-    tvos_next_objc_class_name("HoltTvOsSKObserver"),
+    tvos_next_objc_class_name("CapsTvOsSKObserver"),
   ).conform("SKPaymentTransactionObserver")
   let decl = @StoreKit.SKPaymentTransactionObserver::on_updated_transactions(
     decl,
@@ -205,7 +205,7 @@ pub impl @caps_iap.IapDriver for TvOsIapDriver with fn query_products(
   let id_set = @Foundation.NSSetOf::from_array(ns_ids[:])
   let req = @StoreKit.SKProductsRequest::new_with_product_identifiers(id_set)
   let decl = @Objc2Runtime.ClassDecl::new(
-    tvos_next_objc_class_name("HoltTvOsSKProductsDelegate"),
+    tvos_next_objc_class_name("CapsTvOsSKProductsDelegate"),
   ).conform("SKProductsRequestDelegate")
   let decl = @StoreKit.SKProductsRequestDelegate::on_did_receive_response(
     decl,

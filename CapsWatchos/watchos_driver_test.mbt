@@ -86,7 +86,7 @@ test "watchos_cap_bundle headless=false enforces honest watchOS native boundarie
 ///|
 test "WatchOsExtensionsDriver persists all 5 WidgetKit complication families" {
   let ext = @driver.WatchOsExtensionsDriver::new(
-    storage_root_override=Some("/tmp/holt-watchos-complications-test"),
+    storage_root_override=Some("/tmp/caps-watchos-complications-test"),
   )
   assert_true(
     @caps_extensions.ExtensionsDriver::is_watch_extensions_supported(ext),
@@ -148,7 +148,7 @@ test "WatchOsExtensionsDriver persists all 5 WidgetKit complication families" {
 ///|
 test "WatchOsAnalyticsDriver persists consent and formats GA4 Measurement Protocol" {
   let analytics = @driver.WatchOsAnalyticsDriver::new(
-    defaults_prefix="holt.analytics.watchos.unit_test.",
+    defaults_prefix="caps.analytics.watchos.unit_test.",
   )
   assert_true(
     @caps_analytics.AnalyticsDriver::app_instance_id(analytics) is Some(_),

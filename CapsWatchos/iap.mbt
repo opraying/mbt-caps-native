@@ -35,7 +35,7 @@ fn WatchOsIapDriver::ensure_observer(self : WatchOsIapDriver) -> Unit {
     return
   }
   let decl = @Objc2Runtime.ClassDecl::new(
-    watchos_next_class_name("HoltWatchSKObserver"),
+    watchos_next_class_name("CapsWatchSKObserver"),
   ).conform("SKPaymentTransactionObserver")
   let decl = @StoreKit.SKPaymentTransactionObserver::on_updated_transactions(
     decl,
@@ -173,7 +173,7 @@ pub impl @caps_iap.IapDriver for WatchOsIapDriver with fn query_products(
   let id_set = @Foundation.NSSetOf::from_array(ns_ids[:])
   let req = @StoreKit.SKProductsRequest::new_with_product_identifiers(id_set)
   let decl = @Objc2Runtime.ClassDecl::new(
-    watchos_next_class_name("HoltWatchSKProductsDelegate"),
+    watchos_next_class_name("CapsWatchSKProductsDelegate"),
   ).conform("SKProductsRequestDelegate")
   let decl = @StoreKit.SKProductsRequestDelegate::on_did_receive_response(
     decl,

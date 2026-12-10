@@ -12,7 +12,7 @@
 
 ///|
 fn watchos_kv_prefix(app_id : String) -> String {
-  "holt.watchos.kv.\{app_id}."
+  "caps.watchos.kv.\{app_id}."
 }
 
 ///|
@@ -21,7 +21,7 @@ fn watchos_core_cap_hooks(
   device : WatchOsDeviceDriver,
 ) -> @caps_bundle.CoreCapHooks {
   let kv_pref = watchos_kv_prefix(app_id)
-  let kc_service = "holt.watchos.\{app_id}"
+  let kc_service = "caps.watchos.\{app_id}"
   {
     clipboard_read: fn() { "" },
     clipboard_write: fn(_s) { () },
@@ -157,7 +157,7 @@ pub fn watchos_cap_bundle(
     return { ..mem, device: watch_mem_device, app_links, }
   }
   let watch_device = WatchOsDeviceDriver::new()
-  let core = watchos_core_cap_hooks("dev.holt.watchos", watch_device)
+  let core = watchos_core_cap_hooks("app.watchos", watch_device)
   @caps_bundle.NativeCapBundle::new(
     core~,
     window_manager=WatchOsWindowManager::new(watch_device),

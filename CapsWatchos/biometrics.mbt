@@ -7,7 +7,7 @@ pub struct WatchOsBiometricsDriver {
 
 ///|
 pub fn WatchOsBiometricsDriver::new(
-  keychain_service~ : String = "holt.watchos.secrets",
+  keychain_service~ : String = "caps.watchos.secrets",
 ) -> WatchOsBiometricsDriver {
   { keychain_service, }
 }

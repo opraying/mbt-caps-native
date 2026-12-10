@@ -4,7 +4,7 @@
 
 name = "opraying/caps-native"
 
-version = "0.1.1"
+version = "0.1.2"
 
 repository = "https://github.com/opraying/mbt-caps-native"
 

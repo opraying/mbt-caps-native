@@ -1,0 +1,238 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps-native/CapsVisionos"
+
+import {
+  "opraying/caps/Analytics",
+  "opraying/caps/AppLinks",
+  "opraying/caps/Auth",
+  "opraying/caps/Background",
+  "opraying/caps/Biometrics",
+  "opraying/caps/Camera",
+  "opraying/caps/CapBundle",
+  "opraying/caps/Clipboard",
+  "opraying/caps/Compliance",
+  "opraying/caps/Crypto",
+  "opraying/caps/Db",
+  "opraying/caps/Device",
+  "opraying/caps/Diagnostics",
+  "opraying/caps/Discovery",
+  "opraying/caps/Extensions",
+  "opraying/caps/Health",
+  "opraying/caps/Iap",
+  "opraying/caps/Maps",
+  "opraying/caps/Nfc",
+  "opraying/caps/Permissions",
+  "opraying/caps/Pim",
+  "opraying/caps/Power",
+  "opraying/caps/PrintPdf",
+  "opraying/caps/Process",
+  "opraying/caps/Push",
+  "opraying/caps/Recorder",
+  "opraying/caps/Share",
+  "opraying/caps/Terminal",
+  "opraying/caps/Window",
+  "opraying/objc2/Objc2Runtime",
+  "opraying/objc2/Sqlite3",
+}
+
+// Values
+pub fn is_uikit_available() -> Bool
+
+pub fn observe_visionos_lifecycle((@Power.PowerLifecycleEvent) -> Unit) -> Array[@Objc2Runtime.Subscription]
+
+pub fn visionos_cap_bundle(headless? : Bool, app_id? : String, app_links? : @AppLinks.DeepLinkHost) -> @CapBundle.NativeCapBundle
+
+// Errors
+
+// Types and methods
+pub struct VisionOsAnalyticsDriver {
+  // private fields
+}
+pub fn VisionOsAnalyticsDriver::new(headless? : Bool) -> Self
+pub impl @Analytics.AnalyticsDriver for VisionOsAnalyticsDriver
+
+pub struct VisionOsAuthDriver {
+  // private fields
+}
+pub fn VisionOsAuthDriver::new(headless? : Bool) -> Self
+pub impl @Auth.AuthDriver for VisionOsAuthDriver
+
+pub struct VisionOsBiometricsDriver {
+  // private fields
+}
+pub fn VisionOsBiometricsDriver::new(headless? : Bool, service? : String) -> Self
+pub impl @Biometrics.BiometricDriver for VisionOsBiometricsDriver
+
+pub struct VisionOsClipboardDriver {
+  // private fields
+}
+pub fn VisionOsClipboardDriver::new(headless? : Bool) -> Self
+pub impl @Clipboard.ClipboardDriver for VisionOsClipboardDriver
+
+pub struct VisionOsComplianceDriver {
+  // private fields
+}
+pub fn VisionOsComplianceDriver::new(headless? : Bool) -> Self
+pub impl @Compliance.ComplianceDriver for VisionOsComplianceDriver
+
+pub struct VisionOsCryptoDriver {
+  // private fields
+}
+pub fn VisionOsCryptoDriver::new() -> Self
+pub impl @Crypto.CryptoDriver for VisionOsCryptoDriver
+
+pub struct VisionOsDeviceDriver {
+  // private fields
+}
+pub fn VisionOsDeviceDriver::new(headless? : Bool) -> Self
+pub impl @Device.DeviceDriver for VisionOsDeviceDriver
+
+pub struct VisionOsDiagnosticsDriver {
+  // private fields
+}
+pub fn VisionOsDiagnosticsDriver::new(headless? : Bool) -> Self
+pub impl @Diagnostics.DiagnosticsDriver for VisionOsDiagnosticsDriver
+
+pub struct VisionOsIapDriver {
+  // private fields
+}
+pub fn VisionOsIapDriver::new(headless? : Bool) -> Self
+pub impl @Iap.IapDriver for VisionOsIapDriver
+
+pub struct VisionOsPermissionDriver {
+  // private fields
+}
+pub fn VisionOsPermissionDriver::new(headless? : Bool) -> Self
+pub impl @Permissions.PermissionDriver for VisionOsPermissionDriver
+
+pub struct VisionOsPowerDriver {
+  // private fields
+}
+pub fn VisionOsPowerDriver::new(headless? : Bool) -> Self
+pub fn VisionOsPowerDriver::notify_lifecycle(Self, @Power.PowerLifecycleEvent) -> Unit
+pub impl @Power.PowerDriver for VisionOsPowerDriver
+
+pub struct VisionOsPushDriver {
+  // private fields
+}
+pub fn VisionOsPushDriver::new(headless? : Bool) -> Self
+pub impl @Push.PushDriver for VisionOsPushDriver
+
+pub struct VisionOsSingleInstanceDriver {
+  // private fields
+}
+pub fn VisionOsSingleInstanceDriver::new() -> Self
+pub impl @AppLinks.SingleInstanceDriver for VisionOsSingleInstanceDriver
+
+pub struct VisionOsSqliteConn {
+  db : @Sqlite3.Database
+  mut closed : Bool
+}
+pub impl @Db.SqliteConn for VisionOsSqliteConn
+
+pub struct VisionOsSqliteDriver {
+  // private fields
+}
+pub fn VisionOsSqliteDriver::new() -> Self
+pub impl @Db.SqliteDriver for VisionOsSqliteDriver
+
+pub struct VisionOsSqliteStmt {
+  conn : VisionOsSqliteConn
+  stmt : @Sqlite3.Statement
+  mut finalized : Bool
+}
+pub impl @Db.PreparedStmt for VisionOsSqliteStmt
+
+pub struct VisionOsUnsupportedBackgroundDriver {
+  // private fields
+}
+pub fn VisionOsUnsupportedBackgroundDriver::new() -> Self
+pub impl @Background.BackgroundDriver for VisionOsUnsupportedBackgroundDriver
+
+pub struct VisionOsUnsupportedCameraDriver {
+  // private fields
+}
+pub fn VisionOsUnsupportedCameraDriver::new() -> Self
+pub impl @Camera.CameraDriver for VisionOsUnsupportedCameraDriver
+
+pub struct VisionOsUnsupportedDiscoveryDriver {
+  // private fields
+}
+pub fn VisionOsUnsupportedDiscoveryDriver::new() -> Self
+pub impl @Discovery.DiscoveryDriver for VisionOsUnsupportedDiscoveryDriver
+
+pub struct VisionOsUnsupportedExtensionsDriver {
+  // private fields
+}
+pub fn VisionOsUnsupportedExtensionsDriver::new() -> Self
+pub impl @Extensions.ExtensionsDriver for VisionOsUnsupportedExtensionsDriver
+
+pub struct VisionOsUnsupportedHealthDriver {
+  // private fields
+}
+pub fn VisionOsUnsupportedHealthDriver::new() -> Self
+pub impl @Health.HealthDriver for VisionOsUnsupportedHealthDriver
+
+pub struct VisionOsUnsupportedLoginItemDriver {
+  // private fields
+}
+pub fn VisionOsUnsupportedLoginItemDriver::new() -> Self
+pub impl @AppLinks.LoginItemDriver for VisionOsUnsupportedLoginItemDriver
+
+pub struct VisionOsUnsupportedMapsDriver {
+  // private fields
+}
+pub fn VisionOsUnsupportedMapsDriver::new() -> Self
+pub impl @Maps.MapsDriver for VisionOsUnsupportedMapsDriver
+
+pub struct VisionOsUnsupportedNfcDriver {
+  // private fields
+}
+pub fn VisionOsUnsupportedNfcDriver::new() -> Self
+pub impl @Nfc.NfcDriver for VisionOsUnsupportedNfcDriver
+
+pub struct VisionOsUnsupportedPimDriver {
+  // private fields
+}
+pub fn VisionOsUnsupportedPimDriver::new() -> Self
+pub impl @Pim.PimDriver for VisionOsUnsupportedPimDriver
+
+pub struct VisionOsUnsupportedPrintPdfDriver {
+  // private fields
+}
+pub fn VisionOsUnsupportedPrintPdfDriver::new() -> Self
+pub impl @PrintPdf.PrintPdfDriver for VisionOsUnsupportedPrintPdfDriver
+
+pub struct VisionOsUnsupportedProcessDriver {
+  // private fields
+}
+pub fn VisionOsUnsupportedProcessDriver::new() -> Self
+pub impl @Process.ProcessDriver for VisionOsUnsupportedProcessDriver
+
+pub struct VisionOsUnsupportedPtyDriver {
+  // private fields
+}
+pub fn VisionOsUnsupportedPtyDriver::new() -> Self
+pub impl @Terminal.PtyDriver for VisionOsUnsupportedPtyDriver
+
+pub struct VisionOsUnsupportedRecorderDriver {
+  // private fields
+}
+pub fn VisionOsUnsupportedRecorderDriver::new() -> Self
+pub impl @Recorder.RecorderDriver for VisionOsUnsupportedRecorderDriver
+
+pub struct VisionOsUnsupportedShareDriver {
+  // private fields
+}
+pub fn VisionOsUnsupportedShareDriver::new() -> Self
+pub impl @Share.ShareDriver for VisionOsUnsupportedShareDriver
+
+pub struct VisionOsWindowManager {
+  // private fields
+}
+pub fn VisionOsWindowManager::new(headless? : Bool) -> Self
+pub impl @Window.WindowManagerDriver for VisionOsWindowManager
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,127 @@
+// ============================================================================
+// 4. Unified `tvos_cap_bundle` Factory
+// ============================================================================
+
+///|
+/// Builds the unified tvOS `NativeCapBundle`:
+/// - `headless == true`: mounts deterministic in-memory test drivers for
+///   supported tvOS capabilities while preserving tvOS honest platform
+///   invariants (no WebView, no Biometrics, no Companion, `DeviceFormFactor::Tv`,
+///   10-foot 60/90pt overscan safe insets).
+/// - `headless == false`: mounts real `opraying/objc2` tvOS drivers with ZERO
+///   silent `Memory*Driver` fallbacks and Caches-only (`NSCachesDirectory`)
+///   storage for SQLite and sandboxed filesystem writes.
+pub fn tvos_cap_bundle(
+  headless~ : Bool = false,
+  dirty_ref~ : Ref[Bool] = { val: false, },
+  wake_fn~ : () -> Unit = fn() { () },
+  app_links~ : @caps_app_links.DeepLinkHost = @caps_app_links.DeepLinkHost::new(),
+) -> @caps_bundle.NativeCapBundle {
+  let clipboard : &@caps_clipboard.ClipboardDriver = TvOsUnsupportedClipboardDriver::new()
+  let (core, transport_opt) : (
+    @caps_bundle.CoreCapHooks,
+    &@caps_bundle.CoreCapTransport?,
+  ) = if headless {
+    let mem_core = @caps_bundle.CoreCapHooks::memory(
+      platform="tvos",
+      arch="arm64",
+      hostname="apple-tv-headless",
+      locale="en-US",
+      os_version="tvOS",
+      cpu_count=4,
+    )
+    (mem_core, None)
+  } else {
+    let bridge = TvOsCapBridge::new(wake=wake_fn)
+    let base_core = @caps_bundle.CoreCapHooks::from_transport(
+      bridge,
+      clipboard~,
+      sys_info=fn() {
+        {
+          platform: "tvos",
+          arch: "arm64",
+          hostname: bridge.sys_hostname(),
+          locale: bridge.sys_locale(),
+          os_version: bridge.sys_os_version(),
+          cpu_count: bridge.sys_cpu_count(),
+        }
+      },
+      dirty_ref~,
+      wake_fn~,
+      enable_file_panel=false,
+    )
+    let caches_core : @caps_bundle.CoreCapHooks = {
+      ..base_core,
+      sandbox_backend: fn(root_dir) {
+        if root_dir == "" || root_dir == ":memory:" {
+          @caps_fs.mem_fs_backend()
+        } else {
+          @caps_fs.native_jailed_fs_backend(tvos_resolve_caches_path(root_dir))
+        }
+      },
+    }
+    (caches_core, Some(bridge))
+  }
+  @caps_bundle.NativeCapBundle::new(
+    core~,
+    window_manager=TvOsWindowManager::new(),
+    tray=@caps_tray.NoopTrayDriver::new(),
+    hotkeys=@caps_hotkeys.NoopHotkeyDriver::new(),
+    audio=TvOsAudioOutputDriver::new(headless~),
+    audio_codec=Some(@WebAudioApple.AppleAudioCodec::new()),
+    audio_input=Some(@caps_audio.NullAudioInputDriver::new()),
+    crypto=TvOsCryptoDriver::new(),
+    dialog=TvOsDialogDriver::new(headless~),
+    notification=@caps_desktop_io.NoopNotificationDriver::new(),
+    dnd_host=@caps_desktop_io.DndHost::new(),
+    sqlite=TvOsSqliteDriver::new(headless~),
+    pty=TvOsUnsupportedPtyDriver::new(),
+    clipboard~,
+    app_links~,
+    menu=@caps_menu.NoopMenuDriver::new(),
+    camera=TvOsUnsupportedCameraDriver::new(),
+    biometrics=TvOsBiometricsDriver::new(headless~),
+    haptics=TvOsHapticsDriver::new(headless~),
+    share=TvOsUnsupportedShareDriver::new(),
+    process=TvOsUnsupportedProcessDriver::new(),
+    netproxy=@caps_netproxy.NoopProxyResolverDriver::new(),
+    discovery=TvOsUnsupportedDiscoveryDriver::new(),
+    permissions=TvOsPermissionDriver::new(headless~),
+    single_instance=TvOsSingleInstanceDriver::new(),
+    login_item=TvOsUnsupportedLoginItemDriver::new(),
+    sensors=@caps_sensors.NoopSensorDriver::new(),
+    eyedropper=@caps_desktop_io.NoopEyedropperProvider::new(),
+    updater=@caps_updater.NoopUpdaterDriver::new(),
+    iap=TvOsIapDriver::new(headless~),
+    push=TvOsPushDriver::new(headless~),
+    location=TvOsLocationDriver::new(headless~),
+    auth=TvOsAuthDriver::new(headless~),
+    bluetooth=TvOsBluetoothDriver::new(headless~),
+    nfc=TvOsUnsupportedNfcDriver::new(),
+    power=TvOsPowerDriver::new(headless~),
+    background=TvOsUnsupportedBackgroundDriver::new(),
+    speech=TvOsSpeechDriver::new(headless~),
+    now_playing=TvOsNowPlayingDriver::new(headless~),
+    vision=TvOsVisionDriver::new(headless~),
+    gamepad=TvOsGamepadDriver::new(headless~),
+    cloud_sync=TvOsCloudSyncDriver::new(headless~),
+    diagnostics=TvOsDiagnosticsDriver::new(headless~),
+    compliance=TvOsComplianceDriver::new(headless~),
+    extensions=TvOsUnsupportedExtensionsDriver::new(),
+    recorder=TvOsUnsupportedRecorderDriver::new(),
+    launcher=@caps_desktop_io.NoopLauncherDriver::new(),
+    pim=TvOsUnsupportedPimDriver::new(),
+    health=TvOsUnsupportedHealthDriver::new(),
+    device=TvOsDeviceDriver::new(headless~),
+    print_pdf=TvOsUnsupportedPrintPdfDriver::new(),
+    gameservices=TvOsGameServicesDriver::new(headless~),
+    webrtc=TvOsUnsupportedWebRtcDriver::new(),
+    maps=TvOsUnsupportedMapsDriver::new(),
+    photos=@caps_photos.UnsupportedPhotosDriver::new(),
+    imageedit=TvOsImageEditDriver::new(headless~),
+    analytics=TvOsAnalyticsDriver::new(headless~),
+    recent_docs=@caps_desktop_io.NoopRecentDocsDriver::new(),
+    companion=@caps_companion.UnsupportedCompanionDriver::new(),
+    transport=transport_opt,
+  )
+}

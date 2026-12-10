@@ -16,7 +16,7 @@ moon check --deny-warn --target js
 case "$(uname -s)" in
   Darwin)
     echo "==> [test] native (Apple)"
-    moon test --target native -p opraying/caps-native/CapsApple -p opraying/caps-native/CapsMacos -p opraying/caps-native/CapsIos
+    moon test --target native -p opraying/caps-native/CapsApple -p opraying/caps-native/CapsMacos -p opraying/caps-native/CapsIos -p opraying/caps-native/CapsTvos -p opraying/caps-native/CapsWatchos -p opraying/caps-native/CapsVisionos
     ;;
   Linux)
     echo "==> [test] native (Linux)"

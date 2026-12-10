@@ -4,7 +4,7 @@
 
 name = "opraying/caps-native"
 
-version = "0.1.0"
+version = "0.1.1"
 
 repository = "https://github.com/opraying/mbt-caps-native"
 
@@ -19,6 +19,9 @@ keywords = [
   "android",
   "linux",
   "windows",
+  "watchos",
+  "tvos",
+  "visionos",
   "browser",
   "moonbit",
 ]
@@ -27,10 +30,10 @@ preferred_target = "native"
 
 supported_targets = "native+js"
 
-description = "Platform drivers for opraying/caps over objc2 (macOS, iOS), JNI (Android), GTK/GLib (Linux), Win32 and browser APIs, each producing a CapBundle."
+description = "Platform drivers for opraying/caps over objc2 (macOS, iOS, tvOS, watchOS, visionOS), JNI (Android), GTK/GLib (Linux), Win32 and browser APIs, each producing a CapBundle."
 
 import {
-  "opraying/caps@0.1.0",
+  "opraying/caps@0.1.1",
   "opraying/jni@0.1.13",
   "opraying/js@0.2.2",
   "opraying/linux@0.1.12",

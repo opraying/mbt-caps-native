@@ -1,0 +1,391 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps-native/CapsTvos"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/ref",
+  "opraying/caps/Analytics",
+  "opraying/caps/AppLinks",
+  "opraying/caps/Auth",
+  "opraying/caps/Background",
+  "opraying/caps/Biometrics",
+  "opraying/caps/Bluetooth",
+  "opraying/caps/Camera",
+  "opraying/caps/CapBundle",
+  "opraying/caps/Clipboard",
+  "opraying/caps/CloudSync",
+  "opraying/caps/Compliance",
+  "opraying/caps/Crypto",
+  "opraying/caps/Db",
+  "opraying/caps/DesktopIo",
+  "opraying/caps/Device",
+  "opraying/caps/Diagnostics",
+  "opraying/caps/Discovery",
+  "opraying/caps/Extensions",
+  "opraying/caps/GameServices",
+  "opraying/caps/Gamepad",
+  "opraying/caps/Haptics",
+  "opraying/caps/Health",
+  "opraying/caps/Iap",
+  "opraying/caps/ImageEdit",
+  "opraying/caps/Location",
+  "opraying/caps/Maps",
+  "opraying/caps/Nfc",
+  "opraying/caps/NowPlaying",
+  "opraying/caps/Permissions",
+  "opraying/caps/Pim",
+  "opraying/caps/Power",
+  "opraying/caps/PrintPdf",
+  "opraying/caps/Process",
+  "opraying/caps/Push",
+  "opraying/caps/Recorder",
+  "opraying/caps/Share",
+  "opraying/caps/Speech",
+  "opraying/caps/Terminal",
+  "opraying/caps/Vision",
+  "opraying/caps/WebRtc",
+  "opraying/caps/Window",
+  "opraying/objc2/Foundation",
+  "opraying/objc2/Objc2Runtime",
+  "opraying/objc2/Sqlite3",
+  "opraying/objc2/UIKit",
+  "opraying/webaudio/WebAudio",
+}
+
+// Values
+pub fn build_google_device_code_request_body(String, Array[String]) -> String
+
+pub fn is_available() -> Bool
+
+pub fn is_tvuikit_available() -> Bool
+
+pub fn is_uikit_available() -> Bool
+
+pub fn observe_tvos_lifecycle((@Power.PowerLifecycleEvent) -> Unit) -> Array[@Objc2Runtime.Subscription]
+
+pub fn parse_google_device_code_prompt(String) -> Result[(String, @Auth.DeviceCodePrompt), String]
+
+pub fn tvos_caches_dir() -> String
+
+pub fn tvos_cap_bundle(headless? : Bool, dirty_ref? : @ref.Ref[Bool], wake_fn? : () -> Unit, app_links? : @AppLinks.DeepLinkHost) -> @CapBundle.NativeCapBundle
+
+pub fn tvos_overscan_safe_area_insets() -> @Device.SafeAreaInsets
+
+pub fn tvos_resolve_caches_path(String) -> String
+
+// Errors
+
+// Types and methods
+pub struct TvOsAnalyticsDriver {
+  // private fields
+}
+pub fn TvOsAnalyticsDriver::new(headless? : Bool, defaults_prefix? : String) -> Self
+pub impl @Analytics.AnalyticsDriver for TvOsAnalyticsDriver
+
+pub struct TvOsAudioOutputDriver {
+  // private fields
+}
+pub fn TvOsAudioOutputDriver::new(headless? : Bool) -> Self
+pub impl @WebAudio.AudioOutputDriver for TvOsAudioOutputDriver
+
+pub struct TvOsAuthDriver {
+  // private fields
+}
+pub fn TvOsAuthDriver::is_google_signed_in(Self) -> Bool
+pub fn TvOsAuthDriver::new(headless? : Bool) -> Self
+pub impl @Auth.AuthDriver for TvOsAuthDriver
+
+pub struct TvOsBiometricsDriver {
+  // private fields
+}
+pub fn TvOsBiometricsDriver::keychain_delete(Self, String) -> Result[Bool, String]
+pub fn TvOsBiometricsDriver::keychain_get(Self, String) -> Result[String?, String]
+pub fn TvOsBiometricsDriver::keychain_set(Self, String, String) -> Result[Unit, String]
+pub fn TvOsBiometricsDriver::new(headless? : Bool, service? : String) -> Self
+pub impl @Biometrics.BiometricDriver for TvOsBiometricsDriver
+
+pub struct TvOsBluetoothDriver {
+  // private fields
+}
+pub fn TvOsBluetoothDriver::last_error(Self) -> String?
+pub fn TvOsBluetoothDriver::new(headless? : Bool) -> Self
+pub fn TvOsBluetoothDriver::start_peripheral_advertising(Self, String, Array[@Bluetooth.BleServiceSpec]) -> Result[Unit, String]
+pub impl @Bluetooth.BleDriver for TvOsBluetoothDriver
+
+pub struct TvOsCapBridge {
+  app_id : String
+  wake : () -> Unit
+  net_next : @ref.Ref[Int32]
+  net_completed : Array[String]
+  net_buffers : Map[Int32, Bytes]
+  net_tasks : Map[Int32, @Foundation.NSURLSessionDataTask]
+  net_last_err : @ref.Ref[String]
+  io_next : @ref.Ref[Int32]
+  io_events : Array[String]
+  io_blobs : Map[Int32, Bytes]
+  io_next_blob : @ref.Ref[Int32]
+  io_ws : Map[Int32, @Foundation.NSURLSessionWebSocketTask]
+  io_receipts : Map[Int32, String]
+  io_next_receipt : @ref.Ref[Int32]
+}
+pub fn TvOsCapBridge::new(app_id? : String, wake? : () -> Unit) -> Self
+pub fn TvOsCapBridge::sys_cpu_count(Self) -> Int32
+pub fn TvOsCapBridge::sys_hostname(Self) -> String
+pub fn TvOsCapBridge::sys_locale(Self) -> String
+pub fn TvOsCapBridge::sys_os_version(Self) -> String
+pub impl @CapBundle.CoreCapTransport for TvOsCapBridge
+
+pub struct TvOsCloudSyncDriver {
+  // private fields
+}
+pub fn TvOsCloudSyncDriver::new(headless? : Bool) -> Self
+pub impl @CloudSync.CloudSyncDriver for TvOsCloudSyncDriver
+
+pub struct TvOsComplianceDriver {
+  // private fields
+}
+pub fn TvOsComplianceDriver::new(headless? : Bool) -> Self
+pub impl @Compliance.ComplianceDriver for TvOsComplianceDriver
+
+pub struct TvOsCryptoDriver {
+  _pad : Unit
+}
+pub fn TvOsCryptoDriver::new() -> Self
+pub impl @Crypto.CryptoDriver for TvOsCryptoDriver
+
+pub struct TvOsDeviceDriver {
+  // private fields
+}
+pub fn TvOsDeviceDriver::is_idle_timer_disabled(Self) -> Bool
+pub fn TvOsDeviceDriver::new(headless? : Bool) -> Self
+pub fn TvOsDeviceDriver::screen_info(Self) -> (Double, Double, Double)
+pub fn TvOsDeviceDriver::set_idle_timer_disabled(Self, Bool) -> Bool
+pub impl @Device.DeviceDriver for TvOsDeviceDriver
+
+pub struct TvOsDiagnosticsDriver {
+  // private fields
+}
+pub fn TvOsDiagnosticsDriver::new(headless? : Bool) -> Self
+pub impl @Diagnostics.DiagnosticsDriver for TvOsDiagnosticsDriver
+
+pub struct TvOsDialogDriver {
+  headless : Bool
+  presenter_fn : () -> @UIKit.UIViewController?
+}
+pub fn TvOsDialogDriver::new(headless? : Bool, presenter_fn? : () -> @UIKit.UIViewController?) -> Self
+pub impl @DesktopIo.DialogDriver for TvOsDialogDriver
+
+pub struct TvOsGameServicesDriver {
+  // private fields
+}
+pub fn TvOsGameServicesDriver::is_gamekit_authenticated(Self) -> Bool
+pub fn TvOsGameServicesDriver::new(headless? : Bool) -> Self
+pub impl @GameServices.GameServicesDriver for TvOsGameServicesDriver
+
+pub struct TvOsGamepadDriver {
+  // private fields
+}
+pub fn TvOsGamepadDriver::new(headless? : Bool) -> Self
+pub impl @Gamepad.GamepadDriver for TvOsGamepadDriver
+
+pub struct TvOsHapticsDriver {
+  // private fields
+}
+pub fn TvOsHapticsDriver::new(headless? : Bool) -> Self
+pub impl @Haptics.HapticsDriver for TvOsHapticsDriver
+
+pub struct TvOsIapDriver {
+  // private fields
+}
+pub fn TvOsIapDriver::manage_subscriptions(Self) -> TvOsStoreSheetResult
+pub fn TvOsIapDriver::new(headless? : Bool) -> Self
+pub fn TvOsIapDriver::request_refund(Self, String) -> TvOsStoreSheetResult
+pub impl @Iap.IapDriver for TvOsIapDriver
+
+pub struct TvOsImageEditDriver {
+  // private fields
+}
+pub fn TvOsImageEditDriver::new(headless? : Bool) -> Self
+pub impl @ImageEdit.ImageEditDriver for TvOsImageEditDriver
+
+pub struct TvOsLocationDriver {
+  // private fields
+}
+pub fn TvOsLocationDriver::new(headless? : Bool) -> Self
+pub impl @Location.LocationDriver for TvOsLocationDriver
+
+pub struct TvOsNowPlayingDriver {
+  // private fields
+}
+pub fn TvOsNowPlayingDriver::new(headless? : Bool) -> Self
+pub impl @NowPlaying.NowPlayingDriver for TvOsNowPlayingDriver
+
+pub struct TvOsPermissionDriver {
+  // private fields
+}
+pub fn TvOsPermissionDriver::new(headless? : Bool) -> Self
+pub impl @Permissions.PermissionDriver for TvOsPermissionDriver
+
+pub struct TvOsPowerDriver {
+  // private fields
+}
+pub fn TvOsPowerDriver::new(headless? : Bool) -> Self
+pub impl @Power.PowerDriver for TvOsPowerDriver
+
+pub struct TvOsPushDriver {
+  // private fields
+}
+pub fn TvOsPushDriver::new(headless? : Bool) -> Self
+pub fn TvOsPushDriver::notify_push_token(Self, String) -> Unit
+pub fn TvOsPushDriver::notify_push_token_data(Self, @Foundation.NSData) -> Unit
+pub fn TvOsPushDriver::notify_push_token_error(Self, String) -> Unit
+pub impl @Push.PushDriver for TvOsPushDriver
+
+pub struct TvOsSingleInstanceDriver {
+  _pad : Unit
+}
+pub fn TvOsSingleInstanceDriver::new() -> Self
+pub impl @AppLinks.SingleInstanceDriver for TvOsSingleInstanceDriver
+
+pub struct TvOsSpeechDriver {
+  // private fields
+}
+pub fn TvOsSpeechDriver::new(headless? : Bool) -> Self
+pub impl @Speech.SpeechDriver for TvOsSpeechDriver
+
+pub struct TvOsSqliteConn {
+  db : @Sqlite3.Database
+  // private fields
+}
+pub impl @Db.SqliteConn for TvOsSqliteConn
+
+pub struct TvOsSqliteDriver {
+  // private fields
+}
+pub fn TvOsSqliteDriver::new(headless? : Bool) -> Self
+pub impl @Db.SqliteDriver for TvOsSqliteDriver
+
+pub struct TvOsSqliteStmt {
+  conn : TvOsSqliteConn
+  stmt : @Sqlite3.Statement
+  mut finalized : Bool
+}
+pub impl @Db.PreparedStmt for TvOsSqliteStmt
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TvOsStoreSheetResult {
+  Presented
+  Unavailable(String)
+}
+
+pub struct TvOsUnsupportedBackgroundDriver {
+  _pad : Unit
+}
+pub fn TvOsUnsupportedBackgroundDriver::new() -> Self
+pub impl @Background.BackgroundDriver for TvOsUnsupportedBackgroundDriver
+
+pub struct TvOsUnsupportedCameraDriver {
+  _pad : Unit
+}
+pub fn TvOsUnsupportedCameraDriver::new() -> Self
+pub impl @Camera.CameraDriver for TvOsUnsupportedCameraDriver
+
+pub struct TvOsUnsupportedClipboardDriver {
+  _pad : Unit
+}
+pub fn TvOsUnsupportedClipboardDriver::new() -> Self
+pub impl @Clipboard.ClipboardDriver for TvOsUnsupportedClipboardDriver
+
+pub struct TvOsUnsupportedDiscoveryDriver {
+  _pad : Unit
+}
+pub fn TvOsUnsupportedDiscoveryDriver::new() -> Self
+pub impl @Discovery.DiscoveryDriver for TvOsUnsupportedDiscoveryDriver
+
+pub struct TvOsUnsupportedExtensionsDriver {
+  _pad : Unit
+}
+pub fn TvOsUnsupportedExtensionsDriver::new() -> Self
+pub impl @Extensions.ExtensionsDriver for TvOsUnsupportedExtensionsDriver
+
+pub struct TvOsUnsupportedHealthDriver {
+  _pad : Unit
+}
+pub fn TvOsUnsupportedHealthDriver::new() -> Self
+pub impl @Health.HealthDriver for TvOsUnsupportedHealthDriver
+
+pub struct TvOsUnsupportedLoginItemDriver {
+  _pad : Unit
+}
+pub fn TvOsUnsupportedLoginItemDriver::new() -> Self
+pub impl @AppLinks.LoginItemDriver for TvOsUnsupportedLoginItemDriver
+
+pub struct TvOsUnsupportedMapsDriver {
+  _pad : Unit
+}
+pub fn TvOsUnsupportedMapsDriver::new() -> Self
+pub impl @Maps.MapsDriver for TvOsUnsupportedMapsDriver
+
+pub struct TvOsUnsupportedNfcDriver {
+  _pad : Unit
+}
+pub fn TvOsUnsupportedNfcDriver::new() -> Self
+pub impl @Nfc.NfcDriver for TvOsUnsupportedNfcDriver
+
+pub struct TvOsUnsupportedPimDriver {
+  _pad : Unit
+}
+pub fn TvOsUnsupportedPimDriver::new() -> Self
+pub impl @Pim.PimDriver for TvOsUnsupportedPimDriver
+
+pub struct TvOsUnsupportedPrintPdfDriver {
+  _pad : Unit
+}
+pub fn TvOsUnsupportedPrintPdfDriver::new() -> Self
+pub impl @PrintPdf.PrintPdfDriver for TvOsUnsupportedPrintPdfDriver
+
+pub struct TvOsUnsupportedProcessDriver {
+  _pad : Unit
+}
+pub fn TvOsUnsupportedProcessDriver::new() -> Self
+pub impl @Process.ProcessDriver for TvOsUnsupportedProcessDriver
+
+pub struct TvOsUnsupportedPtyDriver {
+  _pad : Unit
+}
+pub fn TvOsUnsupportedPtyDriver::new() -> Self
+pub impl @Terminal.PtyDriver for TvOsUnsupportedPtyDriver
+
+pub struct TvOsUnsupportedRecorderDriver {
+  _pad : Unit
+}
+pub fn TvOsUnsupportedRecorderDriver::new() -> Self
+pub impl @Recorder.RecorderDriver for TvOsUnsupportedRecorderDriver
+
+pub struct TvOsUnsupportedShareDriver {
+  _pad : Unit
+}
+pub fn TvOsUnsupportedShareDriver::new() -> Self
+pub impl @Share.ShareDriver for TvOsUnsupportedShareDriver
+
+pub struct TvOsUnsupportedWebRtcDriver {
+  _pad : Unit
+}
+pub fn TvOsUnsupportedWebRtcDriver::new() -> Self
+pub impl @WebRtc.WebRtcDriver for TvOsUnsupportedWebRtcDriver
+
+pub struct TvOsVisionDriver {
+  // private fields
+}
+pub fn TvOsVisionDriver::new(headless? : Bool) -> Self
+pub impl @Vision.VisionDriver for TvOsVisionDriver
+
+pub struct TvOsWindowManager {
+  _pad : Unit
+}
+pub fn TvOsWindowManager::new() -> Self
+pub impl @Window.WindowManagerDriver for TvOsWindowManager
+
+// Type aliases
+
+// Traits

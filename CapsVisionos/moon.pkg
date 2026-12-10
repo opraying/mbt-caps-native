@@ -1,0 +1,72 @@
+import {
+  "opraying/caps-native/CapsApple" @apple_common,
+  "opraying/caps/CapBundle" @caps_bundle,
+  "opraying/caps/Analytics" @caps_analytics,
+  "opraying/caps/AppLinks" @caps_app_links,
+  "opraying/caps/Audio" @caps_audio,
+  "opraying/caps/Auth" @caps_auth,
+  "opraying/caps/Background" @caps_background,
+  "opraying/caps/Biometrics" @caps_biometrics,
+  "opraying/caps/Camera" @caps_camera,
+  "opraying/caps/Clipboard" @caps_clipboard,
+  "opraying/caps/Companion" @caps_companion,
+  "opraying/caps/Compliance" @caps_compliance,
+  "opraying/caps/Crypto" @caps_crypto,
+  "opraying/caps/Db" @caps_db,
+  "opraying/caps/DesktopIo" @caps_desktop_io,
+  "opraying/caps/Device" @caps_device,
+  "opraying/caps/Diagnostics" @caps_diagnostics,
+  "opraying/caps/Discovery" @caps_discovery,
+  "opraying/caps/Extensions" @caps_extensions,
+  "opraying/caps/Fs" @caps_fs,
+  "opraying/caps/Haptics" @caps_haptics,
+  "opraying/caps/Health" @caps_health,
+  "opraying/caps/Hotkeys" @caps_hotkeys,
+  "opraying/caps/Iap" @caps_iap,
+  "opraying/caps/Maps" @caps_maps,
+  "opraying/caps/Menu" @caps_menu,
+  "opraying/caps/NetProxy" @caps_netproxy,
+  "opraying/caps/Nfc" @caps_nfc,
+  "opraying/caps/Permissions" @caps_permissions,
+  "opraying/caps/Photos" @caps_photos,
+  "opraying/caps/Pim" @caps_pim,
+  "opraying/caps/Power" @caps_power,
+  "opraying/caps/PrintPdf" @caps_print_pdf,
+  "opraying/caps/Process" @caps_process,
+  "opraying/caps/Push" @caps_push,
+  "opraying/caps/Recorder" @caps_recorder,
+  "opraying/caps/Sensors" @caps_sensors,
+  "opraying/caps/Share" @caps_share,
+  "opraying/caps/Terminal" @caps_terminal,
+  "opraying/caps/Tray" @caps_tray,
+  "opraying/caps/Updater" @caps_updater,
+  "opraying/caps/Window" @caps_window,
+  "opraying/objc2/Objc2Runtime",
+  "opraying/objc2/Foundation",
+  "opraying/objc2/UIKit",
+  "opraying/objc2/Security",
+  "opraying/objc2/LocalAuthentication",
+  "opraying/objc2/AuthenticationServices",
+  "opraying/objc2/Sqlite3",
+  "opraying/webaudio/WebAudioApple",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+}
+
+import {
+  "opraying/caps-native/CapsVisionos" @caps,
+  "opraying/caps/Biometrics" @caps_biometrics,
+  "opraying/caps/Device" @caps_device,
+} for "test"
+
+supported_targets = "native"
+
+options(
+  link: {
+    "native": {
+      "cc-link-flags": "-framework CoreText -framework Foundation -framework CoreFoundation -framework QuartzCore -framework ImageIO -framework CoreGraphics -framework Metal -framework AudioToolbox -framework Security -framework LocalAuthentication -framework AuthenticationServices -lsqlite3 -lobjc",
+    },
+  },
+)
+
+warnings = "-implicit_impl_as_method"

@@ -1,0 +1,446 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps-native/CapsWatchos"
+
+import {
+  "opraying/caps-native/CapsApple",
+  "opraying/caps/Analytics",
+  "opraying/caps/AppLinks",
+  "opraying/caps/Auth",
+  "opraying/caps/Background",
+  "opraying/caps/Biometrics",
+  "opraying/caps/Bluetooth",
+  "opraying/caps/Camera",
+  "opraying/caps/CapBundle",
+  "opraying/caps/Clipboard",
+  "opraying/caps/CloudSync",
+  "opraying/caps/Companion",
+  "opraying/caps/Compliance",
+  "opraying/caps/Crypto",
+  "opraying/caps/Db",
+  "opraying/caps/DesktopIo",
+  "opraying/caps/Device",
+  "opraying/caps/Diagnostics",
+  "opraying/caps/Discovery",
+  "opraying/caps/Extensions",
+  "opraying/caps/GameServices",
+  "opraying/caps/Gamepad",
+  "opraying/caps/Haptics",
+  "opraying/caps/Health",
+  "opraying/caps/Iap",
+  "opraying/caps/ImageEdit",
+  "opraying/caps/Location",
+  "opraying/caps/Maps",
+  "opraying/caps/Nfc",
+  "opraying/caps/NowPlaying",
+  "opraying/caps/Permissions",
+  "opraying/caps/Pim",
+  "opraying/caps/Power",
+  "opraying/caps/PrintPdf",
+  "opraying/caps/Process",
+  "opraying/caps/Push",
+  "opraying/caps/Recorder",
+  "opraying/caps/Share",
+  "opraying/caps/Speech",
+  "opraying/caps/Terminal",
+  "opraying/caps/Vision",
+  "opraying/caps/WebRtc",
+  "opraying/caps/Window",
+  "opraying/objc2/AVFAudio",
+  "opraying/objc2/AuthenticationServices",
+  "opraying/objc2/CoreBluetooth",
+  "opraying/objc2/CoreLocation",
+  "opraying/objc2/Foundation",
+  "opraying/objc2/Objc2Runtime",
+  "opraying/objc2/Sqlite3",
+  "opraying/objc2/StoreKit",
+  "opraying/objc2/UserNotifications",
+  "opraying/objc2/WatchConnectivity",
+  "opraying/objc2/WatchKit",
+  "opraying/webaudio/WebAudio",
+}
+
+// Values
+pub fn is_available() -> Bool
+
+pub fn is_uikit_available() -> Bool
+
+pub fn is_watch_connectivity_available() -> Bool
+
+pub fn is_watchkit_available() -> Bool
+
+pub fn observe_watchos_lifecycle((@Power.PowerLifecycleEvent) -> Unit) -> Array[@Objc2Runtime.Subscription]
+
+pub fn watchos_cap_bundle(headless? : Bool, app_links? : @AppLinks.DeepLinkHost) -> @CapBundle.NativeCapBundle
+
+// Errors
+
+// Types and methods
+pub struct WatchOsAnalyticsDriver {
+  defaults_prefix : String
+  mut enabled : Bool
+  mut consent_state : @Analytics.AnalyticsConsent
+  mut instance_id : String
+  mut user_id : String?
+  user_properties : Map[String, String]
+  default_params : Map[String, @Analytics.AnalyticsParamValue]
+  pending_events : Array[@Analytics.AnalyticsEvent]
+}
+pub fn WatchOsAnalyticsDriver::new(defaults_prefix? : String) -> Self
+pub impl @Analytics.AnalyticsDriver for WatchOsAnalyticsDriver
+
+pub struct WatchOsAudioOutputDriver {
+  _tag : Unit
+}
+pub fn WatchOsAudioOutputDriver::new() -> Self
+pub impl @WebAudio.AudioOutputDriver for WatchOsAudioOutputDriver
+
+pub struct WatchOsAudioStreamHandle {
+  engine : @AVFAudio.AVAudioEngine
+  player : @AVFAudio.AVAudioPlayerNode
+  format : @AVFAudio.AVAudioFormat
+  sample_rate : Double
+  channels : Int32
+  frames_per_buffer : Int32
+  mut running : Bool
+  mut closed : Bool
+  mut buffered : Int32
+  mut played_frames : Int64
+}
+pub impl @WebAudio.AudioOutputStreamHandle for WatchOsAudioStreamHandle
+
+pub struct WatchOsAuthDriver {
+  active_sessions : Array[@AuthenticationServices.ASWebAuthenticationSession]
+}
+pub fn WatchOsAuthDriver::new() -> Self
+pub impl @Auth.AuthDriver for WatchOsAuthDriver
+
+pub struct WatchOsBackgroundDriver {
+  mut next_task_id : Int64
+  sessions : Map[Int64, @WatchKit.WKExtendedRuntimeSession]
+}
+pub fn WatchOsBackgroundDriver::new() -> Self
+pub impl @Background.BackgroundDriver for WatchOsBackgroundDriver
+
+pub struct WatchOsBiometricsDriver {
+  keychain_service : String
+}
+pub fn WatchOsBiometricsDriver::new(keychain_service? : String) -> Self
+pub impl @Biometrics.BiometricDriver for WatchOsBiometricsDriver
+
+pub struct WatchOsBluetoothDriver {
+  mut central : @CoreBluetooth.CBCentralManager?
+  mut central_delegate : @CoreBluetooth.CBCentralManagerDelegate?
+  mut scan_cb : ((@Bluetooth.BlePeripheral) -> Unit)?
+  discovered : Map[String, @CoreBluetooth.CBPeripheral]
+  connect_cbs : Map[String, (Result[Unit, String]) -> Unit]
+}
+pub fn WatchOsBluetoothDriver::new() -> Self
+pub impl @Bluetooth.BleDriver for WatchOsBluetoothDriver
+
+pub struct WatchOsCloudSyncDriver {
+  _unused : Unit
+}
+pub fn WatchOsCloudSyncDriver::new() -> Self
+pub impl @CloudSync.CloudSyncDriver for WatchOsCloudSyncDriver
+
+pub struct WatchOsCompanionDriver {
+  mut session : @WatchConnectivity.WCSession?
+  mut delegate : @WatchConnectivity.WCSessionDelegate?
+  mut activated : Bool
+  mut next_msg_seq : Int32
+  mut next_listener_id : Int32
+  mut last_app_context : String
+  inbox_messages : Array[@Companion.CompanionMessage]
+  inbox_user_info : Array[String]
+  inbox_files : Array[@Companion.CompanionTransferredFile]
+  pending_reply_handlers : Map[String, (@Foundation.NSDictionary?) -> Unit]
+  message_listeners : Map[Int32, (@Companion.CompanionMessage) -> Unit]
+  reply_listeners : Map[Int32, (String, String) -> Unit]
+  context_listeners : Map[Int32, (String) -> Unit]
+  file_listeners : Map[Int32, (@Companion.CompanionTransferredFile) -> Unit]
+  reachability_listeners : Map[Int32, (@Companion.CompanionStatus) -> Unit]
+}
+pub fn WatchOsCompanionDriver::activate(Self) -> Bool
+pub fn WatchOsCompanionDriver::new() -> Self
+pub impl @Companion.CompanionDriver for WatchOsCompanionDriver
+
+pub struct WatchOsComplianceDriver {
+  mut cached_key_id : String?
+}
+pub fn WatchOsComplianceDriver::new() -> Self
+pub impl @Compliance.ComplianceDriver for WatchOsComplianceDriver
+
+pub struct WatchOsCryptoDriver {
+  _unused : Unit
+}
+pub fn WatchOsCryptoDriver::new() -> Self
+pub impl @Crypto.CryptoDriver for WatchOsCryptoDriver
+
+pub struct WatchOsDeviceDriver {
+  mut ambient : @Device.AmbientDisplayState
+  safe_insets : @Device.SafeAreaInsets
+  mut next_listener_id : Int32
+  crown_listeners : Map[Int32, (@Device.RotaryCrownEvent) -> Unit]
+  ambient_listeners : Map[Int32, (@Device.AmbientDisplayState) -> Unit]
+  mut last_haptic_type : Int64?
+}
+pub fn WatchOsDeviceDriver::crown_orientation(Self) -> String
+pub fn WatchOsDeviceDriver::emit_rotary_crown(Self, @Device.RotaryCrownEvent) -> Unit
+pub fn WatchOsDeviceDriver::new() -> Self
+pub fn WatchOsDeviceDriver::play_haptic(Self, Int64) -> Bool
+pub fn WatchOsDeviceDriver::screen_metrics(Self) -> (Double, Double, Double)
+pub fn WatchOsDeviceDriver::set_ambient_state(Self, @Device.AmbientDisplayState) -> Unit
+pub fn WatchOsDeviceDriver::wrist_location(Self) -> String
+pub impl @Device.DeviceDriver for WatchOsDeviceDriver
+
+pub struct WatchOsDiagnosticsDriver {
+  exit_reports : Array[@Diagnostics.ProcessExitReport]
+  hang_reports : Array[@Diagnostics.HangReport]
+}
+pub fn WatchOsDiagnosticsDriver::new() -> Self
+pub impl @Diagnostics.DiagnosticsDriver for WatchOsDiagnosticsDriver
+
+pub struct WatchOsExtensionsDriver {
+  app_group_id : String?
+  storage_root_override : String?
+  mut stored_complications : Array[@Extensions.WatchComplicationEntry]
+  mut reload_count : Int32
+}
+pub fn WatchOsExtensionsDriver::complications(Self) -> Array[@Extensions.WatchComplicationEntry]
+pub fn WatchOsExtensionsDriver::complications_json_path(Self) -> String
+pub fn WatchOsExtensionsDriver::container_root(Self) -> String
+pub fn WatchOsExtensionsDriver::new(app_group_id? : String?, storage_root_override? : String?) -> Self
+pub fn WatchOsExtensionsDriver::reload_count(Self) -> Int32
+pub impl @Extensions.ExtensionsDriver for WatchOsExtensionsDriver
+
+pub struct WatchOsHapticsDriver {
+  mut last_haptic_type : Int64?
+}
+pub fn WatchOsHapticsDriver::last_haptic_type(Self) -> Int64?
+pub fn WatchOsHapticsDriver::new() -> Self
+pub impl @Haptics.HapticsDriver for WatchOsHapticsDriver
+
+pub struct WatchOsHealthDriver {
+  inner : @CapsApple.AppleHealthDriver
+}
+pub fn WatchOsHealthDriver::new() -> Self
+pub impl @Health.HealthDriver for WatchOsHealthDriver
+
+pub struct WatchOsIapDriver {
+  products_cache : Map[String, @StoreKit.SKProduct]
+  active_requests : Array[@StoreKit.SKProductsRequest]
+  active_delegates : Array[@StoreKit.SKProductsRequestDelegate]
+  pending_transactions : Map[String, @StoreKit.SKPaymentTransaction]
+  purchase_callbacks : Map[String, (@Iap.IapPurchase) -> Unit]
+  restore_callbacks : Array[(Result[Array[@Iap.IapPurchase], String]) -> Unit]
+  restored_buffer : Array[@Iap.IapPurchase]
+  mut observer : @StoreKit.SKPaymentTransactionObserver?
+}
+pub fn WatchOsIapDriver::new() -> Self
+pub impl @Iap.IapDriver for WatchOsIapDriver
+
+pub struct WatchOsImageEditDriver {
+  _unused : Unit
+}
+pub fn WatchOsImageEditDriver::new() -> Self
+pub impl @ImageEdit.ImageEditDriver for WatchOsImageEditDriver
+
+pub struct WatchOsLocationDriver {
+  mut manager : @CoreLocation.CLLocationManager?
+  mut delegate : @CoreLocation.CLLocationManagerDelegate?
+  mut next_watch_id : Int32
+  watches : Map[Int32, (@Location.Coordinates) -> Unit]
+  pending_locate : Array[(Result[@Location.Coordinates, String]) -> Unit]
+  geofence_listeners : Array[(@Location.GeofenceEvent) -> Unit]
+  monitored_regions : Map[String, @CoreLocation.CLCircularRegion]
+}
+pub fn WatchOsLocationDriver::new() -> Self
+pub impl @Location.LocationDriver for WatchOsLocationDriver
+
+pub struct WatchOsNotificationDriver {
+  active : Map[String, Bool]
+}
+pub fn WatchOsNotificationDriver::new() -> Self
+pub impl @DesktopIo.NotificationDriver for WatchOsNotificationDriver
+
+pub struct WatchOsNowPlayingDriver {
+  mut remote_wired : Bool
+  command_tokens : Array[@Foundation.NSObject]
+  listeners : Array[(@NowPlaying.MediaRemoteCommand) -> Unit]
+}
+pub fn WatchOsNowPlayingDriver::new() -> Self
+pub impl @NowPlaying.NowPlayingDriver for WatchOsNowPlayingDriver
+
+pub struct WatchOsPermissionsDriver {
+  _unused : Unit
+}
+pub fn WatchOsPermissionsDriver::new() -> Self
+pub impl @Permissions.PermissionDriver for WatchOsPermissionsDriver
+
+pub struct WatchOsPowerDriver {
+  mut extended_session : @WatchKit.WKExtendedRuntimeSession?
+  mut current_network : @Power.NetworkStatus
+  network_listeners : Array[(@Power.NetworkStatus) -> Unit]
+  lifecycle_listeners : Array[(@Power.PowerLifecycleEvent) -> Unit]
+}
+pub fn WatchOsPowerDriver::new() -> Self
+pub fn WatchOsPowerDriver::notify_lifecycle(Self, @Power.PowerLifecycleEvent) -> Unit
+pub fn WatchOsPowerDriver::notify_network_change(Self, @Power.NetworkStatus) -> Unit
+pub impl @Power.PowerDriver for WatchOsPowerDriver
+
+pub struct WatchOsPushDriver {
+  mut apns_token : String?
+  pending_token_callbacks : Array[(Result[String, String]) -> Unit]
+  listeners : Array[(@Push.PushMessage) -> Unit]
+  categories : Array[@UserNotifications.UNNotificationCategory]
+  scheduled : Map[String, @Push.ScheduledNotificationSpec]
+}
+pub fn WatchOsPushDriver::new() -> Self
+pub fn WatchOsPushDriver::notify_push_message(Self, @Push.PushMessage) -> Unit
+pub fn WatchOsPushDriver::notify_push_token(Self, String) -> Unit
+pub fn WatchOsPushDriver::notify_push_token_data(Self, @Foundation.NSData) -> Unit
+pub fn WatchOsPushDriver::notify_push_token_error(Self, String) -> Unit
+pub impl @Push.PushDriver for WatchOsPushDriver
+
+pub struct WatchOsSingleInstanceDriver {
+  _unused : Unit
+}
+pub fn WatchOsSingleInstanceDriver::new() -> Self
+pub impl @AppLinks.SingleInstanceDriver for WatchOsSingleInstanceDriver
+
+pub struct WatchOsSpeechDriver {
+  mut synthesizer : @AVFAudio.AVSpeechSynthesizer?
+}
+pub fn WatchOsSpeechDriver::new() -> Self
+pub impl @Speech.SpeechDriver for WatchOsSpeechDriver
+
+pub struct WatchOsSqliteConn {
+  db : @Sqlite3.Database
+  mut closed : Bool
+}
+pub impl @Db.SqliteConn for WatchOsSqliteConn
+
+pub struct WatchOsSqliteDriver {
+  _unused : Unit
+}
+pub fn WatchOsSqliteDriver::new() -> Self
+pub impl @Db.SqliteDriver for WatchOsSqliteDriver
+
+pub struct WatchOsSqliteStmt {
+  conn : WatchOsSqliteConn
+  stmt : @Sqlite3.Statement
+  mut finalized : Bool
+}
+pub impl @Db.PreparedStmt for WatchOsSqliteStmt
+
+pub struct WatchOsUnsupportedCameraDriver {
+  _unused : Unit
+}
+pub fn WatchOsUnsupportedCameraDriver::new() -> Self
+pub impl @Camera.CameraDriver for WatchOsUnsupportedCameraDriver
+
+pub struct WatchOsUnsupportedClipboardDriver {
+  _unused : Unit
+}
+pub fn WatchOsUnsupportedClipboardDriver::new() -> Self
+pub impl @Clipboard.ClipboardDriver for WatchOsUnsupportedClipboardDriver
+
+pub struct WatchOsUnsupportedDialogDriver {
+  _unused : Unit
+}
+pub fn WatchOsUnsupportedDialogDriver::new() -> Self
+pub impl @DesktopIo.DialogDriver for WatchOsUnsupportedDialogDriver
+
+pub struct WatchOsUnsupportedDiscoveryDriver {
+  _unused : Unit
+}
+pub fn WatchOsUnsupportedDiscoveryDriver::new() -> Self
+pub impl @Discovery.DiscoveryDriver for WatchOsUnsupportedDiscoveryDriver
+
+pub struct WatchOsUnsupportedGameServicesDriver {
+  _unused : Unit
+}
+pub fn WatchOsUnsupportedGameServicesDriver::new() -> Self
+pub impl @GameServices.GameServicesDriver for WatchOsUnsupportedGameServicesDriver
+
+pub struct WatchOsUnsupportedGamepadDriver {
+  _unused : Unit
+}
+pub fn WatchOsUnsupportedGamepadDriver::new() -> Self
+pub impl @Gamepad.GamepadDriver for WatchOsUnsupportedGamepadDriver
+
+pub struct WatchOsUnsupportedLoginItemDriver {
+  _unused : Unit
+}
+pub fn WatchOsUnsupportedLoginItemDriver::new() -> Self
+pub impl @AppLinks.LoginItemDriver for WatchOsUnsupportedLoginItemDriver
+
+pub struct WatchOsUnsupportedMapsDriver {
+  _unused : Unit
+}
+pub fn WatchOsUnsupportedMapsDriver::new() -> Self
+pub impl @Maps.MapsDriver for WatchOsUnsupportedMapsDriver
+
+pub struct WatchOsUnsupportedNfcDriver {
+  _unused : Unit
+}
+pub fn WatchOsUnsupportedNfcDriver::new() -> Self
+pub impl @Nfc.NfcDriver for WatchOsUnsupportedNfcDriver
+
+pub struct WatchOsUnsupportedPimDriver {
+  _unused : Unit
+}
+pub fn WatchOsUnsupportedPimDriver::new() -> Self
+pub impl @Pim.PimDriver for WatchOsUnsupportedPimDriver
+
+pub struct WatchOsUnsupportedPrintPdfDriver {
+  _unused : Unit
+}
+pub fn WatchOsUnsupportedPrintPdfDriver::new() -> Self
+pub impl @PrintPdf.PrintPdfDriver for WatchOsUnsupportedPrintPdfDriver
+
+pub struct WatchOsUnsupportedProcessDriver {
+  _unused : Unit
+}
+pub fn WatchOsUnsupportedProcessDriver::new() -> Self
+pub impl @Process.ProcessDriver for WatchOsUnsupportedProcessDriver
+
+pub struct WatchOsUnsupportedPtyDriver {
+  _unused : Unit
+}
+pub fn WatchOsUnsupportedPtyDriver::new() -> Self
+pub impl @Terminal.PtyDriver for WatchOsUnsupportedPtyDriver
+
+pub struct WatchOsUnsupportedRecorderDriver {
+  _unused : Unit
+}
+pub fn WatchOsUnsupportedRecorderDriver::new() -> Self
+pub impl @Recorder.RecorderDriver for WatchOsUnsupportedRecorderDriver
+
+pub struct WatchOsUnsupportedShareDriver {
+  _unused : Unit
+}
+pub fn WatchOsUnsupportedShareDriver::new() -> Self
+pub impl @Share.ShareDriver for WatchOsUnsupportedShareDriver
+
+pub struct WatchOsUnsupportedVisionDriver {
+  _unused : Unit
+}
+pub fn WatchOsUnsupportedVisionDriver::new() -> Self
+pub impl @Vision.VisionDriver for WatchOsUnsupportedVisionDriver
+
+pub struct WatchOsUnsupportedWebRtcDriver {
+  _unused : Unit
+}
+pub fn WatchOsUnsupportedWebRtcDriver::new() -> Self
+pub impl @WebRtc.WebRtcDriver for WatchOsUnsupportedWebRtcDriver
+
+pub struct WatchOsWindowManager {
+  device : WatchOsDeviceDriver
+}
+pub fn WatchOsWindowManager::new(WatchOsDeviceDriver) -> Self
+pub impl @Window.WindowManagerDriver for WatchOsWindowManager
+
+// Type aliases
+
+// Traits

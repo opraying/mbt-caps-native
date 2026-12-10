@@ -9,6 +9,9 @@ and exposes a `*_cap_bundle(...)` factory that returns a `CapBundle`.
 | `CapsApple` | shared Apple helpers | `opraying/objc2` |
 | `CapsMacos` | macOS | `opraying/objc2` (AppKit, ...) |
 | `CapsIos` | iOS | `opraying/objc2` (UIKit, ...) |
+| `CapsTvos` | tvOS | `opraying/objc2` (UIKit, TVUIKit, ...) |
+| `CapsWatchos` | watchOS | `opraying/objc2` (WatchKit, WatchConnectivity, ...) |
+| `CapsVisionos` | visionOS | `opraying/objc2` (UIKit, LocalAuthentication, ...) |
 | `CapsAndroid` | Android | `opraying/jni` |
 | `CapsLinux` | Linux | `opraying/linux` (GTK, GLib, portals) |
 | `CapsWindows` | Windows | `opraying/win32` |

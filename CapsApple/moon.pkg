@@ -1,0 +1,54 @@
+// Shared Apple-family drivers and helpers. Not a --platform / product identity.
+import {
+  "opraying/caps/Bluetooth" @caps_bluetooth,
+  "opraying/caps/CloudSync" @caps_cloud_sync,
+  "opraying/caps/Diagnostics" @caps_diagnostics,
+  "opraying/caps/Discovery" @caps_discovery,
+  "opraying/caps/Gamepad" @caps_gamepad,
+  "opraying/caps/GameServices" @caps_gameservices,
+  "opraying/caps/Health" @caps_health,
+  "opraying/caps/ImageEdit" @caps_imageedit,
+  "opraying/caps/Location" @caps_location,
+  "opraying/caps/NowPlaying" @caps_now_playing,
+  "opraying/caps/Pim" @caps_pim,
+  "opraying/caps/Sensors" @caps_sensors,
+  "opraying/caps/Speech" @caps_speech,
+  "opraying/caps/Vision" @caps_vision,
+  "opraying/caps/WebRtc" @caps_webrtc,
+  "opraying/objc2/Objc2Runtime",
+  "opraying/objc2/Dispatch",
+  "opraying/objc2/Foundation",
+  "opraying/objc2/CoreFoundation",
+  "opraying/objc2/CoreGraphics",
+  "opraying/objc2/ImageIO",
+  "opraying/objc2/CoreLocation",
+  "opraying/objc2/CoreBluetooth",
+  "opraying/objc2/CoreMedia",
+  "opraying/objc2/CoreMotion",
+  "opraying/objc2/EventKit",
+  "opraying/objc2/Contacts",
+  "opraying/objc2/HealthKit",
+  "opraying/objc2/Network",
+  "opraying/objc2/GameController",
+  "opraying/objc2/GameKit",
+  "opraying/objc2/MediaPlayer",
+  "opraying/objc2/Vision",
+  "opraying/objc2/AVFoundation",
+  "opraying/objc2/AVFAudio",
+  "opraying/objc2/Speech",
+  "opraying/objc2/StoreKit",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/math",
+}
+
+supported_targets = "native"
+
+options(
+  link: {
+    "native": {
+      "cc-link-flags": "-framework Foundation -framework CoreFoundation -framework CoreGraphics -framework QuartzCore -framework CoreText -framework ImageIO -framework CoreLocation -framework CoreBluetooth -framework CoreMedia -framework CoreMotion -framework EventKit -framework Contacts -framework HealthKit -framework Network -framework GameController -framework GameKit -framework MediaPlayer -framework Vision -framework AVFoundation -framework AVFAudio -framework Speech -framework StoreKit -lobjc",
+    },
+  },
+)
+
+warnings = "-implicit_impl_as_method"

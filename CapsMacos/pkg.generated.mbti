@@ -1,0 +1,672 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps-native/CapsMacos"
+
+import {
+  "moonbitlang/core/ref",
+  "opraying/caps-native/CapsApple",
+  "opraying/caps/Analytics",
+  "opraying/caps/AppLinks",
+  "opraying/caps/Auth",
+  "opraying/caps/Background",
+  "opraying/caps/Biometrics",
+  "opraying/caps/Camera",
+  "opraying/caps/CapBundle",
+  "opraying/caps/Clipboard",
+  "opraying/caps/Compliance",
+  "opraying/caps/Crypto",
+  "opraying/caps/Db",
+  "opraying/caps/DesktopIo",
+  "opraying/caps/Device",
+  "opraying/caps/Diagnostics",
+  "opraying/caps/Discovery",
+  "opraying/caps/Extensions",
+  "opraying/caps/Haptics",
+  "opraying/caps/Health",
+  "opraying/caps/Hotkeys",
+  "opraying/caps/Iap",
+  "opraying/caps/Maps",
+  "opraying/caps/Menu",
+  "opraying/caps/NetProxy",
+  "opraying/caps/Nfc",
+  "opraying/caps/Permissions",
+  "opraying/caps/Photos",
+  "opraying/caps/Pim",
+  "opraying/caps/Power",
+  "opraying/caps/PrintPdf",
+  "opraying/caps/Process",
+  "opraying/caps/Push",
+  "opraying/caps/Recorder",
+  "opraying/caps/Sensors",
+  "opraying/caps/Share",
+  "opraying/caps/Terminal",
+  "opraying/caps/Tray",
+  "opraying/caps/Updater",
+  "opraying/caps/Window",
+  "opraying/objc2/AppKit",
+  "opraying/objc2/AuthenticationServices",
+  "opraying/objc2/Foundation",
+  "opraying/objc2/MetricKit",
+  "opraying/objc2/Objc2Runtime",
+  "opraying/objc2/Sqlite3",
+  "opraying/objc2/StoreKit",
+  "opraying/objc2/UserNotifications",
+  "opraying/webaudio/WebAudio",
+  "opraying/webaudio/WebAudioApple",
+}
+
+// Values
+pub fn apply_macos_vibrancy_v2(@AppKit.NSWindow, String?, clear_glass? : Bool, corner_radius? : Double, window_active? : Bool, follows_window_active? : Bool) -> Bool
+
+pub fn fs_ensure_dir(String) -> Bool
+
+pub fn fs_list(String) -> Result[Array[(String, Bool)], String]
+
+pub fn fs_read_all(String) -> Result[Bytes, String]
+
+pub fn fs_remove(String, Bool) -> Result[Unit, String]
+
+pub fn fs_rename(String, String) -> Result[Unit, String]
+
+pub fn fs_stat(String) -> (Bool, Int64, Int64)?
+
+pub fn fs_write_all(String, Bytes) -> Result[Unit, String]
+
+pub fn macos_appearance_is_dark(@AppKit.NSAppearance) -> Bool
+
+pub fn macos_audio_codec() -> @WebAudioApple.AppleAudioCodec
+
+pub fn macos_audio_input_driver(headless? : Bool) -> @WebAudioApple.AppleAudioInputDriver
+
+pub fn macos_ble_driver(headless? : Bool) -> @CapsApple.AppleBleDriver
+
+pub fn macos_cap_bundle(MacosCapBridge, headless? : Bool, width? : Double, height? : Double, scale? : Double, dirty_ref? : @ref.Ref[Bool], wake_fn? : () -> Unit, window_fn? : () -> @AppKit.NSWindow?, app_links? : @AppLinks.DeepLinkHost) -> @CapBundle.NativeCapBundle
+
+pub fn macos_cloud_sync_driver(headless? : Bool) -> @CapsApple.AppleCloudSyncDriver
+
+pub fn macos_data_dir(String) -> String
+
+pub fn macos_game_services_driver(headless? : Bool) -> @CapsApple.AppleGameServicesDriver
+
+pub fn macos_gamepad_driver(headless? : Bool) -> @CapsApple.AppleGamepadDriver
+
+pub fn macos_image_edit_driver(headless? : Bool) -> @CapsApple.AppleImageEditDriver
+
+pub fn macos_location_driver(headless? : Bool) -> @CapsApple.AppleLocationDriver
+
+pub fn macos_now_playing_driver(headless? : Bool) -> @CapsApple.AppleNowPlayingDriver
+
+pub fn macos_ns_app_is_nil() -> Bool
+
+pub fn macos_panel_window_level(@Window.PanelLayer) -> Int64
+
+pub fn macos_set_window_document_state(@AppKit.NSWindow, String?, Bool) -> Unit
+
+pub fn macos_should_reduce_motion() -> Bool
+
+pub fn macos_speech_driver(headless? : Bool) -> @CapsApple.AppleSpeechDriver
+
+pub fn macos_updater_driver(headless? : Bool) -> @Updater.NativeUpdaterDriver
+
+pub fn macos_view_is_dark(@AppKit.NSView) -> Bool
+
+pub fn macos_vision_driver(headless? : Bool) -> @CapsApple.AppleVisionDriver
+
+pub fn macos_web_rtc_driver(headless? : Bool) -> @CapsApple.AppleWebRtcDriver
+
+pub fn macos_window_is_dark(@AppKit.NSWindow) -> Bool
+
+pub fn sqlite_version() -> String
+
+// Errors
+
+// Types and methods
+pub struct AppleSqliteConn {
+  db : @Sqlite3.Database
+  // private fields
+}
+pub fn AppleSqliteConn::begin_savepoint(Self, String) -> Unit raise @Db.DbError
+pub fn AppleSqliteConn::changes(Self) -> Int32
+pub fn AppleSqliteConn::close(Self) -> Unit
+pub fn AppleSqliteConn::exec(Self, String) -> Unit raise @Db.DbError
+pub fn AppleSqliteConn::last_insert_rowid(Self) -> Int64
+pub fn AppleSqliteConn::prepare(Self, String) -> &@Db.PreparedStmt raise @Db.DbError
+pub fn AppleSqliteConn::release_savepoint(Self, String) -> Unit raise @Db.DbError
+pub fn AppleSqliteConn::rollback_to_savepoint(Self, String) -> Unit raise @Db.DbError
+pub fn AppleSqliteConn::set_user_version(Self, Int32) -> Unit raise @Db.DbError
+pub fn AppleSqliteConn::user_version(Self) -> Int32 raise @Db.DbError
+pub impl @Db.SqliteConn for AppleSqliteConn
+
+pub(all) struct AppleSqliteDriver {
+  _pad : Int32
+}
+pub fn AppleSqliteDriver::driver_name(Self) -> String
+pub fn AppleSqliteDriver::new() -> Self
+pub fn AppleSqliteDriver::open(Self, String, options~ : @Db.OpenOptions) -> &@Db.SqliteConn raise @Db.DbError
+pub impl @Db.SqliteDriver for AppleSqliteDriver
+
+pub struct AppleSqliteStmt {
+  conn : AppleSqliteConn
+  stmt : @Sqlite3.Statement
+  mut finalized : Bool
+}
+pub fn AppleSqliteStmt::bind(Self, Int32, @Db.SqlValue) -> Unit raise @Db.DbError
+pub fn AppleSqliteStmt::bind_all(Self, Array[@Db.SqlValue]) -> Unit raise @Db.DbError
+pub fn AppleSqliteStmt::finalize(Self) -> Unit
+pub fn AppleSqliteStmt::reset(Self) -> Unit raise @Db.DbError
+pub fn AppleSqliteStmt::rows(Self) -> Array[@Db.SqlRow] raise @Db.DbError
+pub fn AppleSqliteStmt::step(Self) -> @Db.StepResult raise @Db.DbError
+pub impl @Db.PreparedStmt for AppleSqliteStmt
+
+pub struct MacosAnalyticsDriver {
+  headless : Bool
+  defaults_prefix : String
+  mem : @Analytics.MemoryAnalyticsDriver
+  fb : &@Analytics.AnalyticsDriver
+  mut enabled : Bool
+  mut consent_state : @Analytics.AnalyticsConsent
+  mut instance_id : String
+  mut user_id : String?
+  user_properties : Map[String, String]
+  default_params : Map[String, @Analytics.AnalyticsParamValue]
+  pending_events : Array[@Analytics.AnalyticsEvent]
+}
+pub fn MacosAnalyticsDriver::fallback(Self) -> @Analytics.MemoryAnalyticsDriver
+pub fn MacosAnalyticsDriver::new(headless? : Bool, defaults_prefix? : String) -> Self
+pub impl @Analytics.AnalyticsDriver for MacosAnalyticsDriver
+
+pub struct MacosAudioOutputDriver {
+  // private fields
+}
+pub fn MacosAudioOutputDriver::new(headless? : Bool) -> Self
+pub impl @WebAudio.AudioOutputDriver for MacosAudioOutputDriver
+
+pub struct MacosAuthDriver {
+  headless : Bool
+  fallback : &@Auth.AuthDriver
+  active_sessions : Array[@AuthenticationServices.ASWebAuthenticationSession]
+  // private fields
+}
+pub fn MacosAuthDriver::new(headless? : Bool) -> Self
+pub impl @Auth.AuthDriver for MacosAuthDriver
+
+pub struct MacosBackgroundDriver {
+  headless : Bool
+  fallback : &@Background.BackgroundDriver
+  mut next_token : Int64
+  activities : Map[Int64, @Foundation.NSObject]
+  schedulers : Map[String, @Foundation.NSBackgroundActivityScheduler]
+}
+pub fn MacosBackgroundDriver::new(headless? : Bool) -> Self
+pub impl @Background.BackgroundDriver for MacosBackgroundDriver
+
+pub struct MacosBiometricsDriver {
+  headless : Bool
+}
+pub async fn MacosBiometricsDriver::authenticate_async(Self, String) -> @Biometrics.BiometricAuthResult
+pub fn MacosBiometricsDriver::authenticate_with_callback(Self, String, (@Biometrics.BiometricAuthResult) -> Unit) -> Unit
+pub fn MacosBiometricsDriver::new(headless? : Bool) -> Self
+pub impl @Biometrics.BiometricDriver for MacosBiometricsDriver
+
+pub struct MacosCameraDriver {
+  headless : Bool
+  fallback : @Camera.MemoryCameraDriver
+}
+pub fn MacosCameraDriver::new(headless? : Bool) -> Self
+pub impl @Camera.CameraDriver for MacosCameraDriver
+
+pub struct MacosCapBridge {
+  app_id : String
+  headless : Bool
+  mut wake : () -> Unit
+  mut window_fn : () -> @AppKit.NSWindow?
+  fallback_clip : @ref.Ref[String]
+  fallback_secrets : Map[String, String]
+  net_next : @ref.Ref[Int32]
+  net_completed : Array[String]
+  net_buffers : Map[Int32, Bytes]
+  net_tasks : Map[Int32, @Foundation.NSURLSessionDataTask]
+  net_last_err : @ref.Ref[String]
+  io_next : @ref.Ref[Int32]
+  io_events : Array[String]
+  io_receipts : Map[Int32, String]
+  io_next_receipt : @ref.Ref[Int32]
+  io_blobs : Map[Int32, Bytes]
+  io_next_blob : @ref.Ref[Int32]
+  io_ws : Map[Int32, @Foundation.NSURLSessionWebSocketTask]
+  files_paths : Array[String]
+  files_status : @ref.Ref[String]
+  files_done_queue : Array[String]
+  files_save_mode : @ref.Ref[Bool]
+}
+pub fn MacosCapBridge::clipboard_has_image(Self) -> Bool
+pub fn MacosCapBridge::clipboard_read_rgba(Self) -> (Int32, Int32, Bytes)?
+pub fn MacosCapBridge::clipboard_read_text(Self) -> String
+pub fn MacosCapBridge::clipboard_write_rgba(Self, Int32, Int32, Bytes) -> Bool
+pub fn MacosCapBridge::clipboard_write_text(Self, String) -> Unit
+pub fn MacosCapBridge::file_panel_first_path(Self) -> String?
+pub fn MacosCapBridge::file_panel_info(Self) -> String
+pub fn MacosCapBridge::file_panel_open(Self, String) -> String
+pub fn MacosCapBridge::file_panel_poll_done(Self) -> String?
+pub fn MacosCapBridge::file_panel_read_bytes(Self, Int32, Int32, Int32) -> Bytes
+pub fn MacosCapBridge::file_panel_save(Self, String) -> String
+pub fn MacosCapBridge::file_panel_write(Self, Int32, Int32, Bytes) -> Int32
+pub fn MacosCapBridge::has_pending_io(Self) -> Bool
+pub fn MacosCapBridge::io_bytes(Self, Int32) -> Bytes?
+pub fn MacosCapBridge::io_close(Self, Int32, Int32, String) -> Unit
+pub fn MacosCapBridge::io_consume(Self, Int32) -> Unit
+pub fn MacosCapBridge::io_open(Self, String, String, String) -> Int32
+pub fn MacosCapBridge::io_poll(Self) -> String?
+pub fn MacosCapBridge::io_send_bytes(Self, Int32, Bytes) -> Unit
+pub fn MacosCapBridge::io_send_text(Self, Int32, String) -> Unit
+pub fn MacosCapBridge::kv_clear(Self) -> Unit
+pub fn MacosCapBridge::kv_get(Self, String) -> String?
+pub fn MacosCapBridge::kv_keys(Self) -> Array[String]
+pub fn MacosCapBridge::kv_remove(Self, String) -> Unit
+pub fn MacosCapBridge::kv_set(Self, String, String) -> Unit
+pub fn MacosCapBridge::net_cancel(Self, Int32) -> Unit
+pub fn MacosCapBridge::net_last_error(Self) -> String
+pub fn MacosCapBridge::net_poll(Self) -> String?
+pub fn MacosCapBridge::net_start(Self, String, Bytes) -> Int32
+pub fn MacosCapBridge::net_take_buffer(Self, Int32) -> Bytes?
+pub fn MacosCapBridge::new(app_id? : String, headless? : Bool, wake? : () -> Unit, window_fn? : () -> @AppKit.NSWindow?) -> Self
+pub fn MacosCapBridge::secret_delete(Self, String) -> Result[Bool, String]
+pub fn MacosCapBridge::secret_get(Self, String) -> Result[String?, String]
+pub fn MacosCapBridge::secret_set(Self, String, String) -> Result[Unit, String]
+pub fn MacosCapBridge::set_wake(Self, () -> Unit) -> Unit
+pub fn MacosCapBridge::set_window_provider(Self, () -> @AppKit.NSWindow?) -> Unit
+pub fn MacosCapBridge::sys_arch(Self) -> String
+pub fn MacosCapBridge::sys_cpu_count(Self) -> Int32
+pub fn MacosCapBridge::sys_hostname(Self) -> String
+pub fn MacosCapBridge::sys_locale(Self) -> String
+pub fn MacosCapBridge::sys_model_id(Self) -> String
+pub fn MacosCapBridge::sys_os_version(Self) -> String
+pub impl @CapBundle.CoreCapTransport for MacosCapBridge
+
+pub struct MacosClipboardDriver {
+  headless : Bool
+  fallback : @Clipboard.MemoryClipboardDriver
+  mut last_html : String?
+  mut last_markdown : String?
+  mut last_rtf : String?
+  mut last_files : Array[String]
+}
+pub fn MacosClipboardDriver::new(headless? : Bool) -> Self
+pub fn MacosClipboardDriver::read_best_tier(Self, String) -> (String, String)
+pub fn MacosClipboardDriver::read_markdown(Self) -> String?
+pub fn MacosClipboardDriver::read_rtf(Self) -> String?
+pub fn MacosClipboardDriver::write_fidelity_tiers(Self, String, markdown? : String?, html? : String?, rtf? : String?) -> Unit
+pub impl @Clipboard.ClipboardDriver for MacosClipboardDriver
+
+pub struct MacosComplianceDriver {
+  headless : Bool
+  fallback : @Compliance.MemoryComplianceDriver
+  mut cached_key_id : String?
+  mut age_signal_override : @Compliance.AgeSignalBracket?
+}
+pub fn MacosComplianceDriver::new(headless? : Bool) -> Self
+pub fn MacosComplianceDriver::set_age_signal_override(Self, @Compliance.AgeSignalBracket?) -> Unit
+pub impl @Compliance.ComplianceDriver for MacosComplianceDriver
+
+pub struct MacosCryptoDriver {
+  _unused : Unit
+}
+pub fn MacosCryptoDriver::fill_random(Self, Int32) -> Bytes raise @Crypto.CryptoError
+pub fn MacosCryptoDriver::new() -> Self
+pub impl @Crypto.CryptoDriver for MacosCryptoDriver
+
+pub struct MacosDeviceDriver {
+  headless : Bool
+  mem : @Device.MemoryDeviceDriver
+  fb : &@Device.DeviceDriver
+  orientation : @Device.OrientationLockStack
+  mut current_icon : String?
+  mut orientation_hook : ((@Device.OrientationLock) -> Unit)?
+  mut capture_hook : ((@Device.ScreenCaptureTarget) -> Result[Bytes, String])?
+}
+pub fn MacosDeviceDriver::fallback(Self) -> @Device.MemoryDeviceDriver
+pub fn MacosDeviceDriver::new(headless? : Bool) -> Self
+pub fn MacosDeviceDriver::screen_capture_available(Self) -> Bool
+pub fn MacosDeviceDriver::set_capture_hook(Self, ((@Device.ScreenCaptureTarget) -> Result[Bytes, String])?) -> Unit
+pub fn MacosDeviceDriver::set_orientation_hook(Self, ((@Device.OrientationLock) -> Unit)?) -> Unit
+pub impl @Device.DeviceDriver for MacosDeviceDriver
+
+pub struct MacosDiagnosticsDriver {
+  headless : Bool
+  fallback : @Diagnostics.MemoryDiagnosticsDriver
+  exit_reports : Array[@Diagnostics.ProcessExitReport]
+  hang_reports : Array[@Diagnostics.HangReport]
+  mut subscriber : @MetricKit.MXMetricManagerSubscriber?
+  mut subscribed : Bool
+}
+pub fn MacosDiagnosticsDriver::new(headless? : Bool) -> Self
+pub fn MacosDiagnosticsDriver::record_exit_report(Self, @Diagnostics.ProcessExitReport) -> Unit
+pub fn MacosDiagnosticsDriver::record_hang_report(Self, @Diagnostics.HangReport) -> Unit
+pub impl @Diagnostics.DiagnosticsDriver for MacosDiagnosticsDriver
+
+pub struct MacosDialogDriver {
+  headless : Bool
+  window_fn : () -> @AppKit.NSWindow?
+}
+pub fn MacosDialogDriver::new(headless? : Bool, window_fn? : () -> @AppKit.NSWindow?) -> Self
+pub fn MacosDialogDriver::show_dialog(Self, @DesktopIo.DialogSpec) -> @DesktopIo.DialogResult raise @DesktopIo.DesktopIoError
+pub impl @DesktopIo.DialogDriver for MacosDialogDriver
+
+pub struct MacosDiscoveryDriver {
+  headless : Bool
+  inner : @CapsApple.AppleDiscoveryDriver
+}
+pub fn MacosDiscoveryDriver::new(headless? : Bool) -> Self
+pub impl @Discovery.DiscoveryDriver for MacosDiscoveryDriver
+
+pub struct MacosExtensionsDriver {
+  headless : Bool
+  app_group_id : String?
+  storage_root_override : String?
+  fallback : @Extensions.MemoryExtensionsDriver
+  widget_timelines : Map[String, Array[@Extensions.WidgetTimelineEntry]]
+  mut next_activity_seq : Int32
+  live_activities : Map[String, @Extensions.LiveActivityState]
+  token_listeners : Array[(String, String) -> Unit]
+  mut shortcuts : Array[@Extensions.AppShortcutItem]
+  shortcut_listeners : Array[(@Extensions.AppShortcutItem) -> Unit]
+  asset_pack_states : Map[String, @Extensions.AssetPackState]
+  asset_pack_dirs : Map[String, String]
+  odr_requests : Map[String, @Foundation.NSBundleResourceRequest]
+}
+pub fn MacosExtensionsDriver::container_root(Self) -> String
+pub fn MacosExtensionsDriver::dispatch_shortcut(Self, String) -> Bool
+pub fn MacosExtensionsDriver::new(headless? : Bool, app_group_id? : String?, storage_root_override? : String?) -> Self
+pub fn MacosExtensionsDriver::notify_live_activity_token(Self, String, String) -> Bool
+pub fn MacosExtensionsDriver::register_local_asset_pack(Self, String, String) -> Unit
+pub impl @Extensions.ExtensionsDriver for MacosExtensionsDriver
+
+pub struct MacosEyedropperProvider {
+  // private fields
+}
+pub fn MacosEyedropperProvider::cancel(Self) -> Unit
+pub fn MacosEyedropperProvider::is_sampling(Self) -> Bool
+pub fn MacosEyedropperProvider::is_supported(Self) -> Bool
+pub fn MacosEyedropperProvider::new(headless? : Bool) -> Self
+pub fn MacosEyedropperProvider::pick_color(Self) -> @DesktopIo.EyedropperResult
+pub fn MacosEyedropperProvider::pick_color_async(Self, (@DesktopIo.EyedropperResult) -> Unit) -> Unit
+pub async fn MacosEyedropperProvider::pick_color_coro(Self) -> @DesktopIo.EyedropperResult
+pub impl @DesktopIo.EyedropperProvider for MacosEyedropperProvider
+
+pub struct MacosHapticsDriver {
+  headless : Bool
+}
+pub fn MacosHapticsDriver::new(headless? : Bool) -> Self
+pub impl @Haptics.HapticsDriver for MacosHapticsDriver
+
+pub struct MacosHealthDriver {
+  headless : Bool
+  mem : @Health.MemoryHealthDriver
+  fb : &@Health.HealthDriver
+}
+pub fn MacosHealthDriver::fallback(Self) -> @Health.MemoryHealthDriver
+pub fn MacosHealthDriver::new(headless? : Bool) -> Self
+pub impl @Health.HealthDriver for MacosHealthDriver
+
+pub struct MacosHotkeyDriver {
+  // private fields
+}
+pub fn MacosHotkeyDriver::active_count(Self) -> Int32
+pub fn MacosHotkeyDriver::new(wake? : () -> Unit) -> Self
+pub impl @Hotkeys.HotkeyDriver for MacosHotkeyDriver
+
+pub struct MacosIapDriver {
+  headless : Bool
+  fallback : @Iap.MemoryIapDriver
+  products_cache : Map[String, @StoreKit.SKProduct]
+  active_requests : Array[@StoreKit.SKProductsRequest]
+  active_delegates : Array[@StoreKit.SKProductsRequestDelegate]
+  pending_transactions : Map[String, @StoreKit.SKPaymentTransaction]
+  purchase_callbacks : Map[String, (@Iap.IapPurchase) -> Unit]
+  restore_callbacks : Array[(Result[Array[@Iap.IapPurchase], String]) -> Unit]
+  restored_buffer : Array[@Iap.IapPurchase]
+  mut observer : @StoreKit.SKPaymentTransactionObserver?
+}
+pub fn MacosIapDriver::new(headless? : Bool) -> Self
+pub fn MacosIapDriver::register_fallback_product(Self, @Iap.IapProduct) -> Unit
+pub fn MacosIapDriver::request_review(Self) -> Bool
+pub fn MacosIapDriver::set_fallback_wallet_pay_networks(Self, Array[@Iap.WalletNetwork]) -> Unit
+pub fn MacosIapDriver::set_fallback_wallet_pay_next_result(Self, @Iap.WalletPayResult?) -> Unit
+pub impl @Iap.IapDriver for MacosIapDriver
+
+pub struct MacosLauncherDriver {
+  headless : Bool
+  app_dirs : Array[String]
+  fallback : @DesktopIo.MemoryLauncherDriver
+}
+pub fn MacosLauncherDriver::frontmost_app(Self) -> @DesktopIo.FrontmostApp?
+pub fn MacosLauncherDriver::is_supported(Self) -> Bool
+pub fn MacosLauncherDriver::launch_app(Self, String) -> Result[Unit, String]
+pub fn MacosLauncherDriver::list_installed_apps(Self) -> Array[@DesktopIo.InstalledApp]
+pub fn MacosLauncherDriver::new(headless? : Bool, app_dirs? : Array[String], fallback_apps? : Array[@DesktopIo.InstalledApp]) -> Self
+pub impl @DesktopIo.LauncherDriver for MacosLauncherDriver
+
+pub struct MacosLoginItemDriver {
+  // private fields
+}
+pub fn MacosLoginItemDriver::new(headless? : Bool) -> Self
+pub impl @AppLinks.LoginItemDriver for MacosLoginItemDriver
+
+pub struct MacosMapsDriver {
+  headless : Bool
+  mem : @Maps.MemoryMapsDriver
+  fb : &@Maps.MapsDriver
+}
+pub fn MacosMapsDriver::clusters(Self, Double) -> Array[@Maps.MarkerCluster]
+pub fn MacosMapsDriver::fallback(Self) -> @Maps.MemoryMapsDriver
+pub fn MacosMapsDriver::new(headless? : Bool) -> Self
+pub fn MacosMapsDriver::notify_car_connected(Self, Bool) -> Unit
+pub impl @Maps.MapsDriver for MacosMapsDriver
+
+pub struct MacosMenuDriver {
+  headless : Bool
+  window_fn : () -> @AppKit.NSWindow?
+  menus : Map[String, @AppKit.NSMenu]
+  subs : Array[@Objc2Runtime.Subscription]
+}
+pub fn MacosMenuDriver::new(headless? : Bool, window_fn? : () -> @AppKit.NSWindow?) -> Self
+pub impl @Menu.MenuDriver for MacosMenuDriver
+
+pub struct MacosNetProxyDriver {
+  // private fields
+}
+pub fn MacosNetProxyDriver::new() -> Self
+pub impl @NetProxy.ProxyResolverDriver for MacosNetProxyDriver
+
+pub struct MacosNfcDriver {
+  headless : Bool
+  fallback : &@Nfc.NfcDriver
+}
+pub fn MacosNfcDriver::new(headless? : Bool) -> Self
+pub impl @Nfc.NfcDriver for MacosNfcDriver
+
+pub struct MacosNotificationDriver {
+  headless : Bool
+  active : Map[String, Bool]
+}
+pub fn MacosNotificationDriver::active_count(Self) -> Int32
+pub fn MacosNotificationDriver::close(Self, String) -> Unit
+pub fn MacosNotificationDriver::close_all(Self) -> Unit
+pub fn MacosNotificationDriver::new(headless? : Bool) -> Self
+pub fn MacosNotificationDriver::show(Self, @DesktopIo.NotificationSpec) -> Unit raise @DesktopIo.DesktopIoError
+pub impl @DesktopIo.NotificationDriver for MacosNotificationDriver
+
+pub struct MacosPermissionDriver {
+  headless : Bool
+  fallback : @Permissions.MemoryPermissionDriver
+  mut guide_panel : @AppKit.NSWindow?
+}
+pub fn MacosPermissionDriver::new(headless? : Bool) -> Self
+pub impl @Permissions.PermissionDriver for MacosPermissionDriver
+
+pub struct MacosPhotosDriver {
+  headless : Bool
+  mem : @Photos.MemoryPhotosDriver
+  fb : &@Photos.PhotosDriver
+  listeners : Map[Int32, () -> Unit]
+  mut next_listener_id : Int32
+}
+pub fn MacosPhotosDriver::fallback(Self) -> @Photos.MemoryPhotosDriver
+pub fn MacosPhotosDriver::new(headless? : Bool) -> Self
+pub impl @Photos.PhotosDriver for MacosPhotosDriver
+
+pub struct MacosPimDriver {
+  headless : Bool
+  inner : @CapsApple.ApplePimDriver
+}
+pub fn MacosPimDriver::calendar_authorization(Self) -> String
+pub fn MacosPimDriver::contacts_authorization(Self) -> String
+pub fn MacosPimDriver::fallback(Self) -> @Pim.MemoryPimDriver
+pub fn MacosPimDriver::new(headless? : Bool) -> Self
+pub fn MacosPimDriver::reminders_authorization(Self) -> String
+pub impl @Pim.PimDriver for MacosPimDriver
+
+pub struct MacosPowerDriver {
+  headless : Bool
+  mem : @Power.MemoryPowerDriver
+  fallback : &@Power.PowerDriver
+  mut display_activity : @Foundation.NSObject?
+  mut system_activity : @Foundation.NSObject?
+}
+pub fn MacosPowerDriver::new(headless? : Bool) -> Self
+pub fn MacosPowerDriver::notify_lifecycle(Self, @Power.PowerLifecycleEvent) -> Unit
+pub fn MacosPowerDriver::notify_network_change(Self, @Power.NetworkStatus) -> Unit
+pub impl @Power.PowerDriver for MacosPowerDriver
+
+pub struct MacosPrintPdfDriver {
+  headless : Bool
+  mem : @PrintPdf.MemoryPrintPdfDriver
+  fb : &@PrintPdf.PrintPdfDriver
+  mut print_hook : ((@PrintPdf.PrintJobSpec, @PrintPdf.PrintContent) -> @PrintPdf.PrintResult)?
+}
+pub fn MacosPrintPdfDriver::fallback(Self) -> @PrintPdf.MemoryPrintPdfDriver
+pub fn MacosPrintPdfDriver::new(headless? : Bool) -> Self
+pub fn MacosPrintPdfDriver::pdf_page_count(Self, Bytes) -> Result[Int32, String]
+pub fn MacosPrintPdfDriver::set_print_hook(Self, ((@PrintPdf.PrintJobSpec, @PrintPdf.PrintContent) -> @PrintPdf.PrintResult)?) -> Unit
+pub impl @PrintPdf.PrintPdfDriver for MacosPrintPdfDriver
+
+pub struct MacosProcessDriver {
+  headless : Bool
+  fallback : @Process.MemoryProcessDriver
+}
+pub fn MacosProcessDriver::new(headless? : Bool) -> Self
+pub impl @Process.ProcessDriver for MacosProcessDriver
+
+pub struct MacosPtyDriver {
+  // private fields
+}
+pub fn MacosPtyDriver::new(headless? : Bool) -> Self
+pub impl @Terminal.PtyDriver for MacosPtyDriver
+
+pub struct MacosPushDriver {
+  headless : Bool
+  fallback : @Push.MemoryPushDriver
+  mut apns_token : String?
+  pending_token_callbacks : Array[(Result[String, String]) -> Unit]
+  listeners : Array[(@Push.PushMessage) -> Unit]
+  categories : Array[@UserNotifications.UNNotificationCategory]
+}
+pub fn MacosPushDriver::new(headless? : Bool) -> Self
+pub fn MacosPushDriver::notify_push_message(Self, @Push.PushMessage) -> Unit
+pub fn MacosPushDriver::notify_push_token(Self, String) -> Unit
+pub fn MacosPushDriver::notify_push_token_data(Self, @Foundation.NSData) -> Unit
+pub fn MacosPushDriver::notify_push_token_error(Self, String) -> Unit
+pub impl @Push.PushDriver for MacosPushDriver
+
+pub struct MacosRecentDocsDriver {
+  headless : Bool
+  mem_entries : Array[@DesktopIo.RecentDocumentEntry]
+}
+pub fn MacosRecentDocsDriver::new(headless? : Bool) -> Self
+pub impl @DesktopIo.RecentDocsDriver for MacosRecentDocsDriver
+
+pub struct MacosRecorderDriver {
+  headless : Bool
+  fallback : @Recorder.MemoryRecorderDriver
+  mut audio_state : @Recorder.AudioRecordingState
+  // private fields
+}
+pub fn MacosRecorderDriver::append_audio_pcm(Self, Bytes) -> Bool
+pub fn MacosRecorderDriver::new(headless? : Bool) -> Self
+pub fn MacosRecorderDriver::recover_wav_file(String) -> Result[Int64, String]
+pub impl @Recorder.RecorderDriver for MacosRecorderDriver
+
+pub struct MacosSensorDriver {
+  // private fields
+}
+pub fn MacosSensorDriver::availability(Self, @Sensors.SensorKind) -> @Sensors.SensorAvailability
+pub fn MacosSensorDriver::new(headless? : Bool) -> Self
+pub fn MacosSensorDriver::poll_batch(Self, @Sensors.SensorKind) -> Array[@Sensors.SensorSample]
+pub fn MacosSensorDriver::push_simulated_sample(Self, @Sensors.SensorSample) -> Unit
+pub fn MacosSensorDriver::request_permission(Self, @Sensors.SensorKind) -> @Sensors.SensorPermissionStatus
+pub fn MacosSensorDriver::start(Self, @Sensors.SensorKind, @Sensors.SamplingConfig) -> Unit raise @Sensors.SensorError
+pub fn MacosSensorDriver::stop(Self, @Sensors.SensorKind) -> Unit
+pub impl @Sensors.SensorDriver for MacosSensorDriver
+
+pub struct MacosShareDriver {
+  headless : Bool
+  mem : @Share.MemoryShareDriver
+  fb : &@Share.ShareDriver
+  inbound_queue : Array[@Share.SharedInboundItem]
+  inbound_listeners : Map[Int32, (@Share.SharedInboundItem) -> Unit]
+  mut next_listener_id : Int32
+}
+pub fn MacosShareDriver::fallback(Self) -> @Share.MemoryShareDriver
+pub fn MacosShareDriver::new(headless? : Bool) -> Self
+pub fn MacosShareDriver::push_inbound_share(Self, @Share.SharedInboundItem) -> Unit
+pub impl @Share.ShareDriver for MacosShareDriver
+
+pub struct MacosSingleInstanceDriver {
+  // private fields
+}
+pub fn MacosSingleInstanceDriver::new(headless? : Bool) -> Self
+pub impl @AppLinks.SingleInstanceDriver for MacosSingleInstanceDriver
+
+pub struct MacosTrayDriver {
+  // private fields
+}
+pub fn MacosTrayDriver::new(headless? : Bool, wake? : () -> Unit) -> Self
+pub impl @Tray.TrayDriver for MacosTrayDriver
+
+pub struct MacosWindowManager {
+  // private fields
+}
+pub fn MacosWindowManager::apply_document_chrome_update(Self, String, @DesktopIo.DocumentChromeUpdate) -> Bool
+pub fn MacosWindowManager::fit_window_content(Self, String, Double, Double) -> Bool
+pub fn MacosWindowManager::hit_test_mode(Self, String) -> @Window.HitTestMode
+pub fn MacosWindowManager::new(headless? : Bool, fallback_width? : Double, fallback_height? : Double, fallback_scale? : Double) -> Self
+pub fn MacosWindowManager::open_window_v2(Self, @Window.WindowSpecV2) -> Result[String, String]
+pub fn MacosWindowManager::panel_spec(Self, String) -> @Window.PanelSpec?
+pub fn MacosWindowManager::secondary_count(Self) -> Int32
+pub fn MacosWindowManager::set_document_chrome(Self, String, String?, Bool) -> Bool
+pub fn MacosWindowManager::set_window_pointer_events(Self, String, @Window.WindowPointerEvents) -> Bool
+pub fn MacosWindowManager::update_painted_rects(Self, String, Array[@Window.DisplayRect]) -> Bool
+pub impl @Window.WindowManagerDriver for MacosWindowManager
+pub impl @Window.WindowV2Driver for MacosWindowManager
+
+// Type aliases
+pub using @CapsApple {type AppleBleDriver as MacosBleDriver}
+
+pub using @CapsApple {type AppleCloudSyncDriver as MacosCloudSyncDriver}
+
+pub using @CapsApple {type AppleGameServicesDriver as MacosGameServicesDriver}
+
+pub using @CapsApple {type AppleGamepadDriver as MacosGamepadDriver}
+
+pub using @CapsApple {type AppleImageEditDriver as MacosImageEditDriver}
+
+pub using @CapsApple {type AppleLocationDriver as MacosLocationDriver}
+
+pub using @CapsApple {type AppleNowPlayingDriver as MacosNowPlayingDriver}
+
+pub using @CapsApple {type AppleSpeechDriver as MacosSpeechDriver}
+
+pub using @CapsApple {type AppleVisionDriver as MacosVisionDriver}
+
+pub using @CapsApple {type AppleWebRtcDriver as MacosWebRtcDriver}
+
+// Traits

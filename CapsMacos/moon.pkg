@@ -1,0 +1,95 @@
+// Pure-MoonBit macOS OS capability drivers (`opraying/caps-native/CapsMacos`).
+// Zero dependency on the UI driver, `opraying/fabric/*`, or `opraying/motion/*`.
+import {
+  "opraying/caps-native/CapsApple" @apple_common,
+  "opraying/caps/Analytics" @caps_analytics,
+  "opraying/caps/AppLinks" @caps_app_links,
+  "opraying/caps/Audio" @caps_audio,
+  "opraying/caps/Auth" @caps_auth,
+  "opraying/caps/Background" @caps_background,
+  "opraying/caps/Biometrics" @caps_biometrics,
+  "opraying/caps/Camera" @caps_camera,
+  "opraying/caps/Clipboard" @caps_clipboard,
+  "opraying/caps/Compliance" @caps_compliance,
+  "opraying/caps/Crypto" @caps_crypto,
+  "opraying/caps/Db" @caps_db,
+  "opraying/caps/DesktopIo" @caps_desktop_io,
+  "opraying/caps/Device" @caps_device,
+  "opraying/caps/Diagnostics" @caps_diagnostics,
+  "opraying/caps/Discovery" @caps_discovery,
+  "opraying/caps/Extensions" @caps_extensions,
+  "opraying/caps/GameServices" @caps_gameservices,
+  "opraying/caps/Haptics" @caps_haptics,
+  "opraying/caps/Health" @caps_health,
+  "opraying/caps/Hotkeys" @caps_hotkeys,
+  "opraying/caps/Iap" @caps_iap,
+  "opraying/caps/ImageEdit" @caps_imageedit,
+  "opraying/caps/Maps" @caps_maps,
+  "opraying/caps/Menu" @caps_menu,
+  "opraying/caps/NetProxy" @caps_netproxy,
+  "opraying/caps/Nfc" @caps_nfc,
+  "opraying/caps/Permissions" @caps_permissions,
+  "opraying/caps/Photos" @caps_photos,
+  "opraying/caps/Pim" @caps_pim,
+  "opraying/caps/Power" @caps_power,
+  "opraying/caps/PrintPdf" @caps_print_pdf,
+  "opraying/caps/Process" @caps_process,
+  "opraying/caps/Push" @caps_push,
+  "opraying/caps/Recorder" @caps_recorder,
+  "opraying/caps/Sensors" @caps_sensors,
+  "opraying/caps/Share" @caps_share,
+  "opraying/caps/Terminal" @caps_terminal,
+  "opraying/caps/Tray" @caps_tray,
+  "opraying/caps/Updater" @caps_updater,
+  "opraying/caps/WebRtc" @caps_webrtc,
+  "opraying/caps/Window" @caps_window,
+  "opraying/caps/CapBundle" @caps_bundle,
+  "opraying/objc2/Objc2Runtime",
+  "opraying/objc2/Darwin",
+  "opraying/objc2/Dispatch",
+  "opraying/objc2/Foundation",
+  "opraying/objc2/CoreFoundation",
+  "opraying/objc2/CoreGraphics",
+  "opraying/objc2/ImageIO",
+  "opraying/objc2/Photos",
+  "opraying/objc2/PDFKit",
+  "opraying/objc2/ScreenCaptureKit",
+  "opraying/objc2/ServiceManagement",
+  "opraying/objc2/AppKit",
+  "opraying/webaudio/WebAudio",
+  "opraying/webaudio/WebAudioApple",
+  "opraying/objc2/LocalAuthentication",
+  "opraying/objc2/Security",
+  "opraying/objc2/StoreKit",
+  "opraying/objc2/UserNotifications",
+  "opraying/objc2/AuthenticationServices",
+  "opraying/objc2/PassKit",
+  "opraying/objc2/MetricKit",
+  "opraying/objc2/DeviceCheck",
+  "opraying/objc2/AppTrackingTransparency",
+  "opraying/objc2/BackgroundAssets",
+  "opraying/objc2/Sqlite3",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+
+import {
+  "opraying/caps-native/CapsMacos" @caps,
+} for "test"
+
+import {
+  "opraying/caps/NowPlaying" @caps_now_playing,
+} for "wbtest"
+
+supported_targets = "native"
+
+options(
+  link: {
+    "native": {
+      "cc-link-flags": "-framework AppKit -framework EventKit -framework Contacts -framework HealthKit -framework GameKit -framework PDFKit -framework MapKit -framework ScreenCaptureKit -framework ServiceManagement -framework CoreText -framework Foundation -framework CoreFoundation -framework QuartzCore -framework CoreGraphics -framework ImageIO -framework Photos -framework CoreVideo -framework Metal -framework IOSurface -framework AudioToolbox -framework CoreMIDI -framework LocalAuthentication -framework Security -framework StoreKit -framework UniformTypeIdentifiers -framework UserNotifications -framework WebKit -framework AVFoundation -framework AVFAudio -framework AuthenticationServices -framework CoreBluetooth -framework CoreLocation -framework CoreMedia -framework GameController -framework MediaPlayer -framework Speech -framework Vision -framework PassKit -framework MetricKit -framework DeviceCheck -framework AppTrackingTransparency -framework BackgroundAssets -lsqlite3 -lobjc",
+    },
+  },
+)
+
+warnings = "-implicit_impl_as_method-unused_mut"

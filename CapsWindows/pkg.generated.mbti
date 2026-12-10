@@ -1,0 +1,678 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps-native/CapsWindows"
+
+import {
+  "moonbitlang/core/ref",
+  "opraying/caps/Analytics",
+  "opraying/caps/AppLinks",
+  "opraying/caps/Auth",
+  "opraying/caps/Background",
+  "opraying/caps/Biometrics",
+  "opraying/caps/Bluetooth",
+  "opraying/caps/Camera",
+  "opraying/caps/CapBundle",
+  "opraying/caps/Clipboard",
+  "opraying/caps/CloudSync",
+  "opraying/caps/Compliance",
+  "opraying/caps/Crypto",
+  "opraying/caps/Db",
+  "opraying/caps/DesktopIo",
+  "opraying/caps/Device",
+  "opraying/caps/Diagnostics",
+  "opraying/caps/Discovery",
+  "opraying/caps/Extensions",
+  "opraying/caps/GameServices",
+  "opraying/caps/Gamepad",
+  "opraying/caps/Health",
+  "opraying/caps/Hotkeys",
+  "opraying/caps/ImageEdit",
+  "opraying/caps/Location",
+  "opraying/caps/Maps",
+  "opraying/caps/Menu",
+  "opraying/caps/NetProxy",
+  "opraying/caps/Nfc",
+  "opraying/caps/NowPlaying",
+  "opraying/caps/Permissions",
+  "opraying/caps/Photos",
+  "opraying/caps/Pim",
+  "opraying/caps/Power",
+  "opraying/caps/PrintPdf",
+  "opraying/caps/Process",
+  "opraying/caps/Recorder",
+  "opraying/caps/Sensors",
+  "opraying/caps/Share",
+  "opraying/caps/Speech",
+  "opraying/caps/Terminal",
+  "opraying/caps/Tray",
+  "opraying/caps/Updater",
+  "opraying/caps/Vision",
+  "opraying/caps/WebRtc",
+  "opraying/caps/Window",
+  "opraying/webaudio/WebAudio",
+  "opraying/webaudio/WebAudioWin32",
+  "opraying/win32/Shellapi",
+  "opraying/win32/Winhttp",
+  "opraying/win32/Winsqlite",
+  "opraying/win32/Winuser",
+}
+
+// Values
+pub const HTCAPTION : Int64 = 2
+
+pub const HTCLIENT : Int64 = 1
+
+pub const HTMAXBUTTON : Int64 = 9
+
+pub const HTTRANSPARENT : Int64 = -1
+
+pub const WDA_EXCLUDEFROMCAPTURE : UInt32 = 0x00000011
+
+pub const WDA_NONE : UInt32 = 0x00000000
+
+pub const WIN32_CLIPBOARD_CONCEALED_FORMAT : String = "ExcludeClipboardContentFromMonitorProcessing"
+
+pub const WIN32_ES_CONTINUOUS : UInt32 = 0x80000000
+
+pub const WIN32_ES_DISPLAY_REQUIRED : UInt32 = 0x00000002
+
+pub const WIN32_ES_SYSTEM_REQUIRED : UInt32 = 0x00000001
+
+pub const WINDOWS_APP_SETTINGS_URI : String = "ms-settings:appsfeatures-app"
+
+pub const WS_EX_NOACTIVATE : UInt32 = 0x08000000
+
+pub const WS_EX_TOOLWINDOW : UInt32 = 0x00000080
+
+pub const WS_EX_TOPMOST : UInt32 = 0x00000008
+
+pub const WS_EX_TRANSPARENT : UInt32 = 0x00000020
+
+pub const WS_POPUP_WINDOW : UInt32 = 0x80000000
+
+pub const WV2_VTBL_EXECUTE_SCRIPT : Int32 = 29
+
+pub const WV2_VTBL_GO_BACK : Int32 = 40
+
+pub const WV2_VTBL_GO_FORWARD : Int32 = 41
+
+pub const WV2_VTBL_NAVIGATE : Int32 = 5
+
+pub const WV2_VTBL_NAVIGATE_TO_STRING : Int32 = 6
+
+pub const WV2_VTBL_RELOAD : Int32 = 31
+
+pub const WV2_VTBL_STOP : Int32 = 43
+
+pub fn apply_windows_dwm_chrome(UInt64, String, String?, String?, Bool, Bool) -> Unit
+
+pub fn content_protection_affinity(UInt64) -> UInt32?
+
+pub fn is_click_through_enabled(UInt64) -> Bool
+
+pub fn last_concealed_clipboard_text() -> String?
+
+pub fn parse_win32_system_power_status(Bytes) -> @Power.BatteryState
+
+pub fn set_click_through(UInt64, Bool) -> Bool
+
+pub fn set_content_protection(UInt64, Bool) -> Bool
+
+pub fn to_win32_tray_menu_items(Array[@Tray.TrayMenuItem]) -> (Array[@Shellapi.TrayMenuItem], Map[UInt32, String])
+
+pub fn win32_hit_test_mode_result(Double, Double, @Window.HitTestMode, titlebar_height? : Double, max_button_rect? : @Window.DisplayRect?) -> Int64
+
+pub fn win32_panel_ex_style(@Window.PanelSpec, hit_test_mode? : @Window.HitTestMode) -> UInt32
+
+pub fn win32_titleband_hit_test(Double, Double, @Window.WindowPointerEvents, Array[@Window.DisplayRect], titlebar_height? : Double, max_button_rect? : @Window.DisplayRect?) -> Int64
+
+pub fn win_control_window(UInt64, String) -> Unit
+
+pub fn win_enable_file_drop(UInt64) -> Unit
+
+pub fn win_extract_drop_paths(UInt64) -> Array[String]
+
+pub fn win_fs_ensure_dir(String) -> Bool
+
+pub fn win_fs_read_all(String) -> Result[Bytes, String]
+
+pub fn win_fs_remove(String, Bool) -> Result[Unit, String]
+
+pub fn win_fs_rename(String, String) -> Result[Unit, String]
+
+pub fn win_fs_stat(String) -> (Bool, Int64, Int64)?
+
+pub fn win_fs_write_all(String, Bytes) -> Result[Unit, String]
+
+pub fn win_start_window_drag(UInt64) -> Unit
+
+pub fn windows_audio_codec() -> @WebAudioWin32.Win32AudioCodec
+
+pub fn windows_audio_input_driver(allow_mock_fallback? : Bool) -> @WebAudioWin32.Win32AudioInputDriver
+
+pub fn windows_cap_bundle(Win32CapBridge, headless? : Bool, window_provider? : () -> @Winuser.Window?, width? : Double, height? : Double, scale? : Double, dirty_ref? : @ref.Ref[Bool], wake_fn? : () -> Unit, hwnd_provider? : () -> UInt64, tray? : WindowsTrayDriver?, hotkeys? : WindowsHotkeyDriver?, app_links? : @AppLinks.DeepLinkHost) -> @CapBundle.NativeCapBundle
+
+pub fn windows_click_through_ex_style(UInt32, Bool) -> UInt32
+
+pub fn windows_data_dir(String) -> String
+
+pub fn windows_display_affinity_flags(Bool) -> UInt32
+
+pub fn windows_execution_state_flags(Bool, Bool) -> UInt32
+
+pub fn windows_sqlite_version() -> String
+
+pub fn windows_updater_driver(headless? : Bool) -> @Updater.NativeUpdaterDriver
+
+pub fn write_concealed_text(String, headless? : Bool) -> Bool
+
+// Errors
+
+// Types and methods
+pub struct Win32CapBridge {
+  app_id : String
+  headless : Bool
+  mut wake : () -> Unit
+  mut hwnd_fn : () -> UInt64
+  fallback_clip : @ref.Ref[String]
+  fallback_kv : Map[String, String]
+  fallback_secrets : Map[String, String]
+  net_next : @ref.Ref[Int32]
+  net_in_flight : @ref.Ref[Int32]
+  net_completed : Array[String]
+  net_buffers : Map[Int32, Bytes]
+  net_last_err : @ref.Ref[String]
+  io_next : @ref.Ref[Int32]
+  io_connecting : @ref.Ref[Int32]
+  io_events : Array[String]
+  io_blobs : Map[Int32, Bytes]
+  io_next_blob : @ref.Ref[Int32]
+  io_ws : Map[Int32, @Winhttp.WinHttpWebSocket]
+  io_receipts : Map[Int32, String]
+  io_next_receipt : @ref.Ref[Int32]
+  files_paths : Array[String]
+  files_status : @ref.Ref[String]
+  files_done_queue : Array[String]
+}
+pub fn Win32CapBridge::clipboard_has_image(Self) -> Bool
+pub fn Win32CapBridge::clipboard_read_rgba(Self) -> (Int32, Int32, Bytes)?
+pub fn Win32CapBridge::clipboard_read_text(Self) -> String
+pub fn Win32CapBridge::clipboard_write_rgba(Self, Int32, Int32, Bytes) -> Bool
+pub fn Win32CapBridge::clipboard_write_text(Self, String) -> Unit
+pub fn Win32CapBridge::file_panel_info(Self) -> String
+pub fn Win32CapBridge::file_panel_open(Self, String) -> String
+pub fn Win32CapBridge::file_panel_poll_done(Self) -> String?
+pub fn Win32CapBridge::file_panel_read_bytes(Self, Int32, Int32, Int32) -> Bytes
+pub fn Win32CapBridge::file_panel_save(Self, String) -> String
+pub fn Win32CapBridge::file_panel_write(Self, Int32, Int32, Bytes) -> Int32
+pub fn Win32CapBridge::has_pending_io(Self) -> Bool
+pub fn Win32CapBridge::io_bytes(Self, Int32) -> Bytes?
+pub fn Win32CapBridge::io_close(Self, Int32, Int32, String) -> Unit
+pub fn Win32CapBridge::io_consume(Self, Int32) -> Unit
+pub fn Win32CapBridge::io_open(Self, String, String, String) -> Int32
+pub fn Win32CapBridge::io_poll(Self) -> String?
+pub fn Win32CapBridge::io_send_bytes(Self, Int32, Bytes) -> Unit
+pub fn Win32CapBridge::io_send_text(Self, Int32, String) -> Unit
+pub fn Win32CapBridge::kv_clear(Self) -> Unit
+pub fn Win32CapBridge::kv_get(Self, String) -> String?
+pub fn Win32CapBridge::kv_keys(Self) -> Array[String]
+pub fn Win32CapBridge::kv_remove(Self, String) -> Unit
+pub fn Win32CapBridge::kv_set(Self, String, String) -> Unit
+pub fn Win32CapBridge::net_cancel(Self, Int32) -> Unit
+pub fn Win32CapBridge::net_last_error(Self) -> String
+pub fn Win32CapBridge::net_poll(Self) -> String?
+pub fn Win32CapBridge::net_start(Self, String, Bytes) -> Int32
+pub fn Win32CapBridge::net_take_buffer(Self, Int32) -> Bytes?
+pub fn Win32CapBridge::new(app_id? : String, headless? : Bool, wake? : () -> Unit, hwnd_fn? : () -> UInt64) -> Self
+pub fn Win32CapBridge::secret_delete(Self, String) -> Result[Bool, String]
+pub fn Win32CapBridge::secret_get(Self, String) -> Result[String?, String]
+pub fn Win32CapBridge::secret_set(Self, String, String) -> Result[Unit, String]
+pub fn Win32CapBridge::set_hwnd_provider(Self, () -> UInt64) -> Unit
+pub fn Win32CapBridge::set_wake(Self, () -> Unit) -> Unit
+pub fn Win32CapBridge::sys_arch(Self) -> String
+pub fn Win32CapBridge::sys_cpu_count(Self) -> Int32
+pub fn Win32CapBridge::sys_hostname(Self) -> String
+pub fn Win32CapBridge::sys_locale(Self) -> String
+pub fn Win32CapBridge::sys_os_version(Self) -> String
+pub impl @CapBundle.CoreCapTransport for Win32CapBridge
+
+pub struct Win32WebView2Com {
+  controller : UInt64
+  core : UInt64
+  // private fields
+}
+pub fn Win32WebView2Com::close(Self) -> Unit
+pub fn Win32WebView2Com::create(UInt64, user_data_dir? : String) -> Self?
+pub fn Win32WebView2Com::execute_script(Self, String) -> Bool
+pub fn Win32WebView2Com::go_back(Self) -> Bool
+pub fn Win32WebView2Com::go_forward(Self) -> Bool
+pub fn Win32WebView2Com::is_runtime_available() -> Bool
+pub fn Win32WebView2Com::navigate(Self, String) -> Bool
+pub fn Win32WebView2Com::navigate_to_string(Self, String) -> Bool
+pub fn Win32WebView2Com::reload(Self) -> Bool
+pub fn Win32WebView2Com::runtime_folder() -> String?
+pub fn Win32WebView2Com::set_bounds(Self, Int32, Int32, Int32, Int32) -> Bool
+pub fn Win32WebView2Com::stop(Self) -> Bool
+
+pub struct WindowsAnalyticsDriver {
+  // private fields
+}
+pub fn WindowsAnalyticsDriver::fallback(Self) -> @Analytics.MemoryAnalyticsDriver
+pub fn WindowsAnalyticsDriver::new(headless? : Bool, app_id? : String, state_dir? : String?) -> Self
+pub fn WindowsAnalyticsDriver::state_path(Self) -> String
+pub impl @Analytics.AnalyticsDriver for WindowsAnalyticsDriver
+
+pub struct WindowsAudioOutputDriver {
+  // private fields
+}
+pub fn WindowsAudioOutputDriver::new(allow_mock_fallback? : Bool) -> Self
+pub impl @WebAudio.AudioOutputDriver for WindowsAudioOutputDriver
+
+pub struct WindowsAuthDriver {
+  // private fields
+}
+pub fn WindowsAuthDriver::fallback(Self) -> @Auth.MemoryAuthDriver
+pub fn WindowsAuthDriver::last_google_oauth_url(Self) -> String?
+pub fn WindowsAuthDriver::new(headless? : Bool) -> Self
+pub impl @Auth.AuthDriver for WindowsAuthDriver
+
+pub struct WindowsBackgroundDriver {
+  // private fields
+}
+pub fn WindowsBackgroundDriver::new(headless? : Bool) -> Self
+pub impl @Background.BackgroundDriver for WindowsBackgroundDriver
+
+pub struct WindowsBiometricsDriver {
+  headless : Bool
+}
+pub fn WindowsBiometricsDriver::new(headless? : Bool) -> Self
+pub impl @Biometrics.BiometricDriver for WindowsBiometricsDriver
+
+pub struct WindowsBleDriver {
+  // private fields
+}
+pub fn WindowsBleDriver::fallback(Self) -> @Bluetooth.MemoryBleDriver
+pub fn WindowsBleDriver::new(headless? : Bool) -> Self
+pub impl @Bluetooth.BleDriver for WindowsBleDriver
+
+pub struct WindowsCameraDriver {
+  headless : Bool
+  fallback : @Camera.MemoryCameraDriver
+}
+pub fn WindowsCameraDriver::new(headless? : Bool) -> Self
+pub impl @Camera.CameraDriver for WindowsCameraDriver
+
+pub struct WindowsClipboardDriver {
+  headless : Bool
+  fallback : @Clipboard.MemoryClipboardDriver
+  mut last_html : String?
+  mut last_files : Array[String]
+}
+pub fn WindowsClipboardDriver::new(headless? : Bool) -> Self
+pub impl @Clipboard.ClipboardDriver for WindowsClipboardDriver
+
+pub struct WindowsCloudSyncDriver {
+  // private fields
+}
+pub fn WindowsCloudSyncDriver::fallback(Self) -> @CloudSync.MemoryCloudSyncDriver
+pub fn WindowsCloudSyncDriver::new(headless? : Bool) -> Self
+pub impl @CloudSync.CloudSyncDriver for WindowsCloudSyncDriver
+
+pub struct WindowsComplianceDriver {
+  // private fields
+}
+pub fn WindowsComplianceDriver::fallback(Self) -> @Compliance.MemoryComplianceDriver
+pub fn WindowsComplianceDriver::new(headless? : Bool, age_signal? : @Compliance.AgeSignalBracket) -> Self
+pub impl @Compliance.ComplianceDriver for WindowsComplianceDriver
+
+pub struct WindowsConPtyDriver {
+  // private fields
+}
+pub fn WindowsConPtyDriver::new(headless? : Bool) -> Self
+pub impl @Terminal.PtyDriver for WindowsConPtyDriver
+
+pub struct WindowsCryptoDriver {
+  headless : Bool
+  fallback : @Crypto.MemoryCryptoDriver
+}
+pub fn WindowsCryptoDriver::fill_random(Self, Int32) -> Bytes raise @Crypto.CryptoError
+pub fn WindowsCryptoDriver::new(headless? : Bool) -> Self
+pub impl @Crypto.CryptoDriver for WindowsCryptoDriver
+
+pub struct WindowsDeviceDriver {
+  // private fields
+}
+pub fn WindowsDeviceDriver::app_settings_uri(Self) -> String
+pub fn WindowsDeviceDriver::fallback(Self) -> @Device.MemoryDeviceDriver
+pub fn WindowsDeviceDriver::headless(Self) -> Bool
+pub fn WindowsDeviceDriver::new(headless? : Bool, disk_path? : String, identity? : @Device.DeviceIdentity?, pointer_lock_hook? : ((Bool) -> Bool)?) -> Self
+pub fn WindowsDeviceDriver::orientation_scope_count(Self) -> Int32
+pub impl @Device.DeviceDriver for WindowsDeviceDriver
+
+pub struct WindowsDiagnosticsDriver {
+  // private fields
+}
+pub fn WindowsDiagnosticsDriver::diagnostics_dir(Self) -> String
+pub fn WindowsDiagnosticsDriver::fallback(Self) -> @Diagnostics.MemoryDiagnosticsDriver
+pub fn WindowsDiagnosticsDriver::new(headless? : Bool, app_id? : String, diagnostics_dir? : String?, exit_reports? : Array[@Diagnostics.ProcessExitReport], hang_reports? : Array[@Diagnostics.HangReport]) -> Self
+pub fn WindowsDiagnosticsDriver::record_exit_report(Self, @Diagnostics.ProcessExitReport) -> Unit
+pub fn WindowsDiagnosticsDriver::record_hang_report(Self, @Diagnostics.HangReport) -> Unit
+pub fn WindowsDiagnosticsDriver::wer_report_dir(Self) -> String
+pub impl @Diagnostics.DiagnosticsDriver for WindowsDiagnosticsDriver
+
+pub struct WindowsDialogDriver {
+  headless : Bool
+  hwnd_provider : () -> UInt64
+}
+pub fn WindowsDialogDriver::new(headless? : Bool, hwnd_provider? : () -> UInt64) -> Self
+pub fn WindowsDialogDriver::show_dialog(Self, @DesktopIo.DialogSpec) -> @DesktopIo.DialogResult raise @DesktopIo.DesktopIoError
+pub impl @DesktopIo.DialogDriver for WindowsDialogDriver
+
+pub struct WindowsDiscoveryDriver {
+  headless : Bool
+  fallback : @Discovery.MemoryDiscoveryDriver
+}
+pub fn WindowsDiscoveryDriver::new(headless? : Bool) -> Self
+pub impl @Discovery.DiscoveryDriver for WindowsDiscoveryDriver
+
+pub struct WindowsExtensionsDriver {
+  // private fields
+}
+pub fn WindowsExtensionsDriver::asset_pack_dir(Self, String) -> String
+pub fn WindowsExtensionsDriver::base_dir(Self) -> String
+pub fn WindowsExtensionsDriver::fallback(Self) -> @Extensions.MemoryExtensionsDriver
+pub fn WindowsExtensionsDriver::jumplist_manifest_path(Self) -> String
+pub fn WindowsExtensionsDriver::new(headless? : Bool, app_id? : String, base_dir? : String?) -> Self
+pub fn WindowsExtensionsDriver::register_asset_pack(Self, String, Map[String, Bytes], initially_installed? : Bool) -> Unit
+pub fn WindowsExtensionsDriver::widget_timeline_path(Self, String, @Extensions.WidgetFamily) -> String
+pub impl @Extensions.ExtensionsDriver for WindowsExtensionsDriver
+
+pub struct WindowsEyedropperProvider {
+  // private fields
+}
+pub fn WindowsEyedropperProvider::cancel(Self) -> Unit
+pub fn WindowsEyedropperProvider::is_supported(Self) -> Bool
+pub fn WindowsEyedropperProvider::new(headless? : Bool) -> Self
+pub fn WindowsEyedropperProvider::pick_color(Self) -> @DesktopIo.EyedropperResult
+pub impl @DesktopIo.EyedropperProvider for WindowsEyedropperProvider
+
+pub struct WindowsGameServicesDriver {
+  // private fields
+}
+pub fn WindowsGameServicesDriver::fallback(Self) -> @GameServices.MemoryGameServicesDriver
+pub fn WindowsGameServicesDriver::headless(Self) -> Bool
+pub fn WindowsGameServicesDriver::new(headless? : Bool, available? : Bool) -> Self
+pub impl @GameServices.GameServicesDriver for WindowsGameServicesDriver
+
+pub struct WindowsGamepadDriver {
+  // private fields
+}
+pub fn WindowsGamepadDriver::fallback(Self) -> @Gamepad.MemoryGamepadDriver
+pub fn WindowsGamepadDriver::new(headless? : Bool) -> Self
+pub impl @Gamepad.GamepadDriver for WindowsGamepadDriver
+
+pub struct WindowsHealthDriver {
+  // private fields
+}
+pub fn WindowsHealthDriver::fallback(Self) -> @Health.MemoryHealthDriver
+pub fn WindowsHealthDriver::headless(Self) -> Bool
+pub fn WindowsHealthDriver::new(headless? : Bool, available? : Bool, auto_grant_permissions? : Bool, enforce_permissions? : Bool) -> Self
+pub impl @Health.HealthDriver for WindowsHealthDriver
+
+pub struct WindowsHotkeyDriver {
+  // private fields
+}
+pub fn WindowsHotkeyDriver::dispatch_wm_hotkey(Self, UInt64, UInt64) -> Bool
+pub fn WindowsHotkeyDriver::new(hwnd_provider? : () -> UInt64) -> Self
+pub impl @Hotkeys.HotkeyDriver for WindowsHotkeyDriver
+
+pub struct WindowsImageEditDriver {
+  // private fields
+}
+pub fn WindowsImageEditDriver::fallback(Self) -> @ImageEdit.MemoryImageEditDriver
+pub fn WindowsImageEditDriver::new(headless? : Bool) -> Self
+pub impl @ImageEdit.ImageEditDriver for WindowsImageEditDriver
+
+pub struct WindowsLauncherDriver {
+  headless : Bool
+  fallback : @DesktopIo.MemoryLauncherDriver
+  probe_exes : Array[String]
+}
+pub fn WindowsLauncherDriver::frontmost_app(Self) -> @DesktopIo.FrontmostApp?
+pub fn WindowsLauncherDriver::is_supported(Self) -> Bool
+pub fn WindowsLauncherDriver::launch_app(Self, String) -> Result[Unit, String]
+pub fn WindowsLauncherDriver::list_installed_apps(Self) -> Array[@DesktopIo.InstalledApp]
+pub fn WindowsLauncherDriver::new(headless? : Bool, fallback_apps? : Array[@DesktopIo.InstalledApp], probe_exes? : Array[String]) -> Self
+pub impl @DesktopIo.LauncherDriver for WindowsLauncherDriver
+
+pub struct WindowsLocationDriver {
+  // private fields
+}
+pub fn WindowsLocationDriver::new(headless? : Bool) -> Self
+pub fn WindowsLocationDriver::push_location(Self, @Location.Coordinates) -> Unit
+pub impl @Location.LocationDriver for WindowsLocationDriver
+
+pub struct WindowsLoginItemDriver {
+  // private fields
+}
+pub fn WindowsLoginItemDriver::new(headless? : Bool) -> Self
+pub impl @AppLinks.LoginItemDriver for WindowsLoginItemDriver
+
+pub struct WindowsMapsDriver {
+  // private fields
+}
+pub fn WindowsMapsDriver::clustered_markers(Self, Double, Double) -> Array[@Maps.MarkerCluster]
+pub fn WindowsMapsDriver::fallback(Self) -> @Maps.MemoryMapsDriver
+pub fn WindowsMapsDriver::headless(Self) -> Bool
+pub fn WindowsMapsDriver::new(headless? : Bool, available? : Bool?, car_connected? : Bool) -> Self
+pub impl @Maps.MapsDriver for WindowsMapsDriver
+
+pub struct WindowsMenuDriver {
+  headless : Bool
+  window_provider : () -> @Winuser.Window?
+  menus : Map[String, @Menu.MenuSpec]
+}
+pub fn WindowsMenuDriver::new(headless? : Bool, window_provider? : () -> @Winuser.Window?) -> Self
+pub impl @Menu.MenuDriver for WindowsMenuDriver
+
+pub struct WindowsNetProxyDriver {
+  // private fields
+}
+pub fn WindowsNetProxyDriver::new() -> Self
+pub impl @NetProxy.ProxyResolverDriver for WindowsNetProxyDriver
+
+pub struct WindowsNfcDriver {
+  // private fields
+}
+pub fn WindowsNfcDriver::fallback(Self) -> @Nfc.MemoryNfcDriver
+pub fn WindowsNfcDriver::new(headless? : Bool) -> Self
+pub impl @Nfc.NfcDriver for WindowsNfcDriver
+
+pub struct WindowsNotificationDriver {
+  active : Map[String, Bool]
+  tray_balloon : ((String, String) -> Unit)?
+}
+pub fn WindowsNotificationDriver::close(Self, String) -> Unit
+pub fn WindowsNotificationDriver::close_all(Self) -> Unit
+pub fn WindowsNotificationDriver::new(tray_balloon? : ((String, String) -> Unit)?) -> Self
+pub fn WindowsNotificationDriver::show(Self, @DesktopIo.NotificationSpec) -> Unit raise @DesktopIo.DesktopIoError
+pub impl @DesktopIo.NotificationDriver for WindowsNotificationDriver
+
+pub struct WindowsNowPlayingDriver {
+  // private fields
+}
+pub fn WindowsNowPlayingDriver::fallback(Self) -> @NowPlaying.MemoryNowPlayingDriver
+pub fn WindowsNowPlayingDriver::new(headless? : Bool) -> Self
+pub impl @NowPlaying.NowPlayingDriver for WindowsNowPlayingDriver
+
+pub struct WindowsPermissionDriver {
+  headless : Bool
+  hwnd_provider : () -> UInt64
+  fallback : @Permissions.MemoryPermissionDriver
+}
+pub fn WindowsPermissionDriver::new(headless? : Bool, hwnd_provider? : () -> UInt64) -> Self
+pub impl @Permissions.PermissionDriver for WindowsPermissionDriver
+
+pub struct WindowsPhotosDriver {
+  // private fields
+}
+pub fn WindowsPhotosDriver::fallback(Self) -> @Photos.MemoryPhotosDriver
+pub fn WindowsPhotosDriver::new(headless? : Bool, root_override? : String?) -> Self
+pub impl @Photos.PhotosDriver for WindowsPhotosDriver
+
+pub struct WindowsPimDriver {
+  // private fields
+}
+pub fn WindowsPimDriver::fallback(Self) -> @Pim.MemoryPimDriver
+pub fn WindowsPimDriver::headless(Self) -> Bool
+pub fn WindowsPimDriver::new(headless? : Bool, available? : Bool?, calendars? : Array[@Pim.CalendarInfo]?) -> Self
+pub impl @Pim.PimDriver for WindowsPimDriver
+
+pub struct WindowsPowerDriver {
+  // private fields
+}
+pub fn WindowsPowerDriver::fallback(Self) -> @Power.MemoryPowerDriver
+pub fn WindowsPowerDriver::last_execution_state(Self) -> UInt32
+pub fn WindowsPowerDriver::new(headless? : Bool) -> Self
+pub impl @Power.PowerDriver for WindowsPowerDriver
+
+pub struct WindowsPrintPdfDriver {
+  // private fields
+}
+pub fn WindowsPrintPdfDriver::fallback(Self) -> @PrintPdf.MemoryPrintPdfDriver
+pub fn WindowsPrintPdfDriver::headless(Self) -> Bool
+pub fn WindowsPrintPdfDriver::new(headless? : Bool, temp_dir? : String?, print_hook? : ((@PrintPdf.PrintJobSpec, @PrintPdf.PrintContent) -> @PrintPdf.PrintResult)?) -> Self
+pub impl @PrintPdf.PrintPdfDriver for WindowsPrintPdfDriver
+
+pub struct WindowsProcessDriver {
+  headless : Bool
+  fallback : @Process.MemoryProcessDriver
+}
+pub fn WindowsProcessDriver::new(headless? : Bool) -> Self
+pub impl @Process.ProcessDriver for WindowsProcessDriver
+
+pub struct WindowsRecentDocsDriver {
+  // private fields
+}
+pub fn WindowsRecentDocsDriver::new(headless? : Bool, app_id? : String) -> Self
+pub impl @DesktopIo.RecentDocsDriver for WindowsRecentDocsDriver
+
+pub struct WindowsRecorderDriver {
+  // private fields
+}
+pub fn WindowsRecorderDriver::append_audio_pcm(Self, Bytes) -> Bool
+pub fn WindowsRecorderDriver::in_flight_wav_bytes(Self) -> Bytes?
+pub fn WindowsRecorderDriver::new(headless? : Bool) -> Self
+pub fn WindowsRecorderDriver::recorded_wav_bytes(Self, String) -> Bytes?
+pub fn WindowsRecorderDriver::repair_wav_file(Self, String) -> Result[Int64, String]
+pub impl @Recorder.RecorderDriver for WindowsRecorderDriver
+
+pub struct WindowsSensorDriver {
+  // private fields
+}
+pub fn WindowsSensorDriver::availability(Self, @Sensors.SensorKind) -> @Sensors.SensorAvailability
+pub fn WindowsSensorDriver::new(headless? : Bool) -> Self
+pub fn WindowsSensorDriver::poll_batch(Self, @Sensors.SensorKind) -> Array[@Sensors.SensorSample]
+pub fn WindowsSensorDriver::push_simulated_sample(Self, @Sensors.SensorSample) -> Unit
+pub fn WindowsSensorDriver::request_permission(Self, @Sensors.SensorKind) -> @Sensors.SensorPermissionStatus
+pub fn WindowsSensorDriver::start(Self, @Sensors.SensorKind, @Sensors.SamplingConfig) -> Unit raise @Sensors.SensorError
+pub fn WindowsSensorDriver::stop(Self, @Sensors.SensorKind) -> Unit
+pub impl @Sensors.SensorDriver for WindowsSensorDriver
+
+pub struct WindowsShareDriver {
+  headless : Bool
+  hwnd_provider : () -> UInt64
+  // private fields
+}
+pub fn WindowsShareDriver::new(headless? : Bool, hwnd_provider? : () -> UInt64) -> Self
+pub impl @Share.ShareDriver for WindowsShareDriver
+
+pub struct WindowsSingleInstanceDriver {
+  // private fields
+}
+pub fn WindowsSingleInstanceDriver::new(headless? : Bool) -> Self
+pub impl @AppLinks.SingleInstanceDriver for WindowsSingleInstanceDriver
+
+pub struct WindowsSpeechDriver {
+  // private fields
+}
+pub fn WindowsSpeechDriver::fallback(Self) -> @Speech.MemorySpeechDriver
+pub fn WindowsSpeechDriver::new(headless? : Bool) -> Self
+pub impl @Speech.SpeechDriver for WindowsSpeechDriver
+
+pub struct WindowsSqliteConn {
+  db : @Winsqlite.Database
+  // private fields
+}
+pub fn WindowsSqliteConn::begin_savepoint(Self, String) -> Unit raise @Db.DbError
+pub fn WindowsSqliteConn::changes(Self) -> Int32
+pub fn WindowsSqliteConn::close(Self) -> Unit
+pub fn WindowsSqliteConn::exec(Self, String) -> Unit raise @Db.DbError
+pub fn WindowsSqliteConn::last_insert_rowid(Self) -> Int64
+pub fn WindowsSqliteConn::prepare(Self, String) -> &@Db.PreparedStmt raise @Db.DbError
+pub fn WindowsSqliteConn::release_savepoint(Self, String) -> Unit raise @Db.DbError
+pub fn WindowsSqliteConn::rollback_to_savepoint(Self, String) -> Unit raise @Db.DbError
+pub fn WindowsSqliteConn::set_user_version(Self, Int32) -> Unit raise @Db.DbError
+pub fn WindowsSqliteConn::user_version(Self) -> Int32 raise @Db.DbError
+pub impl @Db.SqliteConn for WindowsSqliteConn
+
+pub(all) struct WindowsSqliteDriver {
+  _pad : Int32
+}
+pub fn WindowsSqliteDriver::driver_name(Self) -> String
+pub fn WindowsSqliteDriver::new() -> Self
+pub fn WindowsSqliteDriver::open(Self, String, options~ : @Db.OpenOptions) -> &@Db.SqliteConn raise @Db.DbError
+pub impl @Db.SqliteDriver for WindowsSqliteDriver
+
+pub struct WindowsSqliteStmt {
+  conn : WindowsSqliteConn
+  stmt : @Winsqlite.Statement
+  mut finalized : Bool
+}
+pub fn WindowsSqliteStmt::bind(Self, Int32, @Db.SqlValue) -> Unit raise @Db.DbError
+pub fn WindowsSqliteStmt::bind_all(Self, Array[@Db.SqlValue]) -> Unit raise @Db.DbError
+pub fn WindowsSqliteStmt::finalize(Self) -> Unit
+pub fn WindowsSqliteStmt::reset(Self) -> Unit raise @Db.DbError
+pub fn WindowsSqliteStmt::rows(Self) -> Array[@Db.SqlRow] raise @Db.DbError
+pub fn WindowsSqliteStmt::step(Self) -> @Db.StepResult raise @Db.DbError
+pub impl @Db.PreparedStmt for WindowsSqliteStmt
+
+pub struct WindowsTrayDriver {
+  // private fields
+}
+pub fn WindowsTrayDriver::dispatch_tray_message(Self, UInt64, UInt64) -> Bool
+pub fn WindowsTrayDriver::new(hwnd_provider? : () -> UInt64, callback_message? : UInt32) -> Self
+pub impl @Tray.TrayDriver for WindowsTrayDriver
+
+pub struct WindowsVisionDriver {
+  // private fields
+}
+pub fn WindowsVisionDriver::fallback(Self) -> @Vision.MemoryVisionDriver
+pub fn WindowsVisionDriver::new(headless? : Bool) -> Self
+pub impl @Vision.VisionDriver for WindowsVisionDriver
+
+pub struct WindowsWebRtcDriver {
+  // private fields
+}
+pub fn WindowsWebRtcDriver::fallback(Self) -> @WebRtc.MemoryWebRtcDriver
+pub fn WindowsWebRtcDriver::headless(Self) -> Bool
+pub fn WindowsWebRtcDriver::new(headless? : Bool, available? : Bool?) -> Self
+pub impl @WebRtc.WebRtcDriver for WindowsWebRtcDriver
+
+pub struct WindowsWindowManager {
+  // private fields
+}
+pub fn WindowsWindowManager::fit_window_content(Self, String, Double, Double) -> Bool
+pub fn WindowsWindowManager::hit_test_mode(Self, String) -> @Window.HitTestMode
+pub fn WindowsWindowManager::new(fallback_width? : Double, fallback_height? : Double, fallback_scale? : Double) -> Self
+pub fn WindowsWindowManager::open_window_v2(Self, @Window.WindowSpecV2) -> Result[String, String]
+pub fn WindowsWindowManager::panel_spec(Self, String) -> @Window.PanelSpec?
+pub fn WindowsWindowManager::perform_quit_if_allowed(Self, @Window.QuitReason, exit_code? : Int32) -> @Window.QuitDecision
+pub fn WindowsWindowManager::set_snap_layout_band(Self, String, Double, @Window.DisplayRect?) -> Bool
+pub fn WindowsWindowManager::set_window_pointer_events(Self, String, @Window.WindowPointerEvents) -> Bool
+pub fn WindowsWindowManager::update_painted_rects(Self, String, Array[@Window.DisplayRect]) -> Bool
+pub impl @Window.WindowManagerDriver for WindowsWindowManager
+pub impl @Window.WindowV2Driver for WindowsWindowManager
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,257 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps-native/CapsApple"
+
+import {
+  "opraying/caps/Bluetooth",
+  "opraying/caps/CloudSync",
+  "opraying/caps/Diagnostics",
+  "opraying/caps/Discovery",
+  "opraying/caps/GameServices",
+  "opraying/caps/Gamepad",
+  "opraying/caps/Health",
+  "opraying/caps/ImageEdit",
+  "opraying/caps/Location",
+  "opraying/caps/NowPlaying",
+  "opraying/caps/Pim",
+  "opraying/caps/Sensors",
+  "opraying/caps/Vision",
+  "opraying/caps/WebRtc",
+  "opraying/objc2/AVFAudio",
+  "opraying/objc2/Contacts",
+  "opraying/objc2/CoreBluetooth",
+  "opraying/objc2/CoreFoundation",
+  "opraying/objc2/CoreLocation",
+  "opraying/objc2/CoreMotion",
+  "opraying/objc2/EventKit",
+  "opraying/objc2/Foundation",
+  "opraying/objc2/HealthKit",
+  "opraying/objc2/Network",
+}
+
+// Values
+pub fn apple_av_url_from_src(String) -> @Foundation.NSURL?
+
+pub fn apple_classify_mx_crash_kind(String) -> @Diagnostics.ExitReasonKind
+
+pub fn apple_coords_from_cl(@CoreLocation.CLLocation) -> @Location.Coordinates
+
+pub fn apple_decode_utf8_lossy(Bytes) -> String
+
+pub fn apple_ensure_dir(String) -> Result[Unit, String]
+
+pub fn apple_has_app_bundle() -> Bool
+
+pub fn apple_hex_encode(Bytes) -> String
+
+pub fn apple_is_safe_rel_path(String) -> Bool
+
+pub fn apple_is_safe_segment(String) -> Bool
+
+pub fn apple_next_class_name(String) -> String
+
+pub fn apple_next_store_class_name(String) -> String
+
+pub fn apple_now_ms_wall() -> Int64
+
+pub fn apple_parent_dir(String) -> String?
+
+pub fn apple_trim_trailing_slash(String) -> String
+
+pub fn apple_truncate_str(String, Int32) -> String
+
+pub fn apple_vision_rect_from_cg(@CoreFoundation.CGRect) -> @Vision.VisionRect
+
+pub fn apple_vision_symbology(String) -> @Vision.BarcodeSymbology
+
+pub fn apple_write_bytes_atomic(String, Bytes) -> Result[Unit, String]
+
+pub fn connect_websocket_main_queue(String) -> @Foundation.NSURLSessionWebSocketTask?
+
+pub fn fetch_url_bytes_async(String, (Result[Bytes, String]) -> Unit, timeout_s? : Double) -> Unit
+
+pub fn main_queue_url_session() -> @Foundation.NSURLSession
+
+// Errors
+
+// Types and methods
+pub struct AppleBleDriver {
+  headless : Bool
+  runtime_available : Bool
+  fallback : &@Bluetooth.BleDriver
+  mut central : @CoreBluetooth.CBCentralManager?
+  mut central_delegate : @CoreBluetooth.CBCentralManagerDelegate?
+  mut peripheral_delegate : @CoreBluetooth.CBPeripheralDelegate?
+  mut peripheral_mgr : @CoreBluetooth.CBPeripheralManager?
+  mut scan_cb : ((@Bluetooth.BlePeripheral) -> Unit)?
+  discovered : Map[String, @CoreBluetooth.CBPeripheral]
+  connected : Map[String, Bool]
+  connect_cbs : Map[String, (Result[Unit, String]) -> Unit]
+  chars : Map[String, @CoreBluetooth.CBCharacteristic]
+  read_cbs : Map[String, Array[(Result[Bytes, String]) -> Unit]]
+  write_cbs : Map[String, Array[(Result[Unit, String]) -> Unit]]
+  notify_cbs : Map[String, (Bytes) -> Unit]
+  // private fields
+}
+pub fn AppleBleDriver::new(headless? : Bool, runtime_available? : Bool) -> Self
+pub impl @Bluetooth.BleDriver for AppleBleDriver
+
+pub struct AppleCloudSyncDriver {
+  headless : Bool
+  runtime_available : Bool
+  mem : @CloudSync.MemoryCloudSyncDriver
+  fallback : &@CloudSync.CloudSyncDriver
+  mut current_activity : @Foundation.NSUserActivity?
+  mut kv_observer : @Foundation.NSObject?
+  ext_change_cbs : Array[(Array[String]) -> Unit]
+}
+pub fn AppleCloudSyncDriver::new(headless? : Bool, runtime_available? : Bool) -> Self
+pub fn AppleCloudSyncDriver::notify_continue_handoff(Self, @CloudSync.HandoffActivity) -> Unit
+pub fn AppleCloudSyncDriver::push_incoming_share(Self, @CloudSync.IncomingSharedItem) -> Unit
+pub impl @CloudSync.CloudSyncDriver for AppleCloudSyncDriver
+
+pub struct AppleDiscoveryDriver {
+  headless : Bool
+  mem : @Discovery.MemoryDiscoveryDriver
+  fb : &@Discovery.DiscoveryDriver
+  mut next_id : Int32
+  browsers : Map[String, @Network.NWBrowser]
+  listeners : Map[String, @Network.NWListener]
+  events : Array[@Discovery.DiscoveryEvent]
+}
+pub fn AppleDiscoveryDriver::fallback(Self) -> @Discovery.MemoryDiscoveryDriver
+pub fn AppleDiscoveryDriver::new(headless? : Bool) -> Self
+pub impl @Discovery.DiscoveryDriver for AppleDiscoveryDriver
+
+pub struct AppleGameServicesDriver {
+  headless : Bool
+  runtime_available : Bool
+  mem : @GameServices.MemoryGameServicesDriver
+  fb : &@GameServices.GameServicesDriver
+}
+pub fn AppleGameServicesDriver::fallback(Self) -> @GameServices.MemoryGameServicesDriver
+pub fn AppleGameServicesDriver::is_gamekit_authenticated(Self) -> Bool
+pub fn AppleGameServicesDriver::new(headless? : Bool, runtime_available? : Bool) -> Self
+pub impl @GameServices.GameServicesDriver for AppleGameServicesDriver
+
+pub struct AppleGamepadDriver {
+  headless : Bool
+  runtime_available : Bool
+  fallback : &@Gamepad.GamepadDriver
+}
+pub fn AppleGamepadDriver::new(headless? : Bool, runtime_available? : Bool) -> Self
+pub impl @Gamepad.GamepadDriver for AppleGamepadDriver
+
+pub struct AppleHealthDriver {
+  headless : Bool
+  mem : @Health.MemoryHealthDriver
+  fb : &@Health.HealthDriver
+  mut store : @HealthKit.HKHealthStore?
+  mut next_watch_id : Int64
+  // private fields
+}
+pub fn AppleHealthDriver::fallback(Self) -> @Health.MemoryHealthDriver
+pub fn AppleHealthDriver::new(headless? : Bool) -> Self
+pub impl @Health.HealthDriver for AppleHealthDriver
+
+pub struct AppleImageEditDriver {
+  headless : Bool
+  mem : @ImageEdit.MemoryImageEditDriver
+  fb : &@ImageEdit.ImageEditDriver
+}
+pub fn AppleImageEditDriver::fallback(Self) -> @ImageEdit.MemoryImageEditDriver
+pub fn AppleImageEditDriver::new(headless? : Bool) -> Self
+pub impl @ImageEdit.ImageEditDriver for AppleImageEditDriver
+
+pub struct AppleLocationDriver {
+  headless : Bool
+  runtime_available : Bool
+  fallback : &@Location.LocationDriver
+  mut manager : @CoreLocation.CLLocationManager?
+  mut delegate : @CoreLocation.CLLocationManagerDelegate?
+  mut next_watch_id : Int32
+  watches : Map[Int32, (@Location.Coordinates) -> Unit]
+  pending_locate : Array[(Result[@Location.Coordinates, String]) -> Unit]
+  geofence_listeners : Array[(@Location.GeofenceEvent) -> Unit]
+  monitored_regions : Map[String, @CoreLocation.CLCircularRegion]
+}
+pub fn AppleLocationDriver::new(headless? : Bool, runtime_available? : Bool) -> Self
+pub impl @Location.LocationDriver for AppleLocationDriver
+
+pub struct AppleMotionSensorDriver {
+  headless : Bool
+  mem : @Sensors.MemorySensorDriver
+  fb : &@Sensors.SensorDriver
+  mut motion_mgr : @CoreMotion.CMMotionManager?
+  mut altimeter : @CoreMotion.CMAltimeter?
+  mut pedometer : @CoreMotion.CMPedometer?
+  active : Map[String, Bool]
+  buffers : Map[String, Array[@Sensors.SensorSample]]
+}
+pub fn AppleMotionSensorDriver::fallback(Self) -> @Sensors.MemorySensorDriver
+pub fn AppleMotionSensorDriver::new(headless? : Bool) -> Self
+pub impl @Sensors.SensorDriver for AppleMotionSensorDriver
+
+pub struct AppleNowPlayingDriver {
+  headless : Bool
+  runtime_available : Bool
+  fallback : &@NowPlaying.NowPlayingDriver
+  mut remote_wired : Bool
+  command_tokens : Array[@Foundation.NSObject]
+  listeners : Array[(@NowPlaying.MediaRemoteCommand) -> Unit]
+}
+pub fn AppleNowPlayingDriver::new(headless? : Bool, runtime_available? : Bool) -> Self
+pub impl @NowPlaying.NowPlayingDriver for AppleNowPlayingDriver
+
+pub struct ApplePimDriver {
+  headless : Bool
+  mem : @Pim.MemoryPimDriver
+  fb : &@Pim.PimDriver
+  mut ek_store : @EventKit.EKEventStore?
+  mut cn_store : @Contacts.CNContactStore?
+  mut ek_observer : @Foundation.NSObject?
+  cal_cbs : Array[() -> Unit]
+}
+pub fn ApplePimDriver::calendar_authorization(Self) -> String
+pub fn ApplePimDriver::contacts_authorization(Self) -> String
+pub fn ApplePimDriver::fallback(Self) -> @Pim.MemoryPimDriver
+pub fn ApplePimDriver::new(headless? : Bool) -> Self
+pub fn ApplePimDriver::reminders_authorization(Self) -> String
+pub impl @Pim.PimDriver for ApplePimDriver
+
+pub struct AppleSpeechDriver {
+  headless : Bool
+  runtime_available : Bool
+  fallback : &@opraying/caps/Speech.SpeechDriver
+  mut synthesizer : @AVFAudio.AVSpeechSynthesizer?
+  mut recognizer : @opraying/objc2/Speech.SFSpeechRecognizer?
+  mut audio_engine : @AVFAudio.AVAudioEngine?
+  mut stt_request : @opraying/objc2/Speech.SFSpeechAudioBufferRecognitionRequest?
+  mut stt_task : @opraying/objc2/Speech.SFSpeechRecognitionTask?
+}
+pub fn AppleSpeechDriver::new(headless? : Bool, runtime_available? : Bool) -> Self
+pub impl @opraying/caps/Speech.SpeechDriver for AppleSpeechDriver
+
+pub struct AppleVisionDriver {
+  headless : Bool
+  runtime_available : Bool
+  fallback : &@Vision.VisionDriver
+}
+pub fn AppleVisionDriver::new(headless? : Bool, runtime_available? : Bool) -> Self
+pub impl @Vision.VisionDriver for AppleVisionDriver
+
+pub struct AppleWebRtcDriver {
+  headless : Bool
+  mem : @WebRtc.MemoryWebRtcDriver
+  fb : &@WebRtc.WebRtcDriver
+  mut signaling_hook : ((String, String, String) -> Unit)?
+  mut media_hook : ((String, @WebRtc.RtcMediaKind, Bool) -> Unit)?
+}
+pub fn AppleWebRtcDriver::fallback(Self) -> @WebRtc.MemoryWebRtcDriver
+pub fn AppleWebRtcDriver::new(headless? : Bool) -> Self
+pub fn AppleWebRtcDriver::set_media_hook(Self, ((String, @WebRtc.RtcMediaKind, Bool) -> Unit)?) -> Unit
+pub fn AppleWebRtcDriver::set_signaling_hook(Self, ((String, String, String) -> Unit)?) -> Unit
+pub impl @WebRtc.WebRtcDriver for AppleWebRtcDriver
+
+// Type aliases
+
+// Traits

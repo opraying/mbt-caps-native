@@ -1,0 +1,836 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps-native/CapsAndroid"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitlang/core/ref",
+  "opraying/caps/Analytics",
+  "opraying/caps/AppLinks",
+  "opraying/caps/Auth",
+  "opraying/caps/Background",
+  "opraying/caps/Biometrics",
+  "opraying/caps/Bluetooth",
+  "opraying/caps/Camera",
+  "opraying/caps/CapBundle",
+  "opraying/caps/Clipboard",
+  "opraying/caps/CloudSync",
+  "opraying/caps/Compliance",
+  "opraying/caps/Crypto",
+  "opraying/caps/Db",
+  "opraying/caps/DesktopIo",
+  "opraying/caps/Device",
+  "opraying/caps/Diagnostics",
+  "opraying/caps/Discovery",
+  "opraying/caps/Extensions",
+  "opraying/caps/GameServices",
+  "opraying/caps/Gamepad",
+  "opraying/caps/Haptics",
+  "opraying/caps/Health",
+  "opraying/caps/Iap",
+  "opraying/caps/ImageEdit",
+  "opraying/caps/Location",
+  "opraying/caps/Maps",
+  "opraying/caps/NetProxy",
+  "opraying/caps/Nfc",
+  "opraying/caps/NowPlaying",
+  "opraying/caps/Permissions",
+  "opraying/caps/Photos",
+  "opraying/caps/Pim",
+  "opraying/caps/Power",
+  "opraying/caps/PrintPdf",
+  "opraying/caps/Push",
+  "opraying/caps/Recorder",
+  "opraying/caps/Sensors",
+  "opraying/caps/Share",
+  "opraying/caps/Speech",
+  "opraying/caps/Updater",
+  "opraying/caps/Vision",
+  "opraying/caps/WebRtc",
+  "opraying/caps/Window",
+  "opraying/jni/AndroidApp",
+  "opraying/jni/AndroidContent",
+  "opraying/jni/AndroidDatabaseSqlite",
+  "opraying/jni/AndroidNfc",
+  "opraying/jni/AndroidView",
+  "opraying/jni/AndroidxActivity",
+  "opraying/jni/AndroidxWearProtolayout",
+  "opraying/jni/AndroidxWearWatchfaceComplicationsData",
+  "opraying/jni/ComGoogleAndroidMaterialButton",
+  "opraying/jni/ComGoogleAndroidMaterialCard",
+  "opraying/jni/JniRuntime",
+  "opraying/webaudio/WebAudio",
+  "opraying/webaudio/WebAudioAndroid",
+}
+
+// Values
+pub const ANDROID_AXIS_SCROLL : Int32 = 26
+
+pub const ANDROID_SOURCE_ROTARY_ENCODER : Int32 = 4194304
+
+pub fn and_argb_ints_to_rgba(Int32, Int32, FixedArray[Int32]) -> Bytes?
+
+pub fn and_parse_ws_url(String) -> AndWsUrl?
+
+pub fn and_rgba_to_argb_ints(Int32, Int32, Bytes) -> FixedArray[Int32]?
+
+pub fn and_ws_build_handshake(String, Int32, Bool, String, String, Array[String], Array[(String, String)]) -> Bytes
+
+pub fn and_ws_decode_frame(Bytes) -> (Bool, Int32, Bytes, Int32)?
+
+pub fn and_ws_encode_frame(Int32, Bytes, Bytes) -> Bytes
+
+pub fn and_ws_http_header_end(Bytes) -> Int32?
+
+pub fn android_audio_codec() -> @WebAudioAndroid.AndroidAudioCodec
+
+pub fn android_audio_input_driver() -> @WebAudioAndroid.AndroidAudioInputDriver
+
+pub fn android_cap_bundle(AndroidCapBridge, headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?, live_window_insets? : (() -> (Double, Double, Double, Double))?, viewport_metrics? : AndroidViewportMetrics?, set_rotary_motion_listener? : (((@AndroidView.MotionEvent) -> Unit) -> Unit)?, set_rotary_crown_listener? : (((@Device.RotaryCrownEvent) -> Unit) -> Unit)?, wake_fn? : () -> Unit, app_links? : @AppLinks.DeepLinkHost) -> @CapBundle.NativeCapBundle
+
+pub fn android_data_dir(@AndroidApp.Activity, String) -> String
+
+pub fn android_device_id() -> Result[String, String]
+
+pub fn android_exit_reason_to_kind(Int32) -> @Diagnostics.ExitReasonKind
+
+pub fn android_eyedropper_provider() -> @DesktopIo.NoopEyedropperProvider
+
+pub fn android_fs_ensure_dir(String) -> Bool
+
+pub fn android_fs_list(String) -> Result[Array[(String, Bool)], String]
+
+pub fn android_fs_read_all(String) -> Result[Bytes, String]
+
+pub fn android_fs_remove(String, Bool) -> Result[Unit, String]
+
+pub fn android_fs_rename(String, String) -> Result[Unit, String]
+
+pub fn android_fs_stat(String) -> (Bool, Int64, Int64)?
+
+pub fn android_fs_write_all(String, Bytes) -> Result[Unit, String]
+
+pub fn android_install_apk(String) -> Result[Unit, String]
+
+pub fn android_is_safe_asset_rel_path(String) -> Bool
+
+pub fn android_is_safe_pack_id(String) -> Bool
+
+pub fn android_ota_begin_boot(String) -> AndroidOtaBootAction
+
+pub fn android_ota_mark_healthy(String) -> Bool
+
+pub fn android_repair_wav_bytes(Bytes) -> Bytes
+
+pub fn android_screen_dimensions_px(context? : @AndroidContent.Context?) -> (Double, Double)
+
+pub fn android_updater_driver(ota_dir? : String, fs? : &@Updater.UpdaterFs) -> AndroidOtaUpdaterDriver
+
+pub fn apply_material3_button(@ComGoogleAndroidMaterialButton.MaterialButton, Material3Spec, density? : Double) -> Unit
+
+pub fn apply_material3_card(@ComGoogleAndroidMaterialCard.MaterialCardView, Material3Spec, density? : Double) -> Unit
+
+pub fn apply_tv_notification_extender(@AndroidApp.Notification_Builder, channel_id? : String?, suppress_show_over_apps? : Bool) -> Result[@AndroidApp.Notification_Builder, String]
+
+pub fn apply_wearable_notification_extender(@AndroidApp.Notification_Builder, bridge_tag? : String?, dismissal_id? : String?, available_offline? : Bool) -> Result[@AndroidApp.Notification_Builder, String]
+
+pub fn build_android_ndef_message(Array[@Nfc.NdefRecordKind]) -> @AndroidNfc.NdefMessage raise @JniRuntime.JniError
+
+pub fn build_wear_complication_data(@Extensions.WatchComplicationEntry) -> Result[@AndroidxWearWatchfaceComplicationsData.ComplicationData, String]
+
+pub fn build_wear_tile_protolayout(@Extensions.WearTileSpec) -> Result[@AndroidxWearProtolayout.LayoutElementBuilders_Layout, String]
+
+pub fn compute_round_watch_safe_insets(Double, Double) -> @Device.SafeAreaInsets
+
+pub fn compute_tv_overscan_insets(Double, Double) -> @Device.SafeAreaInsets
+
+pub fn enter_android_pip(@AndroidApp.Activity, aspect_w? : Int32, aspect_h? : Int32, auto_enter? : Bool, seamless_resize? : Bool) -> Bool
+
+pub fn get_android_context() -> @AndroidContent.Context?
+
+pub fn is_allowed_android_ota_url(String) -> Bool
+
+pub fn is_android_tablet(context? : @AndroidContent.Context?) -> Bool
+
+pub fn is_android_tv(context? : @AndroidContent.Context?) -> Bool
+
+pub fn is_round_watch_screen(context? : @AndroidContent.Context?) -> Bool
+
+pub fn is_wear_os(context? : @AndroidContent.Context?) -> Bool
+
+pub fn map_android_tv_key_event(@AndroidView.KeyEvent) -> AndroidTvRemoteAction?
+
+pub fn map_android_tv_keycode(Int32) -> AndroidTvRemoteAction?
+
+pub fn normalize_rotary_crown_event(Int32, Int32, Double, scroll_factor? : Double, dt_ms? : Int64, timestamp_ms? : Int64) -> @Device.RotaryCrownEvent?
+
+pub fn request_wear_complication_update(@AndroidContent.Context, String) -> Result[Unit, String]
+
+pub fn request_wear_tile_update(@AndroidContent.Context, String) -> Result[Unit, String]
+
+pub fn rotary_crown_event_from_motion_event(@AndroidView.MotionEvent, context? : @AndroidContent.Context?, dt_ms? : Int64) -> @Device.RotaryCrownEvent?
+
+pub fn set_android_context(@AndroidContent.Context?) -> Unit
+
+pub fn set_android_game_services_provider(AndroidGameServicesProvider?) -> Unit
+
+pub fn set_android_health_provider(AndroidHealthProvider?) -> Unit
+
+pub fn set_android_maps_bridge(AndroidMapsBridge?) -> Unit
+
+pub fn set_android_pim_write_hook(((String, @json.Json) -> Result[@json.Json, String])?) -> Unit
+
+pub fn set_android_platform_profile_override(AndroidPlatformProfile?) -> Unit
+
+pub fn set_android_print_handler(((@AndroidContent.Context, @PrintPdf.PrintJobSpec, @PrintPdf.PrintContent) -> @PrintPdf.PrintResult)?) -> Unit
+
+pub fn set_android_wallet_pay_handler(((@Iap.WalletPayRequest) -> @Iap.WalletPayResult)?) -> Unit
+
+pub fn set_android_webrtc_native_hook(AndroidWebRtcNativeHook?) -> Unit
+
+pub fn set_android_window_activity(@AndroidApp.Activity?) -> Unit
+
+pub fn wear_platter_margin_px(Double) -> Double
+
+pub fn[T] with_android_platform_profile_override(AndroidPlatformProfile?, () -> T raise?) -> T raise?
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AndWsUrl {
+  secure : Bool
+  host : String
+  port : Int32
+  path : String
+}
+
+pub struct AndroidAnalyticsDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  prefs_name : String
+  // private fields
+}
+pub fn AndroidAnalyticsDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?, prefs_name? : String) -> Self
+pub impl @Analytics.AnalyticsDriver for AndroidAnalyticsDriver
+
+pub struct AndroidAudioOutputDriver {
+  // private fields
+}
+pub fn AndroidAudioOutputDriver::new() -> Self
+pub impl @WebAudio.AudioOutputDriver for AndroidAudioOutputDriver
+
+pub struct AndroidAuthDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidAuthDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub fn AndroidAuthDriver::pending_google_pkce(Self) -> @Auth.PkcePair?
+pub impl @Auth.AuthDriver for AndroidAuthDriver
+
+pub struct AndroidBackgroundDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidBackgroundDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub impl @Background.BackgroundDriver for AndroidBackgroundDriver
+
+pub struct AndroidBillingDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidBillingDriver::last_wallet_pay_request(Self) -> @Iap.WalletPayRequest?
+pub fn AndroidBillingDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub fn AndroidBillingDriver::register_mock_product(Self, @Iap.IapProduct) -> Unit
+pub fn AndroidBillingDriver::set_wallet_pay_networks(Self, Array[@Iap.WalletNetwork]) -> Unit
+pub fn AndroidBillingDriver::set_wallet_pay_next_result(Self, @Iap.WalletPayResult?) -> Unit
+pub fn AndroidBillingDriver::wallet_pay_request_count(Self) -> Int32
+pub impl @Iap.IapDriver for AndroidBillingDriver
+
+pub struct AndroidBiometricsDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+}
+pub fn AndroidBiometricsDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub impl @Biometrics.BiometricDriver for AndroidBiometricsDriver
+
+pub struct AndroidBleDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidBleDriver::add_peripheral(Self, @Bluetooth.BlePeripheral, Array[@Bluetooth.BleServiceSpec]) -> Unit
+pub fn AndroidBleDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub impl @Bluetooth.BleDriver for AndroidBleDriver
+
+pub struct AndroidCameraDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  // private fields
+}
+pub fn AndroidCameraDriver::new(headless? : Bool, context? : @AndroidContent.Context?) -> Self
+pub fn AndroidCameraDriver::pick_photos_async(Self, @AndroidApp.Activity, max_items? : Int32, (Array[(String, Bytes)]) -> Unit) -> Unit
+pub impl @Camera.CameraDriver for AndroidCameraDriver
+
+pub struct AndroidCapBridge {
+  app_id : String
+  activity : @AndroidApp.Activity?
+  mut wake : () -> Unit
+  fallback_clip : @ref.Ref[String]
+  fallback_rgba : @ref.Ref[(Int32, Int32, Bytes)?]
+  fallback_kv : Map[String, String]
+  fallback_secrets : Map[String, String]
+  net_next : @ref.Ref[Int32]
+  net_in_flight : @ref.Ref[Int32]
+  net_completed : Array[String]
+  net_buffers : Map[Int32, Bytes]
+  net_last_err : @ref.Ref[String]
+  io_next : @ref.Ref[Int32]
+  io_connecting : @ref.Ref[Int32]
+  io_events : Array[String]
+  io_blobs : Map[Int32, Bytes]
+  io_next_blob : @ref.Ref[Int32]
+  io_receipts : Map[Int32, String]
+  io_next_receipt : @ref.Ref[Int32]
+  // private fields
+}
+pub fn AndroidCapBridge::clipboard_has_image(Self) -> Bool
+pub fn AndroidCapBridge::clipboard_read_rgba(Self) -> (Int32, Int32, Bytes)?
+pub fn AndroidCapBridge::clipboard_read_text(Self) -> String
+pub fn AndroidCapBridge::clipboard_write_rgba(Self, Int32, Int32, Bytes) -> Bool
+pub fn AndroidCapBridge::clipboard_write_text(Self, String) -> Unit
+pub fn AndroidCapBridge::file_panel_info(Self) -> String
+pub fn AndroidCapBridge::file_panel_open(Self, String) -> String
+pub fn AndroidCapBridge::file_panel_poll_done(Self) -> String?
+pub fn AndroidCapBridge::file_panel_read_bytes(Self, Int32, Int32, Int32) -> Bytes
+pub fn AndroidCapBridge::file_panel_save(Self, String) -> String
+pub fn AndroidCapBridge::file_panel_write(Self, Int32, Int32, Bytes) -> Int32
+pub fn AndroidCapBridge::has_pending_io(Self) -> Bool
+pub fn AndroidCapBridge::has_simulated_file_panel(Self) -> Bool
+pub fn AndroidCapBridge::io_bytes(Self, Int32) -> Bytes?
+pub fn AndroidCapBridge::io_close(Self, Int32, Int32, String) -> Unit
+pub fn AndroidCapBridge::io_consume(Self, Int32) -> Unit
+pub fn AndroidCapBridge::io_open(Self, String, String, String) -> Int32
+pub fn AndroidCapBridge::io_poll(Self) -> String?
+pub fn AndroidCapBridge::io_send_bytes(Self, Int32, Bytes) -> Unit
+pub fn AndroidCapBridge::io_send_text(Self, Int32, String) -> Unit
+pub fn AndroidCapBridge::kv_clear(Self) -> Unit
+pub fn AndroidCapBridge::kv_get(Self, String) -> String?
+pub fn AndroidCapBridge::kv_keys(Self) -> Array[String]
+pub fn AndroidCapBridge::kv_remove(Self, String) -> Unit
+pub fn AndroidCapBridge::kv_set(Self, String, String) -> Unit
+pub fn AndroidCapBridge::net_last_error(Self) -> String
+pub fn AndroidCapBridge::net_poll(Self) -> String?
+pub fn AndroidCapBridge::net_start(Self, String, Bytes) -> Int32
+pub fn AndroidCapBridge::net_take_buffer(Self, Int32) -> Bytes?
+pub fn AndroidCapBridge::new(app_id? : String, activity? : @AndroidApp.Activity?, wake? : () -> Unit) -> Self
+pub fn AndroidCapBridge::secret_delete(Self, String) -> Result[Bool, String]
+pub fn AndroidCapBridge::secret_get(Self, String) -> Result[String?, String]
+pub fn AndroidCapBridge::secret_set(Self, String, String) -> Result[Unit, String]
+pub fn AndroidCapBridge::set_wake(Self, () -> Unit) -> Unit
+pub fn AndroidCapBridge::simulate_file_panel_pick(Self, path~ : String, name~ : String, data~ : Bytes) -> Unit
+pub fn AndroidCapBridge::sys_locale(Self) -> String
+pub fn AndroidCapBridge::sys_model_id(Self) -> String
+pub fn AndroidCapBridge::sys_os_version(Self) -> String
+pub impl @CapBundle.CoreCapTransport for AndroidCapBridge
+
+pub struct AndroidClipboardDriver {
+  caps : AndroidCapBridge
+  mut last_html : String?
+  mut last_files : Array[String]
+}
+pub fn AndroidClipboardDriver::new(AndroidCapBridge) -> Self
+pub impl @Clipboard.ClipboardDriver for AndroidClipboardDriver
+
+pub struct AndroidCloudSyncDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  // private fields
+}
+pub fn AndroidCloudSyncDriver::new(headless? : Bool, context? : @AndroidContent.Context?) -> Self
+pub fn AndroidCloudSyncDriver::push_incoming_share(Self, @CloudSync.IncomingSharedItem) -> Unit
+pub impl @CloudSync.CloudSyncDriver for AndroidCloudSyncDriver
+
+pub struct AndroidComplianceDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidComplianceDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub fn AndroidComplianceDriver::set_age_signal(Self, @Compliance.AgeSignalBracket) -> Unit
+pub fn AndroidComplianceDriver::set_age_signal_provider(Self, (() -> Result[@Compliance.AgeSignalBracket, String])?) -> Unit
+pub fn AndroidComplianceDriver::set_attestation_error(Self, String?) -> Unit
+pub fn AndroidComplianceDriver::set_integrity_provider(Self, ((String) -> Result[@Compliance.AttestationToken, String])?) -> Unit
+pub impl @Compliance.ComplianceDriver for AndroidComplianceDriver
+
+pub struct AndroidCryptoDriver {
+  headless : Bool
+  fallback : @Crypto.MemoryCryptoDriver
+}
+pub fn AndroidCryptoDriver::fill_random(Self, Int32) -> Bytes raise @Crypto.CryptoError
+pub fn AndroidCryptoDriver::new(headless? : Bool) -> Self
+pub impl @Crypto.CryptoDriver for AndroidCryptoDriver
+
+pub struct AndroidDeviceDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidDeviceDriver::dispatch_rotary_crown(Self, @Device.RotaryCrownEvent) -> Unit
+pub fn AndroidDeviceDriver::dispatch_rotary_motion_event(Self, @AndroidView.MotionEvent, dt_ms? : Int64) -> Bool
+pub fn AndroidDeviceDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?, live_window_insets? : (() -> (Double, Double, Double, Double))?) -> Self
+pub fn AndroidDeviceDriver::register_icon_alias(Self, String, String) -> Unit
+pub fn AndroidDeviceDriver::requested_orientation_code(Self) -> Int32
+pub fn AndroidDeviceDriver::set_ambient_mode(Self, Bool, low_bit_ambient? : Bool, burn_in_protection? : Bool, max_burn_in_offset_px? : Double) -> @Device.AmbientDisplayState
+pub fn AndroidDeviceDriver::set_default_component(Self, String?) -> Unit
+pub impl @Device.DeviceDriver for AndroidDeviceDriver
+
+pub struct AndroidDiagnosticsDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidDiagnosticsDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub fn AndroidDiagnosticsDriver::record_exit_report(Self, @Diagnostics.ProcessExitReport) -> Unit
+pub fn AndroidDiagnosticsDriver::record_hang_report(Self, @Diagnostics.HangReport) -> Unit
+pub impl @Diagnostics.DiagnosticsDriver for AndroidDiagnosticsDriver
+
+pub struct AndroidDialogDriver {
+  headless : Bool
+  activity : @AndroidApp.Activity?
+}
+pub fn AndroidDialogDriver::new(headless? : Bool, activity? : @AndroidApp.Activity?) -> Self
+pub fn AndroidDialogDriver::show_dialog(Self, @DesktopIo.DialogSpec) -> @DesktopIo.DialogResult raise @DesktopIo.DesktopIoError
+pub impl @DesktopIo.DialogDriver for AndroidDialogDriver
+
+pub struct AndroidDiscoveryDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  fallback : @Discovery.MemoryDiscoveryDriver
+  // private fields
+}
+pub fn AndroidDiscoveryDriver::new(headless? : Bool, context? : @AndroidContent.Context?) -> Self
+pub impl @Discovery.DiscoveryDriver for AndroidDiscoveryDriver
+
+pub struct AndroidExtensionsDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidExtensionsDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?, widget_prefs_name? : String, asset_packs_root? : String?) -> Self
+pub fn AndroidExtensionsDriver::register_asset_pack(Self, String, String, Map[String, Bytes], initially_installed? : Bool) -> Unit
+pub fn AndroidExtensionsDriver::set_asset_pack_state(Self, String, @Extensions.AssetPackState) -> Unit
+pub fn AndroidExtensionsDriver::set_asset_packs_root(Self, String?) -> Unit
+pub fn AndroidExtensionsDriver::set_complication_service_class(Self, String?) -> Unit
+pub fn AndroidExtensionsDriver::set_tile_service_class(Self, String?) -> Unit
+pub fn AndroidExtensionsDriver::shortcuts(Self) -> Array[@Extensions.AppShortcutItem]
+pub fn AndroidExtensionsDriver::simulate_shortcut(Self, String) -> Bool
+pub fn AndroidExtensionsDriver::watch_complications(Self) -> Array[@Extensions.WatchComplicationEntry]
+pub fn AndroidExtensionsDriver::wear_tile(Self, String) -> @Extensions.WearTileSpec?
+pub fn AndroidExtensionsDriver::widget_reload_count(Self) -> Int32
+pub fn AndroidExtensionsDriver::widget_timeline(Self, String, @Extensions.WidgetFamily) -> Array[@Extensions.WidgetTimelineEntry]
+pub fn AndroidExtensionsDriver::widget_timeline_json(Self, String, @Extensions.WidgetFamily) -> String?
+pub impl @Extensions.ExtensionsDriver for AndroidExtensionsDriver
+
+pub struct AndroidGameServicesDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidGameServicesDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub impl @GameServices.GameServicesDriver for AndroidGameServicesDriver
+
+pub(all) struct AndroidGameServicesProvider {
+  authenticate : () -> Result[@GameServices.GamePlayer, String]
+  report_achievement : (String, Double) -> Result[@GameServices.AchievementProgress, String]
+  submit_score : (String, Int64) -> Result[Unit, String]
+  load_scores : (String, @GameServices.LeaderboardScope, @GameServices.LeaderboardTimeSpan, Int32) -> Result[Array[@GameServices.LeaderboardEntry], String]
+  show_achievements : () -> Bool
+  show_leaderboard : (String) -> Bool
+}
+
+pub struct AndroidGamepadDriver {
+  headless : Bool
+  // private fields
+}
+pub fn AndroidGamepadDriver::connect_pad(Self, Int32, String, String, buttons? : Array[Double], axes? : Array[Double]) -> @Gamepad.GamepadSnapshot
+pub fn AndroidGamepadDriver::new(headless? : Bool) -> Self
+pub impl @Gamepad.GamepadDriver for AndroidGamepadDriver
+
+pub struct AndroidHapticsDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  // private fields
+}
+pub fn AndroidHapticsDriver::new(headless? : Bool, context? : @AndroidContent.Context?) -> Self
+pub impl @Haptics.HapticsDriver for AndroidHapticsDriver
+
+pub struct AndroidHealthDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidHealthDriver::feed_activity(Self, @Health.MotionActivityKind) -> Int32
+pub fn AndroidHealthDriver::feed_pressure(Self, @Health.BarometerSample) -> Int32
+pub fn AndroidHealthDriver::feed_steps(Self, @Health.StepWindowSample) -> Int32
+pub fn AndroidHealthDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub impl @Health.HealthDriver for AndroidHealthDriver
+
+pub(all) struct AndroidHealthProvider {
+  request_permissions : (Array[@Health.HealthMetricKind], @Health.HealthPermissionMode) -> Result[Bool, String]
+  query_samples : (@Health.HealthMetricKind, Int64, Int64) -> Result[Array[@Health.HealthSample], String]
+  write_sample : (@Health.HealthSample) -> Result[@Health.HealthSample, String]
+}
+
+pub struct AndroidImageEditDriver {
+  headless : Bool
+  // private fields
+}
+pub fn AndroidImageEditDriver::new(headless? : Bool) -> Self
+pub fn AndroidImageEditDriver::read_headless_image(Self, String) -> @ImageEdit.RgbaImage?
+pub fn AndroidImageEditDriver::seed_headless_image(Self, String, @ImageEdit.RgbaImage) -> Unit
+pub fn AndroidImageEditDriver::seed_headless_video_frame(Self, String, @ImageEdit.RgbaImage) -> Unit
+pub impl @ImageEdit.ImageEditDriver for AndroidImageEditDriver
+
+pub struct AndroidLocationDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidLocationDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub fn AndroidLocationDriver::push_location(Self, @Location.Coordinates) -> Unit
+pub fn AndroidLocationDriver::register_geocode(Self, Double, Double, @Location.ReverseGeocode, max_distance_m? : Double) -> Unit
+pub impl @Location.LocationDriver for AndroidLocationDriver
+
+pub(all) struct AndroidMapsBridge {
+  apply_camera : (@Maps.MapCamera) -> Result[Unit, String]
+  apply_markers : (Array[@Maps.MapMarker]) -> Result[Unit, String]
+  apply_shapes : (Array[@Maps.MapShape]) -> Result[Unit, String]
+  car_connected : () -> Bool
+  car_navigation : (@Maps.CarNavState) -> Result[Unit, String]
+}
+
+pub struct AndroidMapsDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidMapsDriver::cluster(Self, zoom? : Double, radius_px? : Double) -> Array[@Maps.MarkerCluster]
+pub fn AndroidMapsDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub fn AndroidMapsDriver::set_car_connected(Self, Bool) -> Unit
+pub impl @Maps.MapsDriver for AndroidMapsDriver
+
+pub struct AndroidNfcDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidNfcDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub fn AndroidNfcDriver::simulate_tag_detected(Self, @Nfc.NfcTag) -> Bool
+pub impl @Nfc.NfcDriver for AndroidNfcDriver
+
+pub struct AndroidNotificationDriver {
+  channel_id : String
+  channel_name : String
+  active : Map[String, Int32]
+  mut next_notif_id : Int32
+}
+pub fn AndroidNotificationDriver::active_count(Self) -> Int32
+pub fn AndroidNotificationDriver::close(Self, String) -> Unit
+pub fn AndroidNotificationDriver::close_all(Self) -> Unit
+pub fn AndroidNotificationDriver::new(channel_id? : String, channel_name? : String) -> Self
+pub fn AndroidNotificationDriver::show(Self, @DesktopIo.NotificationSpec) -> Unit raise @DesktopIo.DesktopIoError
+pub impl @DesktopIo.NotificationDriver for AndroidNotificationDriver
+
+pub struct AndroidNowPlayingDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidNowPlayingDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub impl @NowPlaying.NowPlayingDriver for AndroidNowPlayingDriver
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AndroidOtaBootAction {
+  LoadOta(String)
+  RolledBack(String)
+  UseBundled
+}
+
+pub struct AndroidOtaUpdaterDriver {
+  ota_dir : String
+  // private fields
+}
+pub fn AndroidOtaUpdaterDriver::install_count(Self) -> Int32
+pub fn AndroidOtaUpdaterDriver::last_bundle_path(Self) -> String?
+pub fn AndroidOtaUpdaterDriver::new(ota_dir? : String, fs? : &@Updater.UpdaterFs) -> Self
+pub fn AndroidOtaUpdaterDriver::stage_versioned_update(Self, String, UInt64, String, String, Bytes) -> String raise @Updater.UpdaterError
+pub impl @Updater.UpdaterDriver for AndroidOtaUpdaterDriver
+
+pub struct AndroidPermissionDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidPermissionDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub impl @Permissions.PermissionDriver for AndroidPermissionDriver
+
+pub struct AndroidPhotosDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidPhotosDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub fn AndroidPhotosDriver::seed_headless_album(Self, @Photos.PhotoAlbum, asset_ids? : Array[String]) -> Unit
+pub fn AndroidPhotosDriver::seed_headless_asset(Self, @Photos.PhotoAsset, thumbnail_png? : Bytes?) -> Unit
+pub impl @Photos.PhotosDriver for AndroidPhotosDriver
+
+pub struct AndroidPimDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidPimDriver::emit_calendar_changed(Self) -> Unit
+pub fn AndroidPimDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub impl @Pim.PimDriver for AndroidPimDriver
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AndroidPlatformProfile {
+  is_wear_os : Bool
+  is_android_tv : Bool
+  is_round_watch_screen : Bool
+  is_tablet : Bool
+  screen_width_px : Double
+  screen_height_px : Double
+}
+pub fn AndroidPlatformProfile::android_tv(screen_width_px? : Double, screen_height_px? : Double) -> Self
+pub fn AndroidPlatformProfile::phone(screen_width_px? : Double, screen_height_px? : Double) -> Self
+pub fn AndroidPlatformProfile::tablet(screen_width_px? : Double, screen_height_px? : Double) -> Self
+pub fn AndroidPlatformProfile::wear_os(round? : Bool, screen_width_px? : Double, screen_height_px? : Double) -> Self
+
+pub struct AndroidPowerDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidPowerDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub impl @Power.PowerDriver for AndroidPowerDriver
+
+pub struct AndroidPredictiveBack {
+  callback : @AndroidxActivity.OnBackPressedCallback?
+  mut progress : Double
+  mut in_gesture : Bool
+}
+pub fn AndroidPredictiveBack::new(enabled? : Bool) -> Self
+pub fn AndroidPredictiveBack::register_on_activity(Self, @AndroidApp.Activity, () -> Unit) -> Unit
+pub fn AndroidPredictiveBack::set_enabled(Self, Bool) -> Unit
+
+pub struct AndroidPrintPdfDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidPrintPdfDriver::inspect_pdf(Self, Bytes) -> Result[@PrintPdf.PdfDocumentInfo, String]
+pub fn AndroidPrintPdfDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub impl @PrintPdf.PrintPdfDriver for AndroidPrintPdfDriver
+
+pub struct AndroidProxyResolverDriver {
+  headless : Bool
+}
+pub fn AndroidProxyResolverDriver::new(headless? : Bool) -> Self
+pub impl @NetProxy.ProxyResolverDriver for AndroidProxyResolverDriver
+
+pub struct AndroidPushDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  // private fields
+}
+pub fn AndroidPushDriver::new(headless? : Bool, context? : @AndroidContent.Context?) -> Self
+pub fn AndroidPushDriver::notify_push_message(Self, @Push.PushMessage) -> Unit
+pub fn AndroidPushDriver::notify_push_token(Self, Result[String, String]) -> Unit
+pub impl @Push.PushDriver for AndroidPushDriver
+
+pub struct AndroidRecorderDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  // private fields
+}
+pub fn AndroidRecorderDriver::append_audio_pcm(Self, Bytes) -> Bool
+pub fn AndroidRecorderDriver::in_flight_wav_bytes(Self) -> Bytes?
+pub fn AndroidRecorderDriver::new(headless? : Bool, context? : @AndroidContent.Context?, clock_ms? : Int64) -> Self
+pub fn AndroidRecorderDriver::pump_audio_recording(Self) -> Int32
+pub fn AndroidRecorderDriver::recorded_wav_bytes(Self, String) -> Bytes?
+pub fn AndroidRecorderDriver::repair_wav_file(Self, String) -> Result[Bytes, String]
+pub fn AndroidRecorderDriver::set_clock_ms(Self, Int64) -> Unit
+pub impl @Recorder.RecorderDriver for AndroidRecorderDriver
+
+pub struct AndroidSensorDriver {
+  // private fields
+}
+pub fn AndroidSensorDriver::availability(Self, @Sensors.SensorKind) -> @Sensors.SensorAvailability
+pub fn AndroidSensorDriver::new(headless? : Bool) -> Self
+pub fn AndroidSensorDriver::poll_batch(Self, @Sensors.SensorKind) -> Array[@Sensors.SensorSample]
+pub fn AndroidSensorDriver::push_simulated_sample(Self, @Sensors.SensorSample) -> Unit
+pub fn AndroidSensorDriver::request_permission(Self, @Sensors.SensorKind) -> @Sensors.SensorPermissionStatus
+pub fn AndroidSensorDriver::start(Self, @Sensors.SensorKind, @Sensors.SamplingConfig) -> Unit raise @Sensors.SensorError
+pub fn AndroidSensorDriver::stop(Self, @Sensors.SensorKind) -> Unit
+pub impl @Sensors.SensorDriver for AndroidSensorDriver
+
+pub struct AndroidShareDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  // private fields
+}
+pub fn AndroidShareDriver::deliver_inbound_share(Self, @Share.SharedInboundItem) -> Unit
+pub fn AndroidShareDriver::new(headless? : Bool, context? : @AndroidContent.Context?) -> Self
+pub impl @Share.ShareDriver for AndroidShareDriver
+
+pub struct AndroidSingleInstanceDriver {
+  // private fields
+}
+pub fn AndroidSingleInstanceDriver::new(headless? : Bool) -> Self
+pub impl @AppLinks.SingleInstanceDriver for AndroidSingleInstanceDriver
+
+pub struct AndroidSpeechDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidSpeechDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub fn AndroidSpeechDriver::simulate_transcript(Self, @Speech.SttTranscript) -> Bool
+pub impl @Speech.SpeechDriver for AndroidSpeechDriver
+
+pub struct AndroidSqliteConn {
+  db : @AndroidDatabaseSqlite.Database
+  // private fields
+}
+pub fn AndroidSqliteConn::begin_savepoint(Self, String) -> Unit raise @Db.DbError
+pub fn AndroidSqliteConn::changes(Self) -> Int32
+pub fn AndroidSqliteConn::close(Self) -> Unit
+pub fn AndroidSqliteConn::exec(Self, String) -> Unit raise @Db.DbError
+pub fn AndroidSqliteConn::last_insert_rowid(Self) -> Int64
+pub fn AndroidSqliteConn::prepare(Self, String) -> &@Db.PreparedStmt raise @Db.DbError
+pub fn AndroidSqliteConn::release_savepoint(Self, String) -> Unit raise @Db.DbError
+pub fn AndroidSqliteConn::rollback_to_savepoint(Self, String) -> Unit raise @Db.DbError
+pub fn AndroidSqliteConn::set_user_version(Self, Int32) -> Unit raise @Db.DbError
+pub fn AndroidSqliteConn::user_version(Self) -> Int32 raise @Db.DbError
+pub impl @Db.SqliteConn for AndroidSqliteConn
+
+pub(all) struct AndroidSqliteDriver {
+  _pad : Int32
+}
+pub fn AndroidSqliteDriver::driver_name(Self) -> String
+pub fn AndroidSqliteDriver::new() -> Self
+pub fn AndroidSqliteDriver::open(Self, String, options~ : @Db.OpenOptions) -> &@Db.SqliteConn raise @Db.DbError
+pub impl @Db.SqliteDriver for AndroidSqliteDriver
+
+pub struct AndroidSqliteStmt {
+  conn : AndroidSqliteConn
+  sql : String
+  bindings : Array[@AndroidDatabaseSqlite.SqlValue]
+  mut cursor : Int32
+  mut cached_rows : Array[@Db.SqlRow]?
+  mut finalized : Bool
+}
+pub fn AndroidSqliteStmt::bind(Self, Int32, @Db.SqlValue) -> Unit raise @Db.DbError
+pub fn AndroidSqliteStmt::bind_all(Self, Array[@Db.SqlValue]) -> Unit raise @Db.DbError
+pub fn AndroidSqliteStmt::finalize(Self) -> Unit
+pub fn AndroidSqliteStmt::reset(Self) -> Unit raise @Db.DbError
+pub fn AndroidSqliteStmt::rows(Self) -> Array[@Db.SqlRow] raise @Db.DbError
+pub fn AndroidSqliteStmt::step(Self) -> @Db.StepResult raise @Db.DbError
+pub impl @Db.PreparedStmt for AndroidSqliteStmt
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AndroidTvRemoteAction {
+  DpadUp
+  DpadDown
+  DpadLeft
+  DpadRight
+  Select
+  Back
+  PlayPause
+  Menu
+}
+
+pub struct AndroidUnsupportedLoginItemDriver {
+  // private fields
+}
+pub fn AndroidUnsupportedLoginItemDriver::new(headless? : Bool) -> Self
+pub impl @AppLinks.LoginItemDriver for AndroidUnsupportedLoginItemDriver
+
+pub(all) struct AndroidViewportMetrics {
+  metrics : () -> (Double, Double, Double)
+}
+pub fn AndroidViewportMetrics::default() -> Self
+pub fn AndroidViewportMetrics::fixed(width? : Double, height? : Double, scale? : Double) -> Self
+
+pub struct AndroidVisionDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  // private fields
+}
+pub fn AndroidVisionDriver::new(headless? : Bool, context? : @AndroidContent.Context?) -> Self
+pub fn AndroidVisionDriver::queue_analysis(Self, @Vision.VisionAnalysis) -> Unit
+pub impl @Vision.VisionDriver for AndroidVisionDriver
+
+pub struct AndroidWebRtcDriver {
+  headless : Bool
+  context : @AndroidContent.Context?
+  activity : @AndroidApp.Activity?
+  // private fields
+}
+pub fn AndroidWebRtcDriver::new(headless? : Bool, context? : @AndroidContent.Context?, activity? : @AndroidApp.Activity?) -> Self
+pub fn AndroidWebRtcDriver::on_native_disconnect(Self, String) -> Bool
+pub fn AndroidWebRtcDriver::on_native_failure(Self, String, String) -> Bool
+pub fn AndroidWebRtcDriver::on_native_message(Self, String, String, @WebRtc.RtcDataMessage) -> Bool
+pub fn AndroidWebRtcDriver::on_native_reconnect(Self, String) -> Bool
+pub impl @WebRtc.WebRtcDriver for AndroidWebRtcDriver
+
+pub(all) struct AndroidWebRtcNativeHook {
+  signal : (String, String, String) -> Result[String, String]
+  send_data : (String, String, @WebRtc.RtcDataMessage) -> Result[Unit, String]
+}
+
+pub struct AndroidWindowManager {
+  // private fields
+}
+pub fn AndroidWindowManager::new(viewport_metrics? : AndroidViewportMetrics?) -> Self
+pub impl @Window.WindowManagerDriver for AndroidWindowManager
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Material3Spec {
+  primary_argb : Int32
+  surface_container_argb : Int32
+  corner_radius_dp : Double
+  elevation_dp : Double
+}
+pub fn Material3Spec::default(dark? : Bool) -> Self
+
+// Type aliases
+
+// Traits

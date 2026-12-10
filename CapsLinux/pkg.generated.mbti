@@ -1,0 +1,632 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps-native/CapsLinux"
+
+import {
+  "moonbitlang/core/ref",
+  "opraying/caps/Analytics",
+  "opraying/caps/AppLinks",
+  "opraying/caps/Auth",
+  "opraying/caps/Background",
+  "opraying/caps/Biometrics",
+  "opraying/caps/Bluetooth",
+  "opraying/caps/Camera",
+  "opraying/caps/CapBundle",
+  "opraying/caps/Clipboard",
+  "opraying/caps/CloudSync",
+  "opraying/caps/Compliance",
+  "opraying/caps/Crypto",
+  "opraying/caps/Db",
+  "opraying/caps/DesktopIo",
+  "opraying/caps/Device",
+  "opraying/caps/Diagnostics",
+  "opraying/caps/Discovery",
+  "opraying/caps/Extensions",
+  "opraying/caps/GameServices",
+  "opraying/caps/Gamepad",
+  "opraying/caps/Health",
+  "opraying/caps/Hotkeys",
+  "opraying/caps/ImageEdit",
+  "opraying/caps/Location",
+  "opraying/caps/Maps",
+  "opraying/caps/Menu",
+  "opraying/caps/NetProxy",
+  "opraying/caps/Nfc",
+  "opraying/caps/NowPlaying",
+  "opraying/caps/Permissions",
+  "opraying/caps/Photos",
+  "opraying/caps/Pim",
+  "opraying/caps/Power",
+  "opraying/caps/PrintPdf",
+  "opraying/caps/Process",
+  "opraying/caps/Recorder",
+  "opraying/caps/Sensors",
+  "opraying/caps/Share",
+  "opraying/caps/Speech",
+  "opraying/caps/Terminal",
+  "opraying/caps/Tray",
+  "opraying/caps/Updater",
+  "opraying/caps/Vision",
+  "opraying/caps/WebRtc",
+  "opraying/caps/Window",
+  "opraying/linux/GLib",
+  "opraying/linux/Gio",
+  "opraying/linux/Gtk",
+  "opraying/linux/LinuxRuntime",
+  "opraying/linux/Notify",
+  "opraying/linux/Soup",
+  "opraying/linux/Sqlite3",
+  "opraying/webaudio/WebAudio",
+  "opraying/webaudio/WebAudioLinux",
+}
+
+// Values
+pub fn attach_gtk_drop_target(&@Gtk.IsWidget, (@DesktopIo.FileDropEvent) -> Unit) -> @Gtk.DropTarget
+
+pub fn build_gtk_file_dialog(String, accept_label? : String?, initial_name? : String?) -> @Gtk.FileDialog
+
+pub fn device_identity_id() -> String
+
+pub fn gio_connectivity_to_network_status(Bool, Bool, @Gio.NetworkConnectivity) -> @Power.NetworkStatus
+
+pub fn linux_adw_is_dark() -> Bool
+
+pub fn linux_adw_set_prefer_dark(Bool) -> Unit
+
+pub fn linux_audio_codec() -> @WebAudioLinux.LinuxAudioCodec
+
+pub fn linux_audio_input_driver(app_name? : String) -> @WebAudioLinux.LinuxAudioInputDriver
+
+pub fn linux_cap_bundle(LinuxCapBridge, headless? : Bool, app_name? : String, width? : Double, height? : Double, dirty_ref? : @ref.Ref[Bool], wake_fn? : () -> Unit, parent_provider? : () -> @Gtk.Window?, scope_provider? : () -> @LinuxRuntime.AsyncScope?, app_links? : @AppLinks.DeepLinkHost) -> @CapBundle.NativeCapBundle
+
+pub fn linux_data_dir(String) -> String
+
+pub fn linux_fs_ensure_dir(String) -> Bool
+
+pub fn linux_fs_read_all(String) -> Result[Bytes, String]
+
+pub fn linux_fs_remove(String) -> Result[Unit, String]
+
+pub fn linux_fs_rename(String, String) -> Result[Unit, String]
+
+pub fn linux_fs_stat(String) -> (Bool, Int64, Int64)?
+
+pub fn linux_fs_write_all(String, Bytes) -> Result[Unit, String]
+
+pub fn linux_identity_facts() -> Result[(String, String, String), String]
+
+pub fn linux_inhibit_flags(Bool, Bool) -> UInt32
+
+pub fn linux_screencast_source_types(@Device.ScreenCaptureTarget) -> UInt32
+
+pub fn linux_settings_commands(String?) -> Array[String]
+
+pub fn linux_sqlite_version() -> String
+
+pub fn linux_tight_rgba_from_stride(Int32, Int32, Bytes, Int32) -> Bytes?
+
+pub fn linux_updater_driver(headless? : Bool) -> @Updater.NativeUpdaterDriver
+
+pub fn linux_xdg_application_dirs() -> Array[String]
+
+pub fn parse_ini_keyfile(String) -> Result[@GLib.KeyFile, String]
+
+pub fn parse_xdg_desktop_entry(String, String, String) -> @DesktopIo.InstalledApp?
+
+pub fn strip_desktop_exec_field_codes(String) -> String
+
+pub fn to_linux_sni_menu_items(Array[@Tray.TrayMenuItem]) -> (Array[@Gio.TrayMenuItem], Map[Int32, String])
+
+// Errors
+
+// Types and methods
+pub struct LinuxAnalyticsDriver {
+  // private fields
+}
+pub fn LinuxAnalyticsDriver::fallback(Self) -> @Analytics.MemoryAnalyticsDriver
+pub fn LinuxAnalyticsDriver::new(headless? : Bool, app_id? : String, state_dir? : String?) -> Self
+pub fn LinuxAnalyticsDriver::state_path(Self) -> String
+pub impl @Analytics.AnalyticsDriver for LinuxAnalyticsDriver
+
+pub struct LinuxAppPrefs {
+  // private fields
+}
+pub fn LinuxAppPrefs::get_bool(Self, String, group? : String) -> Bool?
+pub fn LinuxAppPrefs::get_int(Self, String, group? : String) -> Int32?
+pub fn LinuxAppPrefs::get_string(Self, String, group? : String) -> String?
+pub fn LinuxAppPrefs::open(String, dir? : String) -> Self
+pub fn LinuxAppPrefs::path(Self) -> String
+pub fn LinuxAppPrefs::remove(Self, String, group? : String) -> Unit
+pub fn LinuxAppPrefs::save(Self) -> Result[Unit, String]
+pub fn LinuxAppPrefs::set_bool(Self, String, Bool, group? : String) -> Unit
+pub fn LinuxAppPrefs::set_int(Self, String, Int32, group? : String) -> Unit
+pub fn LinuxAppPrefs::set_string(Self, String, String, group? : String) -> Unit
+
+pub struct LinuxAudioOutputDriver {
+  // private fields
+}
+pub fn LinuxAudioOutputDriver::new(app_name? : String) -> Self
+pub impl @WebAudio.AudioOutputDriver for LinuxAudioOutputDriver
+
+pub struct LinuxAuthDriver {
+  // private fields
+}
+pub fn LinuxAuthDriver::fallback(Self) -> @Auth.MemoryAuthDriver
+pub fn LinuxAuthDriver::last_google_oauth_url(Self) -> String?
+pub fn LinuxAuthDriver::new(headless? : Bool) -> Self
+pub impl @Auth.AuthDriver for LinuxAuthDriver
+
+pub struct LinuxBackgroundDriver {
+  // private fields
+}
+pub fn LinuxBackgroundDriver::new(headless? : Bool) -> Self
+pub impl @Background.BackgroundDriver for LinuxBackgroundDriver
+
+pub struct LinuxBiometricsDriver {
+  // private fields
+}
+pub fn LinuxBiometricsDriver::new() -> Self
+pub impl @Biometrics.BiometricDriver for LinuxBiometricsDriver
+
+pub struct LinuxBleDriver {
+  // private fields
+}
+pub fn LinuxBleDriver::fallback(Self) -> @Bluetooth.MemoryBleDriver
+pub fn LinuxBleDriver::new(headless? : Bool) -> Self
+pub impl @Bluetooth.BleDriver for LinuxBleDriver
+
+pub struct LinuxCameraDriver {
+  headless : Bool
+  fallback : @Camera.MemoryCameraDriver
+}
+pub fn LinuxCameraDriver::new(headless? : Bool) -> Self
+pub impl @Camera.CameraDriver for LinuxCameraDriver
+
+pub struct LinuxCapBridge {
+  app_id : String
+  headless : Bool
+  prefs : LinuxAppPrefs
+  mut wake : () -> Unit
+  scope_ref : @ref.Ref[@LinuxRuntime.AsyncScope?]
+  mut window_fn : () -> @Gtk.Window?
+  fallback_clip : @ref.Ref[String]
+  fallback_rgba : @ref.Ref[(Int32, Int32, Bytes)?]
+  clip_sub : @ref.Ref[@LinuxRuntime.Subscription?]
+  soup_session : @Soup.Session
+  net_next : @ref.Ref[Int32]
+  net_in_flight : @ref.Ref[Int32]
+  net_completed : Array[String]
+  net_buffers : Map[Int32, Bytes]
+  net_cancellables : Map[Int32, @LinuxRuntime.GObjectHandle]
+  net_last_err : @ref.Ref[String]
+  io_next : @ref.Ref[Int32]
+  io_events : Array[String]
+  io_blobs : Map[Int32, Bytes]
+  io_next_blob : @ref.Ref[Int32]
+  io_ws : Map[Int32, @Soup.WebsocketConnection]
+  io_receipts : Map[Int32, String]
+  io_next_receipt : @ref.Ref[Int32]
+  files_paths : Array[String]
+  files_status : @ref.Ref[String]
+  files_done_queue : Array[String]
+  files_save_mode : @ref.Ref[Bool]
+}
+pub fn LinuxCapBridge::clipboard_has_image(Self) -> Bool
+pub fn LinuxCapBridge::clipboard_read_rgba(Self) -> (Int32, Int32, Bytes)?
+pub fn LinuxCapBridge::clipboard_read_text(Self) -> String
+pub fn LinuxCapBridge::clipboard_write_rgba(Self, Int32, Int32, Bytes) -> Bool
+pub fn LinuxCapBridge::clipboard_write_text(Self, String) -> Unit
+pub fn LinuxCapBridge::file_panel_info(Self) -> String
+pub fn LinuxCapBridge::file_panel_open(Self, String) -> String
+pub fn LinuxCapBridge::file_panel_poll_done(Self) -> String?
+pub fn LinuxCapBridge::file_panel_read_bytes(Self, Int32, Int32, Int32) -> Bytes
+pub fn LinuxCapBridge::file_panel_save(Self, String) -> String
+pub fn LinuxCapBridge::file_panel_write(Self, Int32, Int32, Bytes) -> Int32
+pub fn LinuxCapBridge::has_pending_io(Self) -> Bool
+pub fn LinuxCapBridge::io_bytes(Self, Int32) -> Bytes?
+pub fn LinuxCapBridge::io_close(Self, Int32, Int32, String) -> Unit
+pub fn LinuxCapBridge::io_consume(Self, Int32) -> Unit
+pub fn LinuxCapBridge::io_open(Self, String, String, String) -> Int32
+pub fn LinuxCapBridge::io_poll(Self) -> String?
+pub fn LinuxCapBridge::io_send_bytes(Self, Int32, Bytes) -> Unit
+pub fn LinuxCapBridge::io_send_text(Self, Int32, String) -> Unit
+pub fn LinuxCapBridge::kv_clear(Self) -> Unit
+pub fn LinuxCapBridge::kv_get(Self, String) -> String?
+pub fn LinuxCapBridge::kv_keys(Self) -> Array[String]
+pub fn LinuxCapBridge::kv_remove(Self, String) -> Unit
+pub fn LinuxCapBridge::kv_set(Self, String, String) -> Unit
+pub fn LinuxCapBridge::net_cancel(Self, Int32) -> Unit
+pub fn LinuxCapBridge::net_last_error(Self) -> String
+pub fn LinuxCapBridge::net_poll(Self) -> String?
+pub fn LinuxCapBridge::net_start(Self, String, Bytes) -> Int32
+pub fn LinuxCapBridge::net_take_buffer(Self, Int32) -> Bytes?
+pub fn LinuxCapBridge::new(app_id? : String, headless? : Bool, wake? : () -> Unit, window_fn? : () -> @Gtk.Window?) -> Self
+pub fn LinuxCapBridge::secret_delete(Self, String) -> Result[Bool, String]
+pub fn LinuxCapBridge::secret_get(Self, String) -> Result[String?, String]
+pub fn LinuxCapBridge::secret_set(Self, String, String) -> Result[Unit, String]
+pub fn LinuxCapBridge::set_async_scope(Self, @LinuxRuntime.AsyncScope?) -> Unit
+pub fn LinuxCapBridge::set_wake(Self, () -> Unit) -> Unit
+pub fn LinuxCapBridge::set_window_provider(Self, () -> @Gtk.Window?) -> Unit
+pub fn LinuxCapBridge::sys_cpu_count(Self) -> Int32
+pub fn LinuxCapBridge::sys_device_id(Self) -> String
+pub fn LinuxCapBridge::sys_hostname(Self) -> String
+pub fn LinuxCapBridge::sys_locale(Self) -> String
+pub impl @CapBundle.CoreCapTransport for LinuxCapBridge
+
+pub struct LinuxClipboardDriver {
+  caps : LinuxCapBridge
+  mut last_html : String?
+  mut last_files : Array[String]
+}
+pub fn LinuxClipboardDriver::new(LinuxCapBridge) -> Self
+pub impl @Clipboard.ClipboardDriver for LinuxClipboardDriver
+
+pub struct LinuxCloudSyncDriver {
+  // private fields
+}
+pub fn LinuxCloudSyncDriver::fallback(Self) -> @CloudSync.MemoryCloudSyncDriver
+pub fn LinuxCloudSyncDriver::new(headless? : Bool) -> Self
+pub impl @CloudSync.CloudSyncDriver for LinuxCloudSyncDriver
+
+pub struct LinuxComplianceDriver {
+  // private fields
+}
+pub fn LinuxComplianceDriver::fallback(Self) -> @Compliance.MemoryComplianceDriver
+pub fn LinuxComplianceDriver::new(headless? : Bool, age_signal? : @Compliance.AgeSignalBracket) -> Self
+pub impl @Compliance.ComplianceDriver for LinuxComplianceDriver
+
+pub struct LinuxCryptoDriver {
+  headless : Bool
+  fallback : @Crypto.MemoryCryptoDriver
+}
+pub fn LinuxCryptoDriver::fill_random(Self, Int32) -> Bytes raise @Crypto.CryptoError
+pub fn LinuxCryptoDriver::new(headless? : Bool) -> Self
+pub impl @Crypto.CryptoDriver for LinuxCryptoDriver
+
+pub struct LinuxDeviceDriver {
+  // private fields
+}
+pub fn LinuxDeviceDriver::fallback(Self) -> @Device.MemoryDeviceDriver
+pub fn LinuxDeviceDriver::headless(Self) -> Bool
+pub fn LinuxDeviceDriver::new(headless? : Bool, disk_path? : String, identity? : @Device.DeviceIdentity?, settings_commands? : Array[String]?, pointer_lock_hook? : ((Bool) -> Bool)?, capture_hook? : ((@Device.ScreenCaptureTarget) -> Result[Bytes, String])?) -> Self
+pub fn LinuxDeviceDriver::orientation_scope_count(Self) -> Int32
+pub fn LinuxDeviceDriver::screencast_select_options(Self, @Device.ScreenCaptureTarget) -> @GLib.Variant
+pub fn LinuxDeviceDriver::settings_commands(Self) -> Array[String]
+pub impl @Device.DeviceDriver for LinuxDeviceDriver
+
+pub struct LinuxDiagnosticsDriver {
+  // private fields
+}
+pub fn LinuxDiagnosticsDriver::coredump_dir(Self) -> String
+pub fn LinuxDiagnosticsDriver::diagnostics_dir(Self) -> String
+pub fn LinuxDiagnosticsDriver::fallback(Self) -> @Diagnostics.MemoryDiagnosticsDriver
+pub fn LinuxDiagnosticsDriver::new(headless? : Bool, app_id? : String, diagnostics_dir? : String?, exit_reports? : Array[@Diagnostics.ProcessExitReport], hang_reports? : Array[@Diagnostics.HangReport]) -> Self
+pub fn LinuxDiagnosticsDriver::record_exit_report(Self, @Diagnostics.ProcessExitReport) -> Unit
+pub fn LinuxDiagnosticsDriver::record_hang_report(Self, @Diagnostics.HangReport) -> Unit
+pub impl @Diagnostics.DiagnosticsDriver for LinuxDiagnosticsDriver
+
+pub struct LinuxDialogDriver {
+  headless : Bool
+  parent_provider : () -> @Gtk.Window?
+}
+pub fn LinuxDialogDriver::new(headless? : Bool, parent_provider? : () -> @Gtk.Window?) -> Self
+pub fn LinuxDialogDriver::show_dialog(Self, @DesktopIo.DialogSpec) -> @DesktopIo.DialogResult raise @DesktopIo.DesktopIoError
+pub impl @DesktopIo.DialogDriver for LinuxDialogDriver
+
+pub struct LinuxDiscoveryDriver {
+  headless : Bool
+  fallback : @Discovery.MemoryDiscoveryDriver
+}
+pub fn LinuxDiscoveryDriver::new(headless? : Bool) -> Self
+pub impl @Discovery.DiscoveryDriver for LinuxDiscoveryDriver
+
+pub struct LinuxExtensionsDriver {
+  // private fields
+}
+pub fn LinuxExtensionsDriver::asset_pack_dir(Self, String) -> String
+pub fn LinuxExtensionsDriver::base_dir(Self) -> String
+pub fn LinuxExtensionsDriver::fallback(Self) -> @Extensions.MemoryExtensionsDriver
+pub fn LinuxExtensionsDriver::new(headless? : Bool, app_id? : String, base_dir? : String?) -> Self
+pub fn LinuxExtensionsDriver::register_asset_pack(Self, String, Map[String, Bytes], initially_installed? : Bool) -> Unit
+pub fn LinuxExtensionsDriver::shortcuts_manifest_path(Self) -> String
+pub fn LinuxExtensionsDriver::widget_timeline_path(Self, String, @Extensions.WidgetFamily) -> String
+pub impl @Extensions.ExtensionsDriver for LinuxExtensionsDriver
+
+pub struct LinuxEyedropperProvider {
+  // private fields
+}
+pub fn LinuxEyedropperProvider::cancel(Self) -> Unit
+pub fn LinuxEyedropperProvider::is_supported(Self) -> Bool
+pub fn LinuxEyedropperProvider::new(headless? : Bool) -> Self
+pub fn LinuxEyedropperProvider::pick_color(Self) -> @DesktopIo.EyedropperResult
+pub impl @DesktopIo.EyedropperProvider for LinuxEyedropperProvider
+
+pub struct LinuxGameServicesDriver {
+  // private fields
+}
+pub fn LinuxGameServicesDriver::fallback(Self) -> @GameServices.MemoryGameServicesDriver
+pub fn LinuxGameServicesDriver::headless(Self) -> Bool
+pub fn LinuxGameServicesDriver::new(headless? : Bool, available? : Bool) -> Self
+pub impl @GameServices.GameServicesDriver for LinuxGameServicesDriver
+
+pub struct LinuxGamepadDriver {
+  // private fields
+}
+pub fn LinuxGamepadDriver::fallback(Self) -> @Gamepad.MemoryGamepadDriver
+pub fn LinuxGamepadDriver::new(headless? : Bool) -> Self
+pub impl @Gamepad.GamepadDriver for LinuxGamepadDriver
+
+pub struct LinuxHealthDriver {
+  // private fields
+}
+pub fn LinuxHealthDriver::fallback(Self) -> @Health.MemoryHealthDriver
+pub fn LinuxHealthDriver::headless(Self) -> Bool
+pub fn LinuxHealthDriver::new(headless? : Bool, available? : Bool, auto_grant_permissions? : Bool, enforce_permissions? : Bool) -> Self
+pub impl @Health.HealthDriver for LinuxHealthDriver
+
+pub struct LinuxHotkeyDriver {
+  // private fields
+}
+pub fn LinuxHotkeyDriver::new(headless? : Bool, conn_provider? : () -> @Gio.DBusConnection?, scope_provider? : () -> @LinuxRuntime.AsyncScope?, wake? : () -> Unit) -> Self
+pub async fn LinuxHotkeyDriver::sync_portal_async(Self) -> Bool
+pub fn LinuxHotkeyDriver::trigger_for(Self, String) -> String?
+pub impl @Hotkeys.HotkeyDriver for LinuxHotkeyDriver
+
+pub struct LinuxImageEditDriver {
+  // private fields
+}
+pub fn LinuxImageEditDriver::fallback(Self) -> @ImageEdit.MemoryImageEditDriver
+pub fn LinuxImageEditDriver::new(headless? : Bool) -> Self
+pub impl @ImageEdit.ImageEditDriver for LinuxImageEditDriver
+
+pub struct LinuxLauncherDriver {
+  // private fields
+}
+pub fn LinuxLauncherDriver::app_dirs(Self) -> Array[String]
+pub fn LinuxLauncherDriver::fallback(Self) -> @DesktopIo.MemoryLauncherDriver
+pub fn LinuxLauncherDriver::frontmost_app(Self) -> @DesktopIo.FrontmostApp?
+pub fn LinuxLauncherDriver::is_supported(Self) -> Bool
+pub fn LinuxLauncherDriver::launch_app(Self, String) -> Result[Unit, String]
+pub fn LinuxLauncherDriver::list_installed_apps(Self) -> Array[@DesktopIo.InstalledApp]
+pub fn LinuxLauncherDriver::new(headless? : Bool, fallback_apps? : Array[@DesktopIo.InstalledApp], app_dirs? : Array[String]?) -> Self
+pub impl @DesktopIo.LauncherDriver for LinuxLauncherDriver
+
+pub struct LinuxLocationDriver {
+  // private fields
+}
+pub fn LinuxLocationDriver::new(headless? : Bool) -> Self
+pub fn LinuxLocationDriver::push_location(Self, @Location.Coordinates) -> Unit
+pub impl @Location.LocationDriver for LinuxLocationDriver
+
+pub struct LinuxLoginItemDriver {
+  // private fields
+}
+pub fn LinuxLoginItemDriver::new(headless? : Bool) -> Self
+pub impl @AppLinks.LoginItemDriver for LinuxLoginItemDriver
+
+pub struct LinuxMapsDriver {
+  // private fields
+}
+pub fn LinuxMapsDriver::clustered_markers(Self, Double, Double) -> Array[@Maps.MarkerCluster]
+pub fn LinuxMapsDriver::fallback(Self) -> @Maps.MemoryMapsDriver
+pub fn LinuxMapsDriver::headless(Self) -> Bool
+pub fn LinuxMapsDriver::new(headless? : Bool, available? : Bool?, car_connected? : Bool) -> Self
+pub impl @Maps.MapsDriver for LinuxMapsDriver
+
+pub struct LinuxMenuDriver {
+  headless : Bool
+  parent_provider : () -> @Gtk.Window?
+  menus : Map[String, @Gio.Menu]
+}
+pub fn LinuxMenuDriver::new(headless? : Bool, parent_provider? : () -> @Gtk.Window?) -> Self
+pub impl @Menu.MenuDriver for LinuxMenuDriver
+
+pub struct LinuxNetProxyDriver {
+  headless : Bool
+}
+pub fn LinuxNetProxyDriver::new(headless? : Bool) -> Self
+pub impl @NetProxy.ProxyResolverDriver for LinuxNetProxyDriver
+
+pub struct LinuxNfcDriver {
+  // private fields
+}
+pub fn LinuxNfcDriver::fallback(Self) -> @Nfc.MemoryNfcDriver
+pub fn LinuxNfcDriver::new(headless? : Bool) -> Self
+pub impl @Nfc.NfcDriver for LinuxNfcDriver
+
+pub struct LinuxNotificationDriver {
+  app_name : String
+  active : Map[String, @Notify.Notification]
+}
+pub fn LinuxNotificationDriver::active_count(Self) -> Int32
+pub fn LinuxNotificationDriver::close(Self, String) -> Unit
+pub fn LinuxNotificationDriver::close_all(Self) -> Unit
+pub fn LinuxNotificationDriver::new(app_name? : String) -> Self
+pub fn LinuxNotificationDriver::show(Self, @DesktopIo.NotificationSpec) -> Unit raise @DesktopIo.DesktopIoError
+pub impl @DesktopIo.NotificationDriver for LinuxNotificationDriver
+
+pub struct LinuxNowPlayingDriver {
+  // private fields
+}
+pub fn LinuxNowPlayingDriver::fallback(Self) -> @NowPlaying.MemoryNowPlayingDriver
+pub fn LinuxNowPlayingDriver::new(headless? : Bool) -> Self
+pub impl @NowPlaying.NowPlayingDriver for LinuxNowPlayingDriver
+
+pub struct LinuxPermissionDriver {
+  headless : Bool
+  fallback : @Permissions.MemoryPermissionDriver
+}
+pub fn LinuxPermissionDriver::new(headless? : Bool) -> Self
+pub impl @Permissions.PermissionDriver for LinuxPermissionDriver
+
+pub struct LinuxPhotosDriver {
+  // private fields
+}
+pub fn LinuxPhotosDriver::fallback(Self) -> @Photos.MemoryPhotosDriver
+pub fn LinuxPhotosDriver::new(headless? : Bool) -> Self
+pub impl @Photos.PhotosDriver for LinuxPhotosDriver
+
+pub struct LinuxPimDriver {
+  // private fields
+}
+pub fn LinuxPimDriver::fallback(Self) -> @Pim.MemoryPimDriver
+pub fn LinuxPimDriver::headless(Self) -> Bool
+pub fn LinuxPimDriver::new(headless? : Bool, available? : Bool?, calendars? : Array[@Pim.CalendarInfo]?) -> Self
+pub impl @Pim.PimDriver for LinuxPimDriver
+
+pub struct LinuxPowerDriver {
+  // private fields
+}
+pub fn LinuxPowerDriver::fallback(Self) -> @Power.MemoryPowerDriver
+pub fn LinuxPowerDriver::last_inhibit_flags(Self) -> UInt32
+pub fn LinuxPowerDriver::new(headless? : Bool) -> Self
+pub impl @Power.PowerDriver for LinuxPowerDriver
+
+pub struct LinuxPrintPdfDriver {
+  // private fields
+}
+pub fn LinuxPrintPdfDriver::fallback(Self) -> @PrintPdf.MemoryPrintPdfDriver
+pub fn LinuxPrintPdfDriver::headless(Self) -> Bool
+pub fn LinuxPrintPdfDriver::new(headless? : Bool, print_hook? : ((@PrintPdf.PrintJobSpec, @PrintPdf.PrintContent) -> @PrintPdf.PrintResult)?) -> Self
+pub impl @PrintPdf.PrintPdfDriver for LinuxPrintPdfDriver
+
+pub struct LinuxProcessDriver {
+  headless : Bool
+  fallback : @Process.MemoryProcessDriver
+}
+pub fn LinuxProcessDriver::new(headless? : Bool) -> Self
+pub impl @Process.ProcessDriver for LinuxProcessDriver
+
+pub struct LinuxPtyDriver {
+  // private fields
+}
+pub fn LinuxPtyDriver::new(headless? : Bool) -> Self
+pub impl @Terminal.PtyDriver for LinuxPtyDriver
+
+pub struct LinuxRecentDocsDriver {
+  // private fields
+}
+pub fn LinuxRecentDocsDriver::new(headless? : Bool) -> Self
+pub impl @DesktopIo.RecentDocsDriver for LinuxRecentDocsDriver
+
+pub struct LinuxRecorderDriver {
+  // private fields
+}
+pub fn LinuxRecorderDriver::append_audio_pcm(Self, Bytes) -> Bool
+pub fn LinuxRecorderDriver::in_flight_wav_bytes(Self) -> Bytes?
+pub fn LinuxRecorderDriver::new(headless? : Bool) -> Self
+pub fn LinuxRecorderDriver::recorded_wav_bytes(Self, String) -> Bytes?
+pub fn LinuxRecorderDriver::repair_wav_file(Self, String) -> Result[Int64, String]
+pub impl @Recorder.RecorderDriver for LinuxRecorderDriver
+
+pub struct LinuxSensorDriver {
+  // private fields
+}
+pub fn LinuxSensorDriver::availability(Self, @Sensors.SensorKind) -> @Sensors.SensorAvailability
+pub fn LinuxSensorDriver::new(headless? : Bool) -> Self
+pub fn LinuxSensorDriver::poll_batch(Self, @Sensors.SensorKind) -> Array[@Sensors.SensorSample]
+pub fn LinuxSensorDriver::push_simulated_sample(Self, @Sensors.SensorSample) -> Unit
+pub fn LinuxSensorDriver::request_permission(Self, @Sensors.SensorKind) -> @Sensors.SensorPermissionStatus
+pub fn LinuxSensorDriver::start(Self, @Sensors.SensorKind, @Sensors.SamplingConfig) -> Unit raise @Sensors.SensorError
+pub fn LinuxSensorDriver::stop(Self, @Sensors.SensorKind) -> Unit
+pub impl @Sensors.SensorDriver for LinuxSensorDriver
+
+pub struct LinuxShareDriver {
+  headless : Bool
+  // private fields
+}
+pub fn LinuxShareDriver::new(headless? : Bool) -> Self
+pub impl @Share.ShareDriver for LinuxShareDriver
+
+pub struct LinuxShellOpsDriver {
+  headless : Bool
+}
+pub fn LinuxShellOpsDriver::new(headless? : Bool) -> Self
+pub impl @DesktopIo.ShellOpsDriver for LinuxShellOpsDriver
+
+pub struct LinuxSingleInstanceDriver {
+  // private fields
+}
+pub fn LinuxSingleInstanceDriver::new(headless? : Bool) -> Self
+pub impl @AppLinks.SingleInstanceDriver for LinuxSingleInstanceDriver
+
+pub struct LinuxSpeechDriver {
+  // private fields
+}
+pub fn LinuxSpeechDriver::fallback(Self) -> @Speech.MemorySpeechDriver
+pub fn LinuxSpeechDriver::new(headless? : Bool) -> Self
+pub impl @Speech.SpeechDriver for LinuxSpeechDriver
+
+pub struct LinuxSqliteConn {
+  db : @Sqlite3.Database
+  // private fields
+}
+pub fn LinuxSqliteConn::begin_savepoint(Self, String) -> Unit raise @Db.DbError
+pub fn LinuxSqliteConn::changes(Self) -> Int32
+pub fn LinuxSqliteConn::close(Self) -> Unit
+pub fn LinuxSqliteConn::exec(Self, String) -> Unit raise @Db.DbError
+pub fn LinuxSqliteConn::last_insert_rowid(Self) -> Int64
+pub fn LinuxSqliteConn::prepare(Self, String) -> &@Db.PreparedStmt raise @Db.DbError
+pub fn LinuxSqliteConn::release_savepoint(Self, String) -> Unit raise @Db.DbError
+pub fn LinuxSqliteConn::rollback_to_savepoint(Self, String) -> Unit raise @Db.DbError
+pub fn LinuxSqliteConn::set_user_version(Self, Int32) -> Unit raise @Db.DbError
+pub fn LinuxSqliteConn::user_version(Self) -> Int32 raise @Db.DbError
+pub impl @Db.SqliteConn for LinuxSqliteConn
+
+pub(all) struct LinuxSqliteDriver {
+  _pad : Int32
+}
+pub fn LinuxSqliteDriver::driver_name(Self) -> String
+pub fn LinuxSqliteDriver::new() -> Self
+pub fn LinuxSqliteDriver::open(Self, String, options~ : @Db.OpenOptions) -> &@Db.SqliteConn raise @Db.DbError
+pub impl @Db.SqliteDriver for LinuxSqliteDriver
+
+pub struct LinuxSqliteStmt {
+  conn : LinuxSqliteConn
+  stmt : @Sqlite3.Statement
+  mut finalized : Bool
+}
+pub fn LinuxSqliteStmt::bind(Self, Int32, @Db.SqlValue) -> Unit raise @Db.DbError
+pub fn LinuxSqliteStmt::bind_all(Self, Array[@Db.SqlValue]) -> Unit raise @Db.DbError
+pub fn LinuxSqliteStmt::finalize(Self) -> Unit
+pub fn LinuxSqliteStmt::reset(Self) -> Unit raise @Db.DbError
+pub fn LinuxSqliteStmt::rows(Self) -> Array[@Db.SqlRow] raise @Db.DbError
+pub fn LinuxSqliteStmt::step(Self) -> @Db.StepResult raise @Db.DbError
+pub impl @Db.PreparedStmt for LinuxSqliteStmt
+
+pub struct LinuxTrayDriver {
+  // private fields
+}
+pub fn LinuxTrayDriver::default_session_bus() -> @Gio.DBusConnection?
+pub fn LinuxTrayDriver::new(headless? : Bool, conn_provider? : () -> @Gio.DBusConnection?, scope_provider? : () -> @LinuxRuntime.AsyncScope?, wake? : () -> Unit) -> Self
+pub fn LinuxTrayDriver::object_path_for(Self, String) -> String?
+pub impl @Tray.TrayDriver for LinuxTrayDriver
+
+pub struct LinuxVisionDriver {
+  // private fields
+}
+pub fn LinuxVisionDriver::fallback(Self) -> @Vision.MemoryVisionDriver
+pub fn LinuxVisionDriver::new(headless? : Bool) -> Self
+pub impl @Vision.VisionDriver for LinuxVisionDriver
+
+pub struct LinuxWebRtcDriver {
+  // private fields
+}
+pub fn LinuxWebRtcDriver::fallback(Self) -> @WebRtc.MemoryWebRtcDriver
+pub fn LinuxWebRtcDriver::headless(Self) -> Bool
+pub fn LinuxWebRtcDriver::new(headless? : Bool, available? : Bool?) -> Self
+pub impl @WebRtc.WebRtcDriver for LinuxWebRtcDriver
+
+pub struct LinuxWindowManager {
+  // private fields
+}
+pub fn LinuxWindowManager::fit_window_content(Self, String, Double, Double) -> Bool
+pub fn LinuxWindowManager::new(parent_provider? : () -> @Gtk.Window?, fallback_width? : Double, fallback_height? : Double, fallback_scale? : Double) -> Self
+pub fn LinuxWindowManager::open_window_v2(Self, @Window.WindowSpecV2) -> Result[String, String]
+pub fn LinuxWindowManager::set_window_pointer_events(Self, String, @Window.WindowPointerEvents) -> Bool
+pub fn LinuxWindowManager::update_painted_rects(Self, String, Array[@Window.DisplayRect]) -> Bool
+pub impl @Window.WindowManagerDriver for LinuxWindowManager
+pub impl @Window.WindowV2Driver for LinuxWindowManager
+
+// Type aliases
+
+// Traits

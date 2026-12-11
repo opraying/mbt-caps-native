@@ -1,7 +1,42 @@
-# opraying/caps-native — agent notes
+# caps-native (`mbt-caps-native`)
 
-- One package per platform. Only `CapsApple` is shared (by the Apple packages).
-- Depend on `opraying/caps` and platform bindings only. No UI framework, no JS
-  engine. Views belong to ui-host plugins.
-- No app or product names in identifiers, keys, env vars or fixtures.
-- Run `./scripts/ci.sh` before publishing; publish to the local registry only.
+Platform drivers for `opraying/caps` (`opraying/caps-native`, `supported_targets = "native+js"`): Apple (shared), macOS, iOS, tvOS, watchOS, visionOS, Android, Linux, Windows and the browser. Each package builds a `CapBundle` from platform APIs; app glue decides which one to mount. No UI framework, no JS engine.
+
+## Layout
+
+| Path | Role |
+| --- | --- |
+| `CapsApple/` | Shared Apple platform layer used by the Apple packages |
+| `CapsMacos/`, `CapsIos/`, `CapsTvos/`, `CapsWatchos/`, `CapsVisionos/` | Apple platform drivers built on `CapsApple` |
+| `CapsAndroid/`, `CapsLinux/`, `CapsWindows/` | Android / Linux / Windows platform drivers |
+| `CapsWeb/` | Browser driver (`js`) |
+| `scripts/` | `ci.sh`, `check-fmt.sh`, `setup-env.sh`, `pack-sdk.sh` |
+| `README.md`, `CHANGELOG.md` | Human introduction and release notes |
+
+## Invariants
+
+- **One package per platform**: only `CapsApple` is shared (by the Apple packages).
+- **Dependency boundary**: depend on `opraying/caps` and platform bindings only. No UI framework, no JS engine. Views belong to ui-host plugins.
+- **No product names**: no app or product names in identifiers, keys, env vars, driver keys or fixtures (including the tvOS/watchOS/visionOS drivers).
+- **Target isolation**: `CapsWeb` is the `js` driver; the other packages are `native`. `ci.sh` runs the platform packages that match the host OS.
+- **Single-process checking & loop bans**: run one `moon check --deny-warn` invocation per target; never loop `for p in ...; moon check "$p"`, never `rm -rf _build` as a first move, and never run `ci.sh` per save.
+- **No machine-local paths or credentials**: resolve tools and SDKs via `PATH` and env vars (`MOON_HOME`, platform SDK variables).
+- **Publish target**: publish to the local registry only.
+
+## Forced Recipes
+
+| # | Situation | Command (from repo root) | Forbidden substitutes |
+| --- | --- | --- | --- |
+| R1 | Format & check after a small edit | `./scripts/check-fmt.sh` then `moon check --deny-warn --target native && moon check --deny-warn --target js` | skipping either target |
+| R2 | Refresh `.mbti` interface | `moon info --target native` then `moon check --deny-warn --target native` | hand-editing `pkg.generated.mbti` |
+| R3 | Whole-module 0-warning check (`native` + `js`) | `moon check --deny-warn --target native && moon check --deny-warn --target js` | per-package loops |
+| R4 | Unit tests | `./scripts/ci.sh` (host-platform packages + `CapsWeb`) | testing only one platform package by hand |
+| R5 | Formatting check | `./scripts/check-fmt.sh` | skipping the format check |
+| R6 | Full CI gate (**once** at end) | `./scripts/ci.sh` | running `ci.sh` per save |
+| R7 | Consumer SDK tarball | `./scripts/pack-sdk.sh --check` | packing without `--check` |
+| R14 | Clean rebuild if needed | `moon clean && ./scripts/ci.sh` | deleting `_build/` mid-loop |
+
+## Guardrails
+
+- **Write-if-changed**: hand-written source tree (no codegen emitter); keep `moon info` and `moonfmt` idempotent so warm `moon check` stays incremental.
+- **Regression check**: after modifying build or packaging scripts, run `../../mbt-platforms/verify-script-ux.sh` and `../../mbt-platforms/bench-platforms.py --help`.

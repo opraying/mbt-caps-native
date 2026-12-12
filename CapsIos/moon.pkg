@@ -97,6 +97,8 @@ import {
   "opraying/caps/CloudSync" @caps_cloud_sync,
 } for "wbtest"
 
+pkgtype(kind: "library")
+
 supported_targets = "native"
 
 options(

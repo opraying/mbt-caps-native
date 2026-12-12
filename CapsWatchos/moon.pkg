@@ -80,6 +80,8 @@ import {
   "opraying/caps-native/CapsWatchos" @driver,
 } for "test"
 
+pkgtype(kind: "library")
+
 supported_targets = "native"
 
 options(

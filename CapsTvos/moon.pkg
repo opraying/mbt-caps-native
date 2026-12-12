@@ -87,6 +87,8 @@ import {
   "opraying/caps-native/CapsTvos" @driver,
 } for "test"
 
+pkgtype(kind: "library")
+
 supported_targets = "native"
 
 options(

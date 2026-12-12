@@ -59,6 +59,8 @@ import {
   "opraying/caps/Device" @caps_device,
 } for "test"
 
+pkgtype(kind: "library")
+
 supported_targets = "native"
 
 options(

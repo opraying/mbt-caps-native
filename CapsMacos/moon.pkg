@@ -82,6 +82,8 @@ import {
   "opraying/caps/NowPlaying" @caps_now_playing,
 } for "wbtest"
 
+pkgtype(kind: "library")
+
 supported_targets = "native"
 
 options(

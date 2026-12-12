@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.4] - 2026-12-12
+
+_Milestone m1: pin-update._
+
 ## [0.1.3] - 2026-12-12
 
 _Milestone m0: pin-update._
@@ -25,4 +29,5 @@ _Milestone m0: pin-update, unpublished._
   CapsWindows and CapsWeb, extracted from an app framework.
 - No WebView/Video drivers (they are ui-host view plugins) and no media-host
   plumbing.
+
 

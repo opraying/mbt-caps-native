@@ -33,11 +33,11 @@ supported_targets = "native+js"
 description = "Platform drivers for opraying/caps over objc2 (macOS, iOS, tvOS, watchOS, visionOS), JNI (Android), GTK/GLib (Linux), Win32 and browser APIs, each producing a CapBundle."
 
 import {
-  "opraying/caps@0.1.1",
+  "opraying/caps@0.4.0",
   "opraying/jni@0.1.13",
   "opraying/js@0.2.2",
   "opraying/linux@0.1.12",
-  "opraying/objc2@0.9.3",
+  "opraying/objc2@0.9.7",
   "opraying/webaudio@0.5.12",
   "opraying/win32@0.1.19",
 }

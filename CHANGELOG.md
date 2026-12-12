@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.2] - 2026-12-12
+
+_Milestone m0: pin-update, unpublished._
+
 ## 0.1.2
 
 - CapsTvos, CapsWatchos and CapsVisionos: neutral default app ids, keychain

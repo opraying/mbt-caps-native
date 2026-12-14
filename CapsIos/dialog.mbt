@@ -374,7 +374,7 @@ fn ios_present_doc_picker_save_async(
     }
     match saved {
       Some(p) => {
-        if !p.has_prefix(staging_dir) {
+        if !p.has_prefix(staging_dir + "/") && p != staging_dir {
           ignore(fs_remove(staging_dir, true))
         }
         on_complete(@caps_desktop_io.DialogResult::SavedPath(Some(p)))

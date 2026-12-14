@@ -281,8 +281,6 @@ pub fn MacosCapBridge::sys_hostname(Self) -> String
 pub fn MacosCapBridge::sys_locale(Self) -> String
 pub fn MacosCapBridge::sys_model_id(Self) -> String
 pub fn MacosCapBridge::sys_os_version(Self) -> String
-pub impl @CapSession.CoreCapTransport for MacosCapBridge
-pub impl @CapSession.FilePanelDriver for MacosCapBridge
 pub impl @CapSession.KvStorageDriver for MacosCapBridge
 pub impl @CapSession.NetIoDriver for MacosCapBridge
 pub impl @CapSession.SecretStoreDriver for MacosCapBridge
@@ -354,6 +352,7 @@ pub struct MacosDialogDriver {
 }
 pub fn MacosDialogDriver::new(headless? : Bool, window_fn? : () -> @AppKit.NSWindow?) -> Self
 pub fn MacosDialogDriver::show_dialog(Self, @DesktopIo.DialogSpec) -> @DesktopIo.DialogResult raise @DesktopIo.DesktopIoError
+pub fn MacosDialogDriver::show_dialog_async(Self, @DesktopIo.DialogSpec, (Result[@DesktopIo.DialogResult, @DesktopIo.DesktopIoError]) -> Unit) -> Unit
 pub impl @DesktopIo.DialogDriver for MacosDialogDriver
 
 pub struct MacosDiscoveryDriver {

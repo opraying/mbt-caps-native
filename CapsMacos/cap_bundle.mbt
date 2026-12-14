@@ -3,219 +3,6 @@
 /// AudioToolbox / WebKit / AVFoundation / Sqlite3 / PosixPty drivers.
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn kv_get(
-  self,
-  k,
-) {
-  self.kv_get(k)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn kv_set(
-  self,
-  k,
-  v,
-) {
-  self.kv_set(k, v)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn kv_remove(
-  self,
-  k,
-) {
-  self.kv_remove(k)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn kv_clear(self) {
-  self.kv_clear()
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn kv_keys(self) {
-  self.kv_keys()
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn secret_get(
-  self,
-  k,
-) {
-  self.secret_get(k)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn secret_set(
-  self,
-  k,
-  v,
-) {
-  self.secret_set(k, v)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn secret_delete(
-  self,
-  k,
-) {
-  self.secret_delete(k)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn net_start(
-  self,
-  m,
-  b,
-) {
-  self.net_start(m, b)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn net_poll(self) {
-  self.net_poll()
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn net_take_buffer(
-  self,
-  h,
-) {
-  self.net_take_buffer(h)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn net_cancel(
-  self,
-  h,
-) {
-  self.net_cancel(h)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn net_last_error(
-  self,
-) {
-  self.net_last_error()
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn has_pending_io(
-  self,
-) {
-  self.has_pending_io()
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn io_open(
-  self,
-  k,
-  u,
-  m,
-) {
-  self.io_open(k, u, m)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn io_send_text(
-  self,
-  h,
-  t,
-) {
-  self.io_send_text(h, t)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn io_send_bytes(
-  self,
-  h,
-  b,
-) {
-  self.io_send_bytes(h, b)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn io_close(
-  self,
-  h,
-  c,
-  r,
-) {
-  self.io_close(h, c, r)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn io_poll(self) {
-  self.io_poll()
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn io_consume(
-  self,
-  r,
-) {
-  self.io_consume(r)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn io_bytes(
-  self,
-  x,
-) {
-  self.io_bytes(x)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn file_panel_open(
-  self,
-  m,
-) {
-  self.file_panel_open(m)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn file_panel_save(
-  self,
-  m,
-) {
-  self.file_panel_save(m)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn file_panel_info(
-  self,
-) {
-  self.file_panel_info()
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn file_panel_read_bytes(
-  self,
-  i,
-  o,
-  l,
-) {
-  self.file_panel_read_bytes(i, o, l)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn file_panel_write(
-  self,
-  i,
-  o,
-  s,
-) {
-  self.file_panel_write(i, o, s)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for MacosCapBridge with fn file_panel_poll_done(
-  self,
-) {
-  self.file_panel_poll_done()
-}
-
-///|
 pub impl @caps_bundle.KvStorageDriver for MacosCapBridge with fn kv_get(
   self,
   k,
@@ -379,53 +166,17 @@ pub impl @caps_bundle.NetIoDriver for MacosCapBridge with fn io_bytes(
 }
 
 ///|
-pub impl @caps_bundle.FilePanelDriver for MacosCapBridge with fn file_panel_open(
-  self,
-  m,
-) {
-  self.file_panel_open(m)
-}
-
-///|
-pub impl @caps_bundle.FilePanelDriver for MacosCapBridge with fn file_panel_save(
-  self,
-  m,
-) {
-  self.file_panel_save(m)
-}
-
-///|
-pub impl @caps_bundle.FilePanelDriver for MacosCapBridge with fn file_panel_info(
-  self,
-) {
-  self.file_panel_info()
-}
-
-///|
-pub impl @caps_bundle.FilePanelDriver for MacosCapBridge with fn file_panel_read_bytes(
-  self,
-  i,
-  o,
-  l,
-) {
-  self.file_panel_read_bytes(i, o, l)
-}
-
-///|
-pub impl @caps_bundle.FilePanelDriver for MacosCapBridge with fn file_panel_write(
-  self,
-  i,
-  o,
-  s,
-) {
-  self.file_panel_write(i, o, s)
-}
-
-///|
-pub impl @caps_bundle.FilePanelDriver for MacosCapBridge with fn file_panel_poll_done(
-  self,
-) {
-  self.file_panel_poll_done()
+fn macos_fs_disk_ops() -> @caps_fs.FsDiskOps {
+  {
+    ensure_dir: fs_ensure_dir,
+    read_all: fs_read_all,
+    read_at: None,
+    write_all: fs_write_all,
+    stat: fs_stat,
+    list: Some(fs_list),
+    remove: fs_remove,
+    rename: fs_rename,
+  }
 }
 
 ///|
@@ -443,11 +194,17 @@ pub fn macos_cap_bundle(
   let clipboard : &@caps_clipboard.ClipboardDriver = MacosClipboardDriver::new(
     headless~,
   )
+  let dialog = MacosDialogDriver::new(headless~, window_fn~)
+  let file_panel = @cap_session.DialogBackedFilePanel::new(
+    dialog,
+    disk=macos_fs_disk_ops(),
+    wake=wake_fn,
+  )
   let core = @caps_bundle.CoreCapHooks::from_drivers(
     kv=caps,
     secrets=caps,
     net_io=caps,
-    file_panel=caps,
+    file_panel~,
     clipboard~,
     sys_info=fn() {
       {
@@ -476,7 +233,7 @@ pub fn macos_cap_bundle(
     audio_codec=Some(macos_audio_codec()),
     audio_input=Some(macos_audio_input_driver(headless~)),
     crypto=MacosCryptoDriver::new(),
-    dialog=MacosDialogDriver::new(headless~, window_fn~),
+    dialog~,
     notification=MacosNotificationDriver::new(headless~),
     dnd_host=@caps_desktop_io.DndHost::new(),
     sqlite=AppleSqliteDriver::new(),
@@ -529,6 +286,6 @@ pub fn macos_cap_bundle(
     kv_storage=Some(caps),
     secret_store=Some(caps),
     net_io=Some(caps),
-    file_panel=Some(caps),
+    file_panel=Some(file_panel),
   )
 }

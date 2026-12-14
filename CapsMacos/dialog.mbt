@@ -15,7 +15,114 @@ pub fn MacosDialogDriver::new(
 }
 
 ///|
-pub extend MacosDialogDriver with @caps_desktop_io.DialogDriver::{show_dialog}
+pub extend MacosDialogDriver with @caps_desktop_io.DialogDriver::{
+  show_dialog,
+  show_dialog_async,
+}
+
+///|
+pub impl @caps_desktop_io.DialogDriver for MacosDialogDriver with fn show_dialog_async(
+  self,
+  spec,
+  on_complete,
+) {
+  match @env.get_env_var("CAPS_MOCK_DIALOG_RESPONSE") {
+    Some(raw) if raw != "" => {
+      let res : Result[@caps_desktop_io.DialogResult, @caps_desktop_io.DesktopIoError] = Ok(
+        @caps_desktop_io.decode_dialog_result(raw),
+      ) catch {
+        e => Err(e)
+      }
+      on_complete(res)
+      return
+    }
+    _ => ()
+  }
+  match (spec, @env.get_env_var("CAPS_MOCK_FILE_PANEL_PATH")) {
+    (@caps_desktop_io.DialogSpec::OpenFile(_), Some(p)) if p != "" => {
+      on_complete(Ok(@caps_desktop_io.DialogResult::Paths([p])))
+      return
+    }
+    (@caps_desktop_io.DialogSpec::SaveFile(_), Some(p)) if p != "" => {
+      on_complete(Ok(@caps_desktop_io.DialogResult::SavedPath(Some(p))))
+      return
+    }
+    _ => ()
+  }
+  if self.headless {
+    on_complete(Ok(@caps_desktop_io.DialogResult::Cancelled))
+    return
+  }
+  match spec {
+    @caps_desktop_io.DialogSpec::OpenFile(s) => {
+      let exts = collect_filter_extensions(s.filters)
+      let title_opt = if s.title == "" { None } else { Some(s.title) }
+      match
+        @AppKit.NSOpenPanel::new_configured(
+          title?=title_opt,
+          prompt?=s.button_label,
+          extensions=exts,
+          can_choose_files=s.can_choose_files,
+          can_choose_directories=s.can_choose_directories,
+          allows_multiple_selection=s.multi_select,
+        ) {
+        Some(panel) =>
+          panel.present(window?=(self.window_fn)(), fn(urls) {
+            let paths : Array[String] = []
+            for u in urls {
+              match u.path() {
+                Some(p) if p != "" => paths.push(p)
+                _ => ()
+              }
+            }
+            if paths.is_empty() {
+              on_complete(Ok(@caps_desktop_io.DialogResult::Cancelled))
+            } else {
+              on_complete(Ok(@caps_desktop_io.DialogResult::Paths(paths)))
+            }
+          })
+        None => on_complete(Ok(@caps_desktop_io.DialogResult::Cancelled))
+      }
+    }
+    @caps_desktop_io.DialogSpec::SaveFile(s) => {
+      let exts = collect_filter_extensions(s.filters)
+      let title_opt = if s.title == "" { None } else { Some(s.title) }
+      match
+        @AppKit.NSSavePanel::new_configured(
+          title?=title_opt,
+          prompt?=s.button_label,
+          default_name?=s.default_name,
+          extensions=exts,
+        ) {
+        Some(panel) =>
+          panel.present(window?=(self.window_fn)(), fn(url_opt) {
+            let saved = match url_opt {
+              Some(u) =>
+                match u.path() {
+                  Some(p) if p != "" => Some(p)
+                  _ => None
+                }
+              None => None
+            }
+            match saved {
+              Some(p) =>
+                on_complete(Ok(@caps_desktop_io.DialogResult::SavedPath(Some(p))))
+              None => on_complete(Ok(@caps_desktop_io.DialogResult::Cancelled))
+            }
+          })
+        None => on_complete(Ok(@caps_desktop_io.DialogResult::Cancelled))
+      }
+    }
+    @caps_desktop_io.DialogSpec::MessageBox(_) => {
+      let res : Result[@caps_desktop_io.DialogResult, @caps_desktop_io.DesktopIoError] = Ok(
+        self.show_dialog(spec),
+      ) catch {
+        e => Err(e)
+      }
+      on_complete(res)
+    }
+  }
+}
 
 ///|
 pub impl @caps_desktop_io.DialogDriver for MacosDialogDriver with fn show_dialog(

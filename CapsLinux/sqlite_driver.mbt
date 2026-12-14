@@ -356,6 +356,41 @@ pub fn linux_fs_ensure_dir(path : String) -> Bool {
 }
 
 ///|
+#borrow(path_utf8, out_buf, total_out)
+extern "C" fn caps_linux_pread(
+  path_utf8 : Bytes,
+  out_buf : FixedArray[Byte],
+  offset : Int64,
+  max_len : Int32,
+  total_out : Ref[Int64],
+) -> Int32 = "caps_linux_pread"
+
+///|
+pub fn linux_fs_read_at(
+  path : String,
+  offset : Int64,
+  max : Int32,
+) -> Result[(Bytes, Int64), String] {
+  if offset < 0L || max < 0 {
+    return Err("negative offset or length")
+  }
+  let buf_cap = if max == 0 { 1 } else { max }
+  let buf = FixedArray::make(buf_cap, b'\x00')
+  let total_ref : Ref[Int64] = { val: 0L, }
+  let n = caps_linux_pread(@utf8.encode(path), buf, offset, max, total_ref)
+  if n == -2 {
+    return Err("is a directory")
+  }
+  if n < 0 {
+    return Err("read_at failed")
+  }
+  if n == 0 {
+    return Ok((b"", total_ref.val.max(0L)))
+  }
+  Ok((Bytes::from_array(buf[:n]), total_ref.val.max(0L)))
+}
+
+///|
 pub fn linux_fs_read_all(path : String) -> Result[Bytes, String] {
   if @Posix.is_dir(path) {
     return Err("is a directory")

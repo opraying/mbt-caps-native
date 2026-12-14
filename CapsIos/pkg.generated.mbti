@@ -68,6 +68,8 @@ pub fn fs_list(String) -> Result[Array[(String, Bool)], String]
 
 pub fn fs_read_all(String) -> Result[Bytes, String]
 
+pub fn fs_read_at(String, Int64, Int32) -> Result[(Bytes, Int64), String]
+
 pub fn fs_remove(String, Bool) -> Result[Unit, String]
 
 pub fn fs_rename(String, String) -> Result[Unit, String]

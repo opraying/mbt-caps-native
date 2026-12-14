@@ -311,6 +311,9 @@ test "tvos_cap_bundle headless=true and headless=false mount native & honest uns
     )
     is Err(_),
   )
+  assert_true(b_live.kv_driver() is Some(_))
+  assert_true(b_live.secret_driver() is Some(_))
+  assert_true(b_live.net_io_driver() is Some(_))
 }
 
 ///|

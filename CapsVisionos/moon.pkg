@@ -18,7 +18,6 @@ import {
   "opraying/caps/Diagnostics" @caps_diagnostics,
   "opraying/caps/Discovery" @caps_discovery,
   "opraying/caps/Extensions" @caps_extensions,
-  "opraying/caps/Fs" @caps_fs,
   "opraying/caps/Haptics" @caps_haptics,
   "opraying/caps/Health" @caps_health,
   "opraying/caps/Hotkeys" @caps_hotkeys,
@@ -50,7 +49,7 @@ import {
   "opraying/objc2/Sqlite3",
   "opraying/webaudio/WebAudioApple",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/core/env",
+  "moonbitlang/core/json",
 }
 
 import {

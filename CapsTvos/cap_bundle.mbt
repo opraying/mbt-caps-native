@@ -18,9 +18,11 @@ pub fn tvos_cap_bundle(
   app_links~ : @caps_app_links.DeepLinkHost = @caps_app_links.DeepLinkHost::new(),
 ) -> @caps_bundle.NativeCapBundle {
   let clipboard : &@caps_clipboard.ClipboardDriver = TvOsUnsupportedClipboardDriver::new()
-  let (core, transport_opt) : (
+  let (core, kv_storage, secret_store, net_io) : (
     @caps_bundle.CoreCapHooks,
-    &@caps_bundle.CoreCapTransport?,
+    &@caps_bundle.KvStorageDriver?,
+    &@caps_bundle.SecretStoreDriver?,
+    &@caps_bundle.NetIoDriver?,
   ) = if headless {
     let mem_core = @caps_bundle.CoreCapHooks::memory(
       platform="tvos",
@@ -30,11 +32,13 @@ pub fn tvos_cap_bundle(
       os_version="tvOS",
       cpu_count=4,
     )
-    (mem_core, None)
+    (mem_core, None, None, None)
   } else {
     let bridge = TvOsCapBridge::new(wake=wake_fn)
-    let base_core = @caps_bundle.CoreCapHooks::from_transport(
-      bridge,
+    let base_core = @caps_bundle.CoreCapHooks::from_drivers(
+      kv=bridge,
+      secrets=bridge,
+      net_io=bridge,
       clipboard~,
       sys_info=fn() {
         {
@@ -48,7 +52,6 @@ pub fn tvos_cap_bundle(
       },
       dirty_ref~,
       wake_fn~,
-      enable_file_panel=false,
     )
     let caches_core : @caps_bundle.CoreCapHooks = {
       ..base_core,
@@ -60,7 +63,12 @@ pub fn tvos_cap_bundle(
         }
       },
     }
-    (caches_core, Some(bridge))
+    (
+      caches_core,
+      Some((bridge : &@caps_bundle.KvStorageDriver)),
+      Some((bridge : &@caps_bundle.SecretStoreDriver)),
+      Some((bridge : &@caps_bundle.NetIoDriver)),
+    )
   }
   @caps_bundle.NativeCapBundle::new(
     core~,
@@ -122,6 +130,8 @@ pub fn tvos_cap_bundle(
     analytics=TvOsAnalyticsDriver::new(headless~),
     recent_docs=@caps_desktop_io.NoopRecentDocsDriver::new(),
     companion=@caps_companion.UnsupportedCompanionDriver::new(),
-    transport=transport_opt,
+    kv_storage~,
+    secret_store~,
+    net_io~,
   )
 }

@@ -85,6 +85,8 @@ pub fn linux_fs_ensure_dir(String) -> Bool
 
 pub fn linux_fs_read_all(String) -> Result[Bytes, String]
 
+pub fn linux_fs_read_at(String, Int64, Int32) -> Result[(Bytes, Int64), String]
+
 pub fn linux_fs_remove(String) -> Result[Unit, String]
 
 pub fn linux_fs_rename(String, String) -> Result[Unit, String]
@@ -206,22 +208,12 @@ pub struct LinuxCapBridge {
   io_ws : Map[Int32, @Soup.WebsocketConnection]
   io_receipts : Map[Int32, String]
   io_next_receipt : @ref.Ref[Int32]
-  files_paths : Array[String]
-  files_status : @ref.Ref[String]
-  files_done_queue : Array[String]
-  files_save_mode : @ref.Ref[Bool]
 }
 pub fn LinuxCapBridge::clipboard_has_image(Self) -> Bool
 pub fn LinuxCapBridge::clipboard_read_rgba(Self) -> (Int32, Int32, Bytes)?
 pub fn LinuxCapBridge::clipboard_read_text(Self) -> String
 pub fn LinuxCapBridge::clipboard_write_rgba(Self, Int32, Int32, Bytes) -> Bool
 pub fn LinuxCapBridge::clipboard_write_text(Self, String) -> Unit
-pub fn LinuxCapBridge::file_panel_info(Self) -> String
-pub fn LinuxCapBridge::file_panel_open(Self, String) -> String
-pub fn LinuxCapBridge::file_panel_poll_done(Self) -> String?
-pub fn LinuxCapBridge::file_panel_read_bytes(Self, Int32, Int32, Int32) -> Bytes
-pub fn LinuxCapBridge::file_panel_save(Self, String) -> String
-pub fn LinuxCapBridge::file_panel_write(Self, Int32, Int32, Bytes) -> Int32
 pub fn LinuxCapBridge::has_pending_io(Self) -> Bool
 pub fn LinuxCapBridge::io_bytes(Self, Int32) -> Bytes?
 pub fn LinuxCapBridge::io_close(Self, Int32, Int32, String) -> Unit

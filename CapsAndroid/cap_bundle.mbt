@@ -35,9 +35,7 @@ pub impl @caps_bundle.KvStorageDriver for AndroidCapBridge with fn kv_clear(
 }
 
 ///|
-pub impl @caps_bundle.KvStorageDriver for AndroidCapBridge with fn kv_keys(
-  self,
-) {
+pub impl @caps_bundle.KvStorageDriver for AndroidCapBridge with fn kv_keys(self) {
   self.kv_keys()
 }
 
@@ -162,10 +160,7 @@ pub impl @caps_bundle.NetIoDriver for AndroidCapBridge with fn io_consume(
 }
 
 ///|
-pub impl @caps_bundle.NetIoDriver for AndroidCapBridge with fn io_bytes(
-  self,
-  x,
-) {
+pub impl @caps_bundle.NetIoDriver for AndroidCapBridge with fn io_bytes(self, x) {
   self.io_bytes(x)
 }
 
@@ -174,7 +169,7 @@ fn android_fs_disk_ops() -> @caps_fs.FsDiskOps {
   {
     ensure_dir: android_fs_ensure_dir,
     read_all: android_fs_read_all,
-    read_at: None,
+    read_at: Some(android_fs_read_at),
     write_all: android_fs_write_all,
     stat: android_fs_stat,
     list: Some(android_fs_list),
@@ -279,9 +274,7 @@ fn android_picked_file(
               ),
             )
           }
-          try {
-            Ok(android_slice_bytes(caps.file_panel_items[idx].2, offset, max))
-          } catch {
+          Ok(android_slice_bytes(caps.file_panel_items[idx].2, offset, max)) catch {
             e => Err(e)
           }
         },
@@ -312,25 +305,40 @@ fn android_picked_file(
         None => resolved_context
       }
     }
+    let mut picked_name = android_picked_name(path)
+    if @JniRuntime.is_android() {
+      match resolve_ctx() {
+        Some(ctx) => {
+          let (meta_name, _) = @AndroidContent.query_uri_meta(ctx, uri) catch {
+            _ => (None, None)
+          }
+          match meta_name {
+            Some(n) if n != "" => picked_name = n
+            _ => ()
+          }
+        }
+        None => ()
+      }
+    }
     return Ok({
-      name: android_picked_name(path),
+      name: picked_name,
       path: Some(path),
       size: fn() {
         if !@JniRuntime.is_android() {
           return 0L
         }
         match resolve_ctx() {
-          Some(ctx) =>
-            try {
-              @AndroidContent.read_uri_bytes(ctx, uri).length().to_int64()
-            } catch {
-              _ => 0L
+          Some(ctx) => {
+            let (_, meta_size) = @AndroidContent.query_uri_meta(ctx, uri) catch {
+              _ => (None, None)
             }
+            meta_size.unwrap_or(0L).max(0L)
+          }
           None => 0L
         }
       },
       mime: None,
-      is_dir: false,
+      is_dir: path.contains("/tree/"),
       read_bytes: fn(offset, max) {
         if offset < 0L || max < 0 {
           return Err(
@@ -358,7 +366,7 @@ fn android_picked_file(
               ),
             )
         }
-        let bytes = @AndroidContent.read_uri_bytes(ctx, uri) catch {
+        let bytes = @AndroidContent.read_uri_range(ctx, uri, offset, max) catch {
           _ =>
             return Err(
               @caps_desktop_io.DesktopIoError::DriverError(
@@ -366,11 +374,7 @@ fn android_picked_file(
               ),
             )
         }
-        try {
-          Ok(android_slice_bytes(bytes, offset, max))
-        } catch {
-          e => Err(e)
-        }
+        Ok(bytes)
       },
       write_bytes: fn(offset, data) {
         if offset < 0L {
@@ -399,9 +403,7 @@ fn android_picked_file(
         let payload = if offset == 0L {
           data
         } else {
-          let prev = @AndroidContent.read_uri_bytes(ctx, uri) catch {
-            _ => b""
-          }
+          let prev = @AndroidContent.read_uri_bytes(ctx, uri) catch { _ => b"" }
           android_merge_bytes(prev, offset, data) catch {
             e => return Err(e)
           }
@@ -444,13 +446,8 @@ fn android_picked_file(
       if max == 0 {
         return Ok(b"")
       }
-      match android_fs_read_all(path) {
-        Ok(bytes) =>
-          try {
-            Ok(android_slice_bytes(bytes, offset, max))
-          } catch {
-            e => Err(e)
-          }
+      match android_fs_read_at(path, offset, max) {
+        Ok((bytes, _)) => Ok(bytes)
         Err(e) => Err(@caps_desktop_io.DesktopIoError::DriverError(e))
       }
     },
@@ -547,21 +544,24 @@ pub fn android_cap_bundle(
     activity_provider=eff_activity_fn,
     simulated_paths=fn() { caps.simulated_file_panel_paths() },
   )
-  let file_panel = @cap_session.DialogBackedFilePanel::new(
-    dialog,
-    disk=android_fs_disk_ops(),
-    open_picked=fn(path, save_mode) {
-      android_picked_file(
-        caps, eff_activity_fn, resolved_context, path, save_mode,
-      )
-    },
-    wake=eff_wake_fn,
-  )
+  let make_file_panel = fn(wake : () -> Unit) -> &@cap_session.FilePanelDriver {
+    (
+      @cap_session.DialogBackedFilePanel::new(
+        dialog,
+        disk=android_fs_disk_ops(),
+        open_picked=fn(path, save_mode) {
+          android_picked_file(
+            caps, eff_activity_fn, resolved_context, path, save_mode,
+          )
+        },
+        wake~,
+      ) : &@cap_session.FilePanelDriver)
+  }
   let core = @caps_bundle.CoreCapHooks::from_drivers(
     kv=caps,
     secrets=caps,
     net_io=caps,
-    file_panel~,
+    file_panel=make_file_panel(eff_wake_fn),
     clipboard~,
     sys_info=fn() {
       {
@@ -734,6 +734,6 @@ pub fn android_cap_bundle(
     kv_storage=Some(caps),
     secret_store=Some(caps),
     net_io=Some(caps),
-    file_panel=Some(file_panel),
+    file_panel_factory=Some(make_file_panel),
   )
 }

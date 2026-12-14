@@ -60,11 +60,7 @@ pub impl @caps_bundle.SecretStoreDriver for IosCapBridge with fn secret_delete(
 }
 
 ///|
-pub impl @caps_bundle.NetIoDriver for IosCapBridge with fn net_start(
-  self,
-  m,
-  b,
-) {
+pub impl @caps_bundle.NetIoDriver for IosCapBridge with fn net_start(self, m, b) {
   self.net_start(m, b)
 }
 
@@ -154,7 +150,7 @@ fn ios_fs_disk_ops() -> @caps_fs.FsDiskOps {
   {
     ensure_dir: fs_ensure_dir,
     read_all: fs_read_all,
-    read_at: None,
+    read_at: Some(fs_read_at),
     write_all: fs_write_all,
     stat: fs_stat,
     list: Some(fs_list),
@@ -268,22 +264,21 @@ fn ios_picked_file(
       }
       let scoped = url.start_accessing_security_scoped_resource()
       defer (if scoped { url.stop_accessing_security_scoped_resource() })
-      let bytes = match @Foundation.NSData::data_with_contents_of_url(url) {
-        Some(d) => d.to_bytes()
-        None =>
-          match fs_read_all(path) {
-            Ok(b) => b
-            Err(e) => return Err(@caps_desktop_io.DesktopIoError::DriverError(e))
-          }
+      try {
+        let fh = @Foundation.NSFileHandle::file_handle_for_reading_from_url(url)
+        defer (fh.close() catch { _ => () })
+        fh.seek_to_offset(offset.reinterpret_as_uint64())
+        let data = fh.read_data_up_to_length(
+          max.to_int64().reinterpret_as_uint64(),
+        )
+        return Ok(data.to_bytes())
+      } catch {
+        _ => ()
       }
-      let len = bytes.length().to_int64()
-      if offset >= len {
-        return Ok(b"")
+      match fs_read_at(path, offset, max) {
+        Ok((slice, _)) => Ok(slice)
+        Err(e) => Err(@caps_desktop_io.DesktopIoError::DriverError(e))
       }
-      let start = offset.to_int()
-      let avail = bytes.length() - start
-      let take = if max < avail { max } else { avail }
-      Ok(bytes[start:start + take].to_owned())
     },
     write_bytes: fn(offset, data) {
       if offset < 0L {
@@ -296,10 +291,15 @@ fn ios_picked_file(
       let scoped = url.start_accessing_security_scoped_resource()
       defer (if scoped { url.stop_accessing_security_scoped_resource() })
       if offset == 0L {
-        if save_mode && @Foundation.NSData::from_bytes(data).write_to_url_atomically(url, false) {
+        if save_mode &&
+          @Foundation.NSData::from_bytes(data).write_to_url_atomically(
+            url, false,
+          ) {
           return Ok(data.length())
         }
-        if @Foundation.NSData::from_bytes(data).write_to_url_atomically(url, false) {
+        if @Foundation.NSData::from_bytes(data).write_to_url_atomically(
+            url, false,
+          ) {
           return Ok(data.length())
         }
         return match fs_write_all(path, data) {
@@ -336,7 +336,9 @@ fn ios_picked_file(
         buf[start + i] = data[i]
       }
       let merged = Bytes::from_array(buf[:])
-      if @Foundation.NSData::from_bytes(merged).write_to_url_atomically(url, false) {
+      if @Foundation.NSData::from_bytes(merged).write_to_url_atomically(
+          url, false,
+        ) {
         Ok(data.length())
       } else {
         match fs_write_all(path, merged) {
@@ -373,17 +375,20 @@ pub fn ios_cap_bundle(
     (caps.wake)()
   }
   let dialog = IosDialogDriver::new(headless~, presenter_fn~)
-  let file_panel = @cap_session.DialogBackedFilePanel::new(
-    dialog,
-    open_picked=ios_picked_file,
-    disk=ios_fs_disk_ops(),
-    wake=eff_wake_fn,
-  )
+  let make_file_panel = fn(wake : () -> Unit) -> &@cap_session.FilePanelDriver {
+    (
+      @cap_session.DialogBackedFilePanel::new(
+        dialog,
+        open_picked=ios_picked_file,
+        disk=ios_fs_disk_ops(),
+        wake~,
+      ) : &@cap_session.FilePanelDriver)
+  }
   let core = @caps_bundle.CoreCapHooks::from_drivers(
     kv=caps,
     secrets=caps,
     net_io=caps,
-    file_panel~,
+    file_panel=make_file_panel(eff_wake_fn),
     clipboard~,
     sys_info=fn() {
       {
@@ -474,6 +479,6 @@ pub fn ios_cap_bundle(
     kv_storage=Some(caps),
     secret_store=Some(caps),
     net_io=Some(caps),
-    file_panel=Some(file_panel),
+    file_panel_factory=Some(make_file_panel),
   )
 }

@@ -1,6 +1,7 @@
 // Web platform capability implementations and NativeCapBundle alignment.
 import {
   "opraying/caps/CapBundle" @caps_bundle,
+  "opraying/caps/CapSession" @cap_session,
   "opraying/caps/Analytics" @caps_analytics,
   "opraying/caps/AppLinks" @caps_app_links,
   "opraying/caps/Audio" @caps_audio,
@@ -68,6 +69,8 @@ import {
 
 import {
   "opraying/caps-native/CapsWeb" @caps,
+  "opraying/caps/CapBundle" @caps_bundle,
+  "opraying/caps/CapSession" @cap_session,
 } for "test"
 
 supported_targets = "js"

@@ -286,4 +286,7 @@ test "Wave D watchOS WatchOsAudioOutputDriver, shared HealthKit, and CoreMotion 
     @caps_audio.AudioOutputDriver::backend_name(b_live.audio),
     "watchos-avaudioengine",
   )
+  assert_true(b_live.kv_driver() is Some(_))
+  assert_true(b_live.secret_driver() is Some(_))
+  assert_true(b_live.net_io_driver() is Some(_))
 }

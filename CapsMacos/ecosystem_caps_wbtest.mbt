@@ -155,3 +155,42 @@ test "MAC-P1-3/P1-4: SK class name image_id isolation, biometrics callback/re-en
     )
   }
 }
+
+///|
+test "CapsMacos fs_read_at and per-session DialogBackedFilePanel isolation" {
+  let tmp = "scratchpad/macos_read_at_test.bin"
+  assert_true(fs_write_all(tmp, b"0123456789abcdef") is Ok(_))
+  defer ignore(fs_remove(tmp, false))
+  assert_eq(fs_read_at(tmp, 4L, 5), Ok((b"45678", 16L)))
+  assert_eq(fs_read_at(tmp, 14L, 8), Ok((b"ef", 16L)))
+  assert_eq(fs_read_at(tmp, 20L, 4), Ok((b"", 16L)))
+  assert_eq(fs_read_at(tmp, 0L, 0), Ok((b"", 16L)))
+  assert_true(fs_read_at(tmp, -1L, 4) is Err(_))
+
+  let caps = MacosCapBridge::new(headless=true)
+  let bundle = macos_cap_bundle(caps, headless=true)
+  assert_true(bundle.file_panel_driver() is None)
+  assert_true(bundle.file_panel_factory is Some(_))
+  let wakes_a = Ref(0)
+  let wakes_b = Ref(0)
+  let sess_a = @cap_session.CapSession::new(
+    bundle,
+    scope=@cap_session.SessionScope::new(wake=fn() { wakes_a.val += 1 }),
+  )
+  let sess_b = @cap_session.CapSession::new(
+    bundle,
+    scope=@cap_session.SessionScope::new(wake=fn() { wakes_b.val += 1 }),
+  )
+  assert_eq(
+    sess_a.dispatch("files", "open", [Str("{}")]),
+    Ok(Str("{\"opened\":true}")),
+  )
+  assert_eq((wakes_a.val, wakes_b.val), (1, 0))
+  assert_eq(
+    sess_b.dispatch("files", "open", [Str("{}")]),
+    Ok(Str("{\"opened\":true}")),
+  )
+  assert_eq((wakes_a.val, wakes_b.val), (1, 1))
+  sess_a.close()
+  sess_b.close()
+}

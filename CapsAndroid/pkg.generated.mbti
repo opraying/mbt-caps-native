@@ -103,6 +103,8 @@ pub fn android_fs_list(String) -> Result[Array[(String, Bool)], String]
 
 pub fn android_fs_read_all(String) -> Result[Bytes, String]
 
+pub fn android_fs_read_at(String, Int64, Int32) -> Result[(Bytes, Int64), String]
+
 pub fn android_fs_remove(String, Bool) -> Result[Unit, String]
 
 pub fn android_fs_rename(String, String) -> Result[Unit, String]
@@ -309,12 +311,6 @@ pub fn AndroidCapBridge::clipboard_read_rgba(Self) -> (Int32, Int32, Bytes)?
 pub fn AndroidCapBridge::clipboard_read_text(Self) -> String
 pub fn AndroidCapBridge::clipboard_write_rgba(Self, Int32, Int32, Bytes) -> Bool
 pub fn AndroidCapBridge::clipboard_write_text(Self, String) -> Unit
-pub fn AndroidCapBridge::file_panel_info(Self) -> String
-pub fn AndroidCapBridge::file_panel_open(Self, String) -> String
-pub fn AndroidCapBridge::file_panel_poll_done(Self) -> String?
-pub fn AndroidCapBridge::file_panel_read_bytes(Self, Int32, Int32, Int32) -> Bytes
-pub fn AndroidCapBridge::file_panel_save(Self, String) -> String
-pub fn AndroidCapBridge::file_panel_write(Self, Int32, Int32, Bytes) -> Int32
 pub fn AndroidCapBridge::has_pending_io(Self) -> Bool
 pub fn AndroidCapBridge::has_simulated_file_panel(Self) -> Bool
 pub fn AndroidCapBridge::io_bytes(Self, Int32) -> Bytes?

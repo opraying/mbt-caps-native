@@ -64,6 +64,8 @@ pub fn fs_list(String) -> Result[Array[(String, Bool)], String]
 
 pub fn fs_read_all(String) -> Result[Bytes, String]
 
+pub fn fs_read_at(String, Int64, Int32) -> Result[(Bytes, Int64), String]
+
 pub fn fs_remove(String, Bool) -> Result[Unit, String]
 
 pub fn fs_rename(String, String) -> Result[Unit, String]
@@ -234,23 +236,12 @@ pub struct MacosCapBridge {
   io_blobs : Map[Int32, Bytes]
   io_next_blob : @ref.Ref[Int32]
   io_ws : Map[Int32, @Foundation.NSURLSessionWebSocketTask]
-  files_paths : Array[String]
-  files_status : @ref.Ref[String]
-  files_done_queue : Array[String]
-  files_save_mode : @ref.Ref[Bool]
 }
 pub fn MacosCapBridge::clipboard_has_image(Self) -> Bool
 pub fn MacosCapBridge::clipboard_read_rgba(Self) -> (Int32, Int32, Bytes)?
 pub fn MacosCapBridge::clipboard_read_text(Self) -> String
 pub fn MacosCapBridge::clipboard_write_rgba(Self, Int32, Int32, Bytes) -> Bool
 pub fn MacosCapBridge::clipboard_write_text(Self, String) -> Unit
-pub fn MacosCapBridge::file_panel_first_path(Self) -> String?
-pub fn MacosCapBridge::file_panel_info(Self) -> String
-pub fn MacosCapBridge::file_panel_open(Self, String) -> String
-pub fn MacosCapBridge::file_panel_poll_done(Self) -> String?
-pub fn MacosCapBridge::file_panel_read_bytes(Self, Int32, Int32, Int32) -> Bytes
-pub fn MacosCapBridge::file_panel_save(Self, String) -> String
-pub fn MacosCapBridge::file_panel_write(Self, Int32, Int32, Bytes) -> Int32
 pub fn MacosCapBridge::has_pending_io(Self) -> Bool
 pub fn MacosCapBridge::io_bytes(Self, Int32) -> Bytes?
 pub fn MacosCapBridge::io_close(Self, Int32, Int32, String) -> Unit

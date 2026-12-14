@@ -74,9 +74,6 @@ pub struct AndroidCapBridge {
   io_receipts : Map[Int32, String]
   io_next_receipt : Ref[Int32]
   priv file_panel_items : Array[(String, String, Bytes)]
-  priv mut file_panel_status : String
-  priv mut file_panel_done : String?
-  priv mut file_panel_sub : @JniRuntime.Subscription?
   priv mut file_panel_simulated : Bool
 }
 
@@ -108,9 +105,6 @@ pub fn AndroidCapBridge::new(
     io_receipts: Map([]),
     io_next_receipt: Ref(1),
     file_panel_items: [],
-    file_panel_status: "idle",
-    file_panel_done: None,
-    file_panel_sub: None,
     file_panel_simulated: false,
   }
 }

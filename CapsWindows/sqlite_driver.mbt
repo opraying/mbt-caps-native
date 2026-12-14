@@ -375,6 +375,40 @@ pub fn win_fs_ensure_dir(path : String) -> Bool {
 }
 
 ///|
+pub fn win_fs_read_at(
+  path : String,
+  offset : Int64,
+  max : Int32,
+) -> Result[(Bytes, Int64), String] {
+  if offset < 0L || max < 0 {
+    return Err("negative offset or length")
+  }
+  let win_path = path.replace(old="/", new="\\")
+  let attrs = @Fileapi.get_file_attributes(win_path)
+  if attrs == 0xFFFFFFFFU {
+    return Err("not found")
+  }
+  if (attrs & 0x10U) != 0U {
+    return Err("is a directory")
+  }
+  try {
+    let h = @Fileapi.create_file_owned(win_path, 0x80000000U, 7U, 3U, 0x80U)
+    defer ignore(h.close())
+    let total = @Fileapi.get_file_size_ex(h).max(0L)
+    if max == 0 || offset >= total {
+      return Ok((b"", total))
+    }
+    ignore(@Fileapi.set_file_pointer_ex(h, offset, 0U))
+    let avail = total - offset
+    let want = if max.to_int64() < avail { max } else { avail.to_int() }
+    let bytes = @Fileapi.read_handle(h.raw(), want)
+    Ok((bytes, total))
+  } catch {
+    _ => Err("read_at failed")
+  }
+}
+
+///|
 pub fn win_fs_read_all(path : String) -> Result[Bytes, String] {
   let win_path = path.replace(old="/", new="\\")
   if !@Fileapi.file_exists(win_path) {

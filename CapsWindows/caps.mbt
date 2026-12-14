@@ -86,9 +86,6 @@ pub struct Win32CapBridge {
   io_ws : Map[Int32, @Winhttp.WinHttpWebSocket]
   io_receipts : Map[Int32, String]
   io_next_receipt : Ref[Int32]
-  files_paths : Array[String]
-  files_status : Ref[String]
-  files_done_queue : Array[String]
 }
 
 ///|
@@ -119,9 +116,6 @@ pub fn Win32CapBridge::new(
     io_ws: Map([]),
     io_receipts: Map([]),
     io_next_receipt: Ref(1),
-    files_paths: [],
-    files_status: Ref("empty"),
-    files_done_queue: [],
   }
 }
 
@@ -575,6 +569,5 @@ pub fn Win32CapBridge::has_pending_io(self : Win32CapBridge) -> Bool {
   self.net_in_flight.val > 0 ||
   self.net_completed.length() > 0 ||
   self.io_connecting.val > 0 ||
-  self.io_events.length() > 0 ||
-  self.files_done_queue.length() > 0
+  self.io_events.length() > 0
 }

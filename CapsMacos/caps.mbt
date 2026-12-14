@@ -53,21 +53,6 @@ fn mac_extract_http_resp(
 }
 
 ///|
-fn mac_split_file_name(path : String) -> String {
-  let mut last = -1
-  for i = 0; i < path.length(); i = i + 1 {
-    if path[i] == '/' {
-      last = i
-    }
-  }
-  if last < 0 {
-    path
-  } else {
-    path[last + 1:].to_owned()
-  }
-}
-
-///|
 pub struct MacosCapBridge {
   app_id : String
   headless : Bool
@@ -87,10 +72,6 @@ pub struct MacosCapBridge {
   io_blobs : Map[Int32, Bytes]
   io_next_blob : Ref[Int32]
   io_ws : Map[Int32, @Foundation.NSURLSessionWebSocketTask]
-  files_paths : Array[String]
-  files_status : Ref[String]
-  files_done_queue : Array[String]
-  files_save_mode : Ref[Bool]
 }
 
 ///|
@@ -119,10 +100,6 @@ pub fn MacosCapBridge::new(
     io_blobs: Map([]),
     io_next_blob: Ref(1),
     io_ws: Map([]),
-    files_paths: [],
-    files_status: Ref("empty"),
-    files_done_queue: [],
-    files_save_mode: Ref(false),
   }
 }
 
@@ -503,8 +480,7 @@ pub fn MacosCapBridge::net_last_error(self : MacosCapBridge) -> String {
 pub fn MacosCapBridge::has_pending_io(self : MacosCapBridge) -> Bool {
   self.net_tasks.length() > 0 ||
   self.net_completed.length() > 0 ||
-  self.io_events.length() > 0 ||
-  self.files_done_queue.length() > 0
+  self.io_events.length() > 0
 }
 
 ///|
@@ -665,273 +641,5 @@ pub fn MacosCapBridge::io_bytes(self : MacosCapBridge, x : Int32) -> Bytes? {
       Some(b)
     }
     None => None
-  }
-}
-
-///|
-pub fn MacosCapBridge::file_panel_open(
-  self : MacosCapBridge,
-  mode_json : String,
-) -> String {
-  self.files_paths.clear()
-  self.files_save_mode.val = false
-  match @env.get_env_var("CAPS_MOCK_FILE_PANEL_PATH") {
-    Some(p) if p != "" => {
-      self.files_paths.push(p)
-      self.files_status.val = "ready"
-      self.files_done_queue.push("ready")
-      (self.wake)()
-      return "{\"opened\":true}"
-    }
-    _ => ()
-  }
-  if self.headless {
-    return "{\"opened\":false}"
-  }
-  let mut can_files = true
-  let mut can_dirs = false
-  let mut multi = false
-  let mut title_opt : String? = None
-  let parsed : Result[Json, _] = Ok(@json.parse(mode_json)) catch {
-    e => Err(e)
-  }
-  match parsed {
-    Ok(Object(m)) => {
-      if m.get("files") is Some(False) {
-        can_files = false
-      }
-      if m.get("directories") is Some(True) {
-        can_dirs = true
-      }
-      if m.get("multiple") is Some(True) {
-        multi = true
-      }
-      if m.get("title") is Some(String(t)) {
-        if t != "" {
-          title_opt = Some(t)
-        }
-      }
-    }
-    _ => ()
-  }
-  match
-    @AppKit.NSOpenPanel::new_configured(
-      title?=title_opt,
-      can_choose_files=can_files,
-      can_choose_directories=can_dirs,
-      allows_multiple_selection=multi,
-    ) {
-    Some(panel) => {
-      self.files_status.val = "pending"
-      let win = (self.window_fn)()
-      panel.present(window?=win, fn(urls) {
-        self.files_paths.clear()
-        for u in urls {
-          match u.path() {
-            Some(p) if p != "" => self.files_paths.push(p)
-            _ => ()
-          }
-        }
-        if self.files_paths.length() > 0 {
-          self.files_status.val = "ready"
-          self.files_done_queue.push("ready")
-        } else {
-          self.files_status.val = "cancelled"
-          self.files_done_queue.push("cancelled")
-        }
-        (self.wake)()
-      })
-      "{\"opened\":true}"
-    }
-    None => "{\"opened\":false}"
-  }
-}
-
-///|
-pub fn MacosCapBridge::file_panel_save(
-  self : MacosCapBridge,
-  mode_json : String,
-) -> String {
-  self.files_paths.clear()
-  self.files_save_mode.val = true
-  match @env.get_env_var("CAPS_MOCK_FILE_PANEL_PATH") {
-    Some(p) if p != "" => {
-      self.files_paths.push(p)
-      self.files_status.val = "ready"
-      self.files_done_queue.push("ready")
-      (self.wake)()
-      return "{\"opened\":true}"
-    }
-    _ => ()
-  }
-  if self.headless {
-    return "{\"opened\":false}"
-  }
-  let mut title_opt : String? = None
-  let mut name_opt : String? = None
-  let parsed : Result[Json, _] = Ok(@json.parse(mode_json)) catch {
-    e => Err(e)
-  }
-  match parsed {
-    Ok(Object(m)) => {
-      if m.get("title") is Some(String(t)) {
-        if t != "" {
-          title_opt = Some(t)
-        }
-      }
-      if m.get("defaultName") is Some(String(n)) {
-        if n != "" {
-          name_opt = Some(n)
-        }
-      }
-    }
-    _ => ()
-  }
-  match
-    @AppKit.NSSavePanel::new_configured(
-      title?=title_opt,
-      default_name?=name_opt,
-    ) {
-    Some(panel) => {
-      self.files_status.val = "pending"
-      let win = (self.window_fn)()
-      panel.present(window?=win, fn(url_opt) {
-        self.files_paths.clear()
-        match url_opt {
-          Some(u) =>
-            match u.path() {
-              Some(p) if p != "" => self.files_paths.push(p)
-              _ => ()
-            }
-          None => ()
-        }
-        if self.files_paths.length() > 0 {
-          self.files_status.val = "ready"
-          self.files_done_queue.push("ready")
-        } else {
-          self.files_status.val = "cancelled"
-          self.files_done_queue.push("cancelled")
-        }
-        (self.wake)()
-      })
-      "{\"opened\":true}"
-    }
-    None => "{\"opened\":false}"
-  }
-}
-
-///|
-pub fn MacosCapBridge::file_panel_info(self : MacosCapBridge) -> String {
-  if self.files_status.val != "ready" {
-    return self.files_status.val
-  }
-  let sb = StringBuilder()
-  sb.write_string("{\"items\":[")
-  for i = 0; i < self.files_paths.length(); i = i + 1 {
-    if i > 0 {
-      sb.write_char(',')
-    }
-    let p = self.files_paths[i]
-    let url = @Foundation.NSURL::file_url_with_path(p)
-    let sz = if !self.files_save_mode.val {
-      match @Foundation.NSData::data_with_contents_of_url(url) {
-        Some(d) => d.len()
-        None => 0L
-      }
-    } else {
-      0L
-    }
-    sb.write_string("{\"name\":")
-    sb.write_string(@caps_bundle.encode_json_string(mac_split_file_name(p)))
-    sb.write_string(",\"path\":")
-    sb.write_string(@caps_bundle.encode_json_string(p))
-    sb.write_string(
-      ",\"size\":\{sz},\"directory\":false,\"downloading\":false}",
-    )
-  }
-  sb.write_string("]}")
-  sb.to_string()
-}
-
-///|
-pub fn MacosCapBridge::file_panel_read_bytes(
-  self : MacosCapBridge,
-  index : Int32,
-  offset : Int32,
-  length : Int32,
-) -> Bytes {
-  if index < 0 ||
-    index >= self.files_paths.length() ||
-    offset < 0 ||
-    length <= 0 {
-    return b""
-  }
-  let url = @Foundation.NSURL::file_url_with_path(self.files_paths[index])
-  match @Foundation.NSData::data_with_contents_of_url(url) {
-    Some(d) => {
-      let b = d.to_bytes()
-      if offset >= b.length() {
-        b""
-      } else {
-        let end = (offset + length).min(b.length())
-        b[offset:end].to_owned()
-      }
-    }
-    None => b""
-  }
-}
-
-///|
-pub fn MacosCapBridge::file_panel_write(
-  self : MacosCapBridge,
-  index : Int32,
-  offset : Int32,
-  src : Bytes,
-) -> Int32 {
-  if index < 0 || index >= self.files_paths.length() || offset < 0 {
-    return -1
-  }
-  let path = self.files_paths[index]
-  let url = @Foundation.NSURL::file_url_with_path(path)
-  let out_bytes = if offset == 0 {
-    src
-  } else {
-    let existing = match @Foundation.NSData::data_with_contents_of_url(url) {
-      Some(d) => d.to_bytes()
-      None => b""
-    }
-    let total = existing.length().max(offset + src.length())
-    Bytes::makei(total, fn(i) {
-      if i >= offset && i < offset + src.length() {
-        src[i - offset]
-      } else if i < existing.length() {
-        existing[i]
-      } else {
-        b'\x00'
-      }
-    })
-  }
-  if @Foundation.NSData::from_bytes(out_bytes).write_to_file(path) {
-    src.length()
-  } else {
-    -1
-  }
-}
-
-///|
-pub fn MacosCapBridge::file_panel_poll_done(self : MacosCapBridge) -> String? {
-  if self.files_done_queue.length() == 0 {
-    None
-  } else {
-    Some(self.files_done_queue.remove(0))
-  }
-}
-
-///|
-pub fn MacosCapBridge::file_panel_first_path(self : MacosCapBridge) -> String? {
-  if self.files_paths.length() > 0 {
-    Some(self.files_paths[0])
-  } else {
-    None
   }
 }

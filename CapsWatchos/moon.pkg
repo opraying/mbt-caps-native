@@ -22,7 +22,6 @@ import {
   "opraying/caps/Diagnostics" @caps_diagnostics,
   "opraying/caps/Discovery" @caps_discovery,
   "opraying/caps/Extensions" @caps_extensions,
-  "opraying/caps/Fs" @caps_fs,
   "opraying/caps/Gamepad" @caps_gamepad,
   "opraying/caps/GameServices" @caps_gameservices,
   "opraying/caps/Haptics" @caps_haptics,
@@ -72,7 +71,6 @@ import {
   "opraying/objc2/WatchConnectivity",
   "opraying/objc2/Sqlite3",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/core/env",
   "moonbitlang/core/json",
 }
 

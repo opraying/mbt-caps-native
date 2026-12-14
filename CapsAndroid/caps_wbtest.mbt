@@ -216,23 +216,42 @@ test "Android async permissions, SAF file panel lifecycle, Billing IAP, and Push
   })
   assert_eq(perm_st, @caps_permissions.PermissionStatus::Granted)
 
-  // 2. Android SAF file panel open -> poll_done -> info -> read_bytes -> write lifecycle
+  // 2. Android SAF file panel open -> info -> read_bytes -> write lifecycle via CapSession + DialogBackedFilePanel
   let caps = AndroidCapBridge::new()
   caps.simulate_file_panel_pick(
     path="content://com.android.providers.downloads/document/42",
     name="notes.txt",
     data=b"hello-saf",
   )
-  assert_eq(caps.file_panel_open("{}"), "pending")
-  assert_eq(caps.file_panel_poll_done(), Some("ok"))
-  assert_eq(caps.file_panel_poll_done(), None)
-  let info = caps.file_panel_info()
-  assert_true(
-    info.contains("content://com.android.providers.downloads/document/42"),
+  let sess = @cap_session.CapSession::new(
+    android_cap_bundle(caps, headless=false),
   )
-  assert_eq(caps.file_panel_read_bytes(0, 0, 5), b"hello")
-  assert_eq(caps.file_panel_write(0, 0, b"updated"), 7)
-  assert_eq(caps.file_panel_read_bytes(0, 0, 7), b"updated")
+  assert_eq(
+    sess.dispatch("files", "open", [Str("{}")]),
+    Ok(Str("{\"opened\":true}")),
+  )
+  match sess.dispatch("files", "info", []) {
+    Ok(Str(info)) =>
+      assert_true(
+        info.contains("content://com.android.providers.downloads/document/42") &&
+        info.contains("\"name\":\"notes.txt\"") &&
+        info.contains("\"size\":9"),
+      )
+    _ => fail("expected files.info json")
+  }
+  assert_eq(
+    sess.dispatch("files", "readBytes", [Number(0.0), Number(0.0), Number(5.0)]),
+    Ok(ExternalBytes(b"hello")),
+  )
+  assert_eq(
+    sess.dispatch("files", "write", [Number(0.0), Number(0.0), Str("updated")]),
+    Ok(Int(7)),
+  )
+  assert_eq(
+    sess.dispatch("files", "readBytes", [Number(0.0), Number(0.0), Number(7.0)]),
+    Ok(ExternalBytes(b"updated")),
+  )
+  sess.close()
 
   // 3. Google Play Billing IAP driver + NativeCapBundle mount
   let billing = AndroidBillingDriver::new(headless=true)
@@ -511,9 +530,10 @@ test "Android CapSession files_cap_mount DialogBackedFilePanel lifecycle" {
     name="saf-notes.txt",
     data=b"hello-cap",
   )
-  let woke : Ref[Bool] = { val: false }
+  let woke : Ref[Bool] = { val: false, }
   let sess = @cap_session.CapSession::new(
-    android_cap_bundle(caps, headless=false, wake_fn=fn() { woke.val = true }),
+    android_cap_bundle(caps, headless=false),
+    scope=@cap_session.SessionScope::new(wake=fn() { woke.val = true }),
   )
   let events : Array[String] = []
   let unsub = sess.subscribe("filePanel", fn(pl) { events.push(pl.stringify()) })

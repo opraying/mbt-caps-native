@@ -126,22 +126,55 @@ test "Wave A Windows honest-feedback guards (biometrics, ConPTY, health, eyedrop
     eye.pick_color() is @caps_desktop_io.EyedropperResult::Unavailable(_),
   )
 
-  let caps = Win32CapBridge::new(headless=false)
-  assert_eq(caps.file_panel_write(-1, 0, b"x"), -1)
-  assert_eq(caps.file_panel_read_bytes(0, 0, 4), b"")
-  let tmp = "/tmp/app-win-fp-wave-a.bin"
-  caps.files_paths.push(tmp)
-  caps.files_status.val = "ready"
+  let dlg = @caps_desktop_io.MemoryDialogDriver::new()
+  let tmp = "app-win-fp-test.bin"
+  dlg.push_response(@caps_desktop_io.DialogResult::Paths([tmp]))
+  let fp = @cap_session.DialogBackedFilePanel::new(
+    dlg,
+    disk=windows_fs_disk_ops(),
+  )
+  assert_eq(
+    @cap_session.FilePanelDriver::file_panel_write(fp, -1, 0L, b"x"),
+    -1,
+  )
+  assert_eq(
+    @cap_session.FilePanelDriver::file_panel_read_bytes(fp, 0, 0L, 4),
+    b"",
+  )
+  assert_eq(
+    @cap_session.FilePanelDriver::file_panel_open(fp, "{}"),
+    "{\"opened\":true}",
+  )
+  assert_eq(
+    @cap_session.FilePanelDriver::file_panel_poll_done(fp),
+    Some("ready"),
+  )
   assert_true(
-    caps.file_panel_info().contains("\"name\":\"app-win-fp-wave-a.bin\""),
+    @cap_session.FilePanelDriver::file_panel_info(fp).contains(
+      "\"name\":\"app-win-fp-test.bin\"",
+    ),
   )
   if win_desktop_supported() {
-    assert_eq(caps.file_panel_write(0, 0, b"app-win-io"), 11)
-    assert_true(caps.file_panel_info().contains("\"size\":11"))
-    assert_eq(caps.file_panel_read_bytes(0, 0, 11), b"app-win-io")
+    assert_eq(
+      @cap_session.FilePanelDriver::file_panel_write(fp, 0, 0L, b"app-win-io"),
+      10,
+    )
+    assert_true(
+      @cap_session.FilePanelDriver::file_panel_info(fp).contains("\"size\":10"),
+    )
+    assert_eq(
+      @cap_session.FilePanelDriver::file_panel_read_bytes(fp, 0, 0L, 10),
+      b"app-win-io",
+    )
     ignore(win_fs_remove(tmp, false))
   } else {
-    assert_eq(caps.file_panel_write(0, 0, b"app-win-io"), -1)
-    assert_eq(caps.file_panel_read_bytes(0, 0, 11), b"")
+    assert_eq(
+      @cap_session.FilePanelDriver::file_panel_write(fp, 0, 0L, b"app-win-io"),
+      -1,
+    )
+    assert_eq(
+      @cap_session.FilePanelDriver::file_panel_read_bytes(fp, 0, 0L, 10),
+      b"",
+    )
   }
 }

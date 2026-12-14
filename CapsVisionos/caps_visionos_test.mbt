@@ -9,4 +9,8 @@ test "visionos_cap_bundle headless=true configures Headset form factor and Optic
       @caps_biometrics.BiometricKind::OpticId,
     ),
   )
+  let b_live = @caps.visionos_cap_bundle(app_id="app.vision", headless=false)
+  assert_true(b_live.kv_driver() is Some(_))
+  assert_true(b_live.secret_driver() is Some(_))
+  assert_true(b_live.net_io_driver() is Some(_))
 }

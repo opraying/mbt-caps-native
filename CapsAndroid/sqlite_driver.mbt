@@ -371,6 +371,54 @@ pub fn android_fs_ensure_dir(path : String) -> Bool {
 }
 
 ///|
+pub fn android_fs_read_at(
+  path : String,
+  offset : Int64,
+  max : Int32,
+) -> Result[(Bytes, Int64), String] {
+  if !@JniRuntime.is_android() {
+    return Err("unavailable")
+  }
+  if offset < 0L || max < 0 {
+    return Err("negative offset or length")
+  }
+  let f = @JavaIo.File::new_string(None, path)
+  if !f.exists() {
+    return Err("not found")
+  }
+  if f.is_directory() {
+    return Err("is a directory")
+  }
+  try {
+    let raf = @JavaIo.RandomAccessFile::new_string_string(path, "r")
+    defer (raf.close() catch { _ => () })
+    let total = raf.length().max(0L)
+    if max == 0 || offset >= total {
+      return Ok((b"", total))
+    }
+    raf.seek(offset)
+    let avail = total - offset
+    let want = if max.to_int64() < avail { max } else { avail.to_int() }
+    let buf = match @JniRuntime.JByteArray::make(want) {
+      Some(b) => b
+      None => return Err("failed to allocate byte array")
+    }
+    let mut got = 0
+    while got < want {
+      let n = raf.read_array_byte_int_int(buf, got, want - got)
+      if n <= 0 {
+        break
+      }
+      got += n
+    }
+    let slice = if got <= 0 { b"" } else { buf.clamped_view(start=0, end=got) }
+    Ok((slice, total))
+  } catch {
+    e => Err("\{e}")
+  }
+}
+
+///|
 pub fn android_fs_read_all(path : String) -> Result[Bytes, String] {
   if !@JniRuntime.is_android() {
     return Err("unavailable")

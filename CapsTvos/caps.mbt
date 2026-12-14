@@ -205,19 +205,19 @@ fn TvOsCapBridge::pump_ws_recv(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn kv_get(self, k) {
+pub impl @caps_bundle.KvStorageDriver for TvOsCapBridge with fn kv_get(self, k) {
   @Foundation.NSUserDefaults::standard().get_string(self.kv_prefix() + k)
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn kv_set(
+pub impl @caps_bundle.KvStorageDriver for TvOsCapBridge with fn kv_set(
   self,
   k,
   v,
 ) {
   let ud = @Foundation.NSUserDefaults::standard()
   ud.set_string_for_key(key=self.kv_prefix() + k, value=v)
-  let keys = @caps_bundle.CoreCapTransport::kv_keys(self)
+  let keys = @caps_bundle.KvStorageDriver::kv_keys(self)
   if !keys.contains(k) {
     keys.push(k)
     self.save_kv_keys(keys)
@@ -227,30 +227,28 @@ pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn kv_set(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn kv_remove(
+pub impl @caps_bundle.KvStorageDriver for TvOsCapBridge with fn kv_remove(
   self,
   k,
 ) {
   let ud = @Foundation.NSUserDefaults::standard()
   ud.remove_key(key=self.kv_prefix() + k)
-  let keys = @caps_bundle.CoreCapTransport::kv_keys(self).filter(fn(x) {
-    x != k
-  })
+  let keys = @caps_bundle.KvStorageDriver::kv_keys(self).filter(fn(x) { x != k })
   self.save_kv_keys(keys)
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn kv_clear(self) {
+pub impl @caps_bundle.KvStorageDriver for TvOsCapBridge with fn kv_clear(self) {
   let ud = @Foundation.NSUserDefaults::standard()
   let prefix = self.kv_prefix()
-  for k in @caps_bundle.CoreCapTransport::kv_keys(self) {
+  for k in @caps_bundle.KvStorageDriver::kv_keys(self) {
     ud.remove_key(key=prefix + k)
   }
   self.save_kv_keys([])
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn kv_keys(self) {
+pub impl @caps_bundle.KvStorageDriver for TvOsCapBridge with fn kv_keys(self) {
   let ud = @Foundation.NSUserDefaults::standard()
   match ud.get_string(self.kv_index_key()) {
     Some(raw) => {
@@ -274,7 +272,7 @@ pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn kv_keys(self) {
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn secret_get(
+pub impl @caps_bundle.SecretStoreDriver for TvOsCapBridge with fn secret_get(
   self,
   k,
 ) {
@@ -289,7 +287,7 @@ pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn secret_get(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn secret_set(
+pub impl @caps_bundle.SecretStoreDriver for TvOsCapBridge with fn secret_set(
   self,
   k,
   v,
@@ -303,7 +301,7 @@ pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn secret_set(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn secret_delete(
+pub impl @caps_bundle.SecretStoreDriver for TvOsCapBridge with fn secret_delete(
   self,
   k,
 ) {
@@ -313,7 +311,7 @@ pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn secret_delete(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn net_start(
+pub impl @caps_bundle.NetIoDriver for TvOsCapBridge with fn net_start(
   self,
   meta_json,
   body,
@@ -389,7 +387,7 @@ pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn net_start(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn net_poll(self) {
+pub impl @caps_bundle.NetIoDriver for TvOsCapBridge with fn net_poll(self) {
   if self.net_completed.length() == 0 {
     return None
   }
@@ -399,7 +397,7 @@ pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn net_poll(self) 
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn net_take_buffer(
+pub impl @caps_bundle.NetIoDriver for TvOsCapBridge with fn net_take_buffer(
   self,
   h,
 ) {
@@ -413,10 +411,7 @@ pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn net_take_buffer
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn net_cancel(
-  self,
-  h,
-) {
+pub impl @caps_bundle.NetIoDriver for TvOsCapBridge with fn net_cancel(self, h) {
   match self.net_tasks.get(h) {
     Some(task) => {
       task.as_nsurlsessiontask().cancel()
@@ -428,23 +423,19 @@ pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn net_cancel(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn net_last_error(
-  self,
-) {
+pub impl @caps_bundle.NetIoDriver for TvOsCapBridge with fn net_last_error(self) {
   self.net_last_err.val
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn has_pending_io(
-  self,
-) {
+pub impl @caps_bundle.NetIoDriver for TvOsCapBridge with fn has_pending_io(self) {
   self.net_tasks.length() > 0 ||
   self.net_completed.length() > 0 ||
   self.io_events.length() > 0
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn io_open(
+pub impl @caps_bundle.NetIoDriver for TvOsCapBridge with fn io_open(
   self,
   kind,
   url,
@@ -467,7 +458,7 @@ pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn io_open(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn io_send_text(
+pub impl @caps_bundle.NetIoDriver for TvOsCapBridge with fn io_send_text(
   self,
   h,
   t,
@@ -483,7 +474,7 @@ pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn io_send_text(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn io_send_bytes(
+pub impl @caps_bundle.NetIoDriver for TvOsCapBridge with fn io_send_bytes(
   self,
   h,
   b,
@@ -501,7 +492,7 @@ pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn io_send_bytes(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn io_close(
+pub impl @caps_bundle.NetIoDriver for TvOsCapBridge with fn io_close(
   self,
   h,
   c,
@@ -523,7 +514,7 @@ pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn io_close(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn io_poll(self) {
+pub impl @caps_bundle.NetIoDriver for TvOsCapBridge with fn io_poll(self) {
   if self.io_events.length() == 0 {
     return None
   }
@@ -536,18 +527,12 @@ pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn io_poll(self) {
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn io_consume(
-  self,
-  r,
-) {
+pub impl @caps_bundle.NetIoDriver for TvOsCapBridge with fn io_consume(self, r) {
   ignore(self.io_receipts.remove(r))
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn io_bytes(
-  self,
-  x,
-) {
+pub impl @caps_bundle.NetIoDriver for TvOsCapBridge with fn io_bytes(self, x) {
   match self.io_blobs.get(x) {
     Some(b) => {
       ignore(self.io_blobs.remove(x))
@@ -555,56 +540,6 @@ pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn io_bytes(
     }
     None => None
   }
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn file_panel_open(
-  _self,
-  _m,
-) {
-  "unsupported"
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn file_panel_save(
-  _self,
-  _m,
-) {
-  "unsupported"
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn file_panel_info(
-  _self,
-) {
-  "{\"status\":\"unsupported\",\"items\":[]}"
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn file_panel_read_bytes(
-  _self,
-  _i,
-  _o,
-  _l,
-) {
-  b""
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn file_panel_write(
-  _self,
-  _i,
-  _o,
-  _s,
-) {
-  -1
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for TvOsCapBridge with fn file_panel_poll_done(
-  _self,
-) {
-  None
 }
 
 // ============================================================================

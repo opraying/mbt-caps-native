@@ -136,6 +136,8 @@ pub fn win_fs_ensure_dir(String) -> Bool
 
 pub fn win_fs_read_all(String) -> Result[Bytes, String]
 
+pub fn win_fs_read_at(String, Int64, Int32) -> Result[(Bytes, Int64), String]
+
 pub fn win_fs_remove(String, Bool) -> Result[Unit, String]
 
 pub fn win_fs_rename(String, String) -> Result[Unit, String]
@@ -190,21 +192,12 @@ pub struct Win32CapBridge {
   io_ws : Map[Int32, @Winhttp.WinHttpWebSocket]
   io_receipts : Map[Int32, String]
   io_next_receipt : @ref.Ref[Int32]
-  files_paths : Array[String]
-  files_status : @ref.Ref[String]
-  files_done_queue : Array[String]
 }
 pub fn Win32CapBridge::clipboard_has_image(Self) -> Bool
 pub fn Win32CapBridge::clipboard_read_rgba(Self) -> (Int32, Int32, Bytes)?
 pub fn Win32CapBridge::clipboard_read_text(Self) -> String
 pub fn Win32CapBridge::clipboard_write_rgba(Self, Int32, Int32, Bytes) -> Bool
 pub fn Win32CapBridge::clipboard_write_text(Self, String) -> Unit
-pub fn Win32CapBridge::file_panel_info(Self) -> String
-pub fn Win32CapBridge::file_panel_open(Self, String) -> String
-pub fn Win32CapBridge::file_panel_poll_done(Self) -> String?
-pub fn Win32CapBridge::file_panel_read_bytes(Self, Int32, Int32, Int32) -> Bytes
-pub fn Win32CapBridge::file_panel_save(Self, String) -> String
-pub fn Win32CapBridge::file_panel_write(Self, Int32, Int32, Bytes) -> Int32
 pub fn Win32CapBridge::has_pending_io(Self) -> Bool
 pub fn Win32CapBridge::io_bytes(Self, Int32) -> Bytes?
 pub fn Win32CapBridge::io_close(Self, Int32, Int32, String) -> Unit

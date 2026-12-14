@@ -44,10 +44,6 @@ pub struct LinuxCapBridge {
   io_ws : Map[Int32, @Soup.WebsocketConnection]
   io_receipts : Map[Int32, String]
   io_next_receipt : Ref[Int32]
-  files_paths : Array[String]
-  files_status : Ref[String]
-  files_done_queue : Array[String]
-  files_save_mode : Ref[Bool]
 }
 
 ///|
@@ -81,10 +77,6 @@ pub fn LinuxCapBridge::new(
     io_ws: Map([]),
     io_receipts: Map([]),
     io_next_receipt: Ref(1),
-    files_paths: [],
-    files_status: Ref("empty"),
-    files_done_queue: [],
-    files_save_mode: Ref(false),
   }
 }
 
@@ -580,8 +572,7 @@ pub fn LinuxCapBridge::net_last_error(self : LinuxCapBridge) -> String {
 pub fn LinuxCapBridge::has_pending_io(self : LinuxCapBridge) -> Bool {
   self.net_in_flight.val > 0 ||
   self.net_completed.length() > 0 ||
-  self.io_events.length() > 0 ||
-  self.files_done_queue.length() > 0
+  self.io_events.length() > 0
 }
 
 ///|
@@ -712,78 +703,5 @@ pub fn LinuxCapBridge::io_bytes(self : LinuxCapBridge, x : Int32) -> Bytes? {
       Some(b)
     }
     None => None
-  }
-}
-
-///|
-pub fn LinuxCapBridge::file_panel_open(
-  self : LinuxCapBridge,
-  mode_json : String,
-) -> String {
-  self.files_paths.clear()
-  self.files_save_mode.val = false
-  match @env.get_env_var("CAPS_MOCK_FILE_PANEL_PATH") {
-    Some(p) if p != "" => {
-      self.files_paths.push(p)
-      self.files_status.val = "ready"
-      self.files_done_queue.push("ready")
-      (self.wake)()
-      return "{\"opened\":true}"
-    }
-    _ => ()
-  }
-  if self.headless {
-    return "{\"opened\":false}"
-  }
-  match self.scope_ref.val {
-    Some(scope) => {
-      self.files_status.val = "pending"
-      let win = (self.window_fn)()
-      let mut title_opt : String? = None
-      let parsed : Result[Json, _] = Ok(@json.parse(mode_json)) catch {
-        e => Err(e)
-      }
-      match parsed {
-        Ok(Object(m)) =>
-          if m.get("title") is Some(String(t)) {
-            if t != "" {
-              title_opt = Some(t)
-            }
-          }
-        _ => ()
-      }
-      scope.spawn_bg(async fn() {
-        let dlg = @Gtk.FileDialog::new()
-        match title_opt {
-          Some(t) => dlg.set_title(t)
-          None => ()
-        }
-        try {
-          let gfile = match win {
-            Some(w) => dlg.open_async(Some(w))
-            None => dlg.open_async(None)
-          }
-          match gfile.path() {
-            Some(p) if p != "" => {
-              self.files_paths.push(p)
-              self.files_status.val = "ready"
-              self.files_done_queue.push("ready")
-            }
-            _ => {
-              self.files_status.val = "cancelled"
-              self.files_done_queue.push("cancelled")
-            }
-          }
-        } catch {
-          _ => {
-            self.files_status.val = "cancelled"
-            self.files_done_queue.push("cancelled")
-          }
-        }
-        (self.wake)()
-      })
-      "{\"opened\":true}"
-    }
-    None => "{\"opened\":false}"
   }
 }

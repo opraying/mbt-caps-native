@@ -134,7 +134,9 @@ pub fn TvOsCapBridge::sys_cpu_count(Self) -> Int32
 pub fn TvOsCapBridge::sys_hostname(Self) -> String
 pub fn TvOsCapBridge::sys_locale(Self) -> String
 pub fn TvOsCapBridge::sys_os_version(Self) -> String
-pub impl @CapSession.CoreCapTransport for TvOsCapBridge
+pub impl @CapSession.KvStorageDriver for TvOsCapBridge
+pub impl @CapSession.NetIoDriver for TvOsCapBridge
+pub impl @CapSession.SecretStoreDriver for TvOsCapBridge
 
 pub struct TvOsCloudSyncDriver {
   // private fields

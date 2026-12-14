@@ -3,10 +3,7 @@
 /// AudioToolbox / WebKit / AVFoundation / Sqlite3 / PosixPty drivers.
 
 ///|
-pub impl @caps_bundle.KvStorageDriver for MacosCapBridge with fn kv_get(
-  self,
-  k,
-) {
+pub impl @caps_bundle.KvStorageDriver for MacosCapBridge with fn kv_get(self, k) {
   self.kv_get(k)
 }
 
@@ -85,10 +82,7 @@ pub impl @caps_bundle.NetIoDriver for MacosCapBridge with fn net_take_buffer(
 }
 
 ///|
-pub impl @caps_bundle.NetIoDriver for MacosCapBridge with fn net_cancel(
-  self,
-  h,
-) {
+pub impl @caps_bundle.NetIoDriver for MacosCapBridge with fn net_cancel(self, h) {
   self.net_cancel(h)
 }
 
@@ -150,18 +144,12 @@ pub impl @caps_bundle.NetIoDriver for MacosCapBridge with fn io_poll(self) {
 }
 
 ///|
-pub impl @caps_bundle.NetIoDriver for MacosCapBridge with fn io_consume(
-  self,
-  r,
-) {
+pub impl @caps_bundle.NetIoDriver for MacosCapBridge with fn io_consume(self, r) {
   self.io_consume(r)
 }
 
 ///|
-pub impl @caps_bundle.NetIoDriver for MacosCapBridge with fn io_bytes(
-  self,
-  x,
-) {
+pub impl @caps_bundle.NetIoDriver for MacosCapBridge with fn io_bytes(self, x) {
   self.io_bytes(x)
 }
 
@@ -170,7 +158,7 @@ fn macos_fs_disk_ops() -> @caps_fs.FsDiskOps {
   {
     ensure_dir: fs_ensure_dir,
     read_all: fs_read_all,
-    read_at: None,
+    read_at: Some(fs_read_at),
     write_all: fs_write_all,
     stat: fs_stat,
     list: Some(fs_list),
@@ -205,16 +193,19 @@ pub fn macos_cap_bundle(
     (caps.wake)()
   }
   let dialog = MacosDialogDriver::new(headless~, window_fn=eff_window_fn)
-  let file_panel = @cap_session.DialogBackedFilePanel::new(
-    dialog,
-    disk=macos_fs_disk_ops(),
-    wake=eff_wake_fn,
-  )
+  let make_file_panel = fn(wake : () -> Unit) -> &@cap_session.FilePanelDriver {
+    (
+      @cap_session.DialogBackedFilePanel::new(
+        dialog,
+        disk=macos_fs_disk_ops(),
+        wake~,
+      ) : &@cap_session.FilePanelDriver)
+  }
   let core = @caps_bundle.CoreCapHooks::from_drivers(
     kv=caps,
     secrets=caps,
     net_io=caps,
-    file_panel~,
+    file_panel=make_file_panel(eff_wake_fn),
     clipboard~,
     sys_info=fn() {
       {
@@ -296,6 +287,6 @@ pub fn macos_cap_bundle(
     kv_storage=Some(caps),
     secret_store=Some(caps),
     net_io=Some(caps),
-    file_panel=Some(file_panel),
+    file_panel_factory=Some(make_file_panel),
   )
 }

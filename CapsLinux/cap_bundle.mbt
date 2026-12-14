@@ -3,10 +3,7 @@
 /// so headless core retains strictly <= 5 `DT_NEEDED`.
 
 ///|
-pub impl @caps_bundle.KvStorageDriver for LinuxCapBridge with fn kv_get(
-  self,
-  k,
-) {
+pub impl @caps_bundle.KvStorageDriver for LinuxCapBridge with fn kv_get(self, k) {
   self.kv_get(k)
 }
 
@@ -85,10 +82,7 @@ pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn net_take_buffer(
 }
 
 ///|
-pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn net_cancel(
-  self,
-  h,
-) {
+pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn net_cancel(self, h) {
   self.net_cancel(h)
 }
 
@@ -150,18 +144,12 @@ pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn io_poll(self) {
 }
 
 ///|
-pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn io_consume(
-  self,
-  r,
-) {
+pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn io_consume(self, r) {
   self.io_consume(r)
 }
 
 ///|
-pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn io_bytes(
-  self,
-  x,
-) {
+pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn io_bytes(self, x) {
   self.io_bytes(x)
 }
 
@@ -170,7 +158,7 @@ fn linux_fs_disk_ops() -> @caps_fs.FsDiskOps {
   {
     ensure_dir: linux_fs_ensure_dir,
     read_all: linux_fs_read_all,
-    read_at: None,
+    read_at: Some(linux_fs_read_at),
     write_all: linux_fs_write_all,
     stat: linux_fs_stat,
     list: None,
@@ -216,16 +204,19 @@ pub fn linux_cap_bundle(
     parent_provider=eff_parent_provider,
     scope_provider=eff_scope_provider,
   )
-  let file_panel = @cap_session.DialogBackedFilePanel::new(
-    dialog,
-    disk=linux_fs_disk_ops(),
-    wake=eff_wake_fn,
-  )
+  let make_file_panel = fn(wake : () -> Unit) -> &@cap_session.FilePanelDriver {
+    (
+      @cap_session.DialogBackedFilePanel::new(
+        dialog,
+        disk=linux_fs_disk_ops(),
+        wake~,
+      ) : &@cap_session.FilePanelDriver)
+  }
   let core = @caps_bundle.CoreCapHooks::from_drivers(
     kv=caps,
     secrets=caps,
     net_io=caps,
-    file_panel~,
+    file_panel=make_file_panel(eff_wake_fn),
     clipboard~,
     sys_info=fn() {
       {
@@ -312,6 +303,6 @@ pub fn linux_cap_bundle(
     kv_storage=Some(caps),
     secret_store=Some(caps),
     net_io=Some(caps),
-    file_panel=Some(file_panel),
+    file_panel_factory=Some(make_file_panel),
   )
 }

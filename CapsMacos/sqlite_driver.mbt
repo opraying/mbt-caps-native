@@ -364,6 +364,58 @@ pub fn fs_read_all(path : String) -> Result[Bytes, String] {
 }
 
 ///|
+pub fn fs_read_at(
+  path : String,
+  offset : Int64,
+  max : Int32,
+) -> Result[(Bytes, Int64), String] {
+  if offset < 0L || max < 0 {
+    return Err("negative offset or length")
+  }
+  let fm = @Foundation.NSFileManager::default()
+  let (exists, is_dir) = fm.exists_is_directory(path)
+  if !exists {
+    return Err("not found")
+  }
+  if is_dir {
+    return Err("is a directory")
+  }
+  match @Foundation.NSFileHandle::file_handle_for_reading_at_path(path) {
+    Some(fh) => {
+      defer (fh.close() catch { _ => () })
+      let total = fh.seek_to_end_of_file().reinterpret_as_int64().max(0L)
+      if max == 0 || offset >= total {
+        return Ok((b"", total))
+      }
+      fh.seek_to_offset(offset.reinterpret_as_uint64()) catch {
+        _ => return Err("seek failed")
+      }
+      let data = fh.read_data_up_to_length(
+        max.to_int64().reinterpret_as_uint64(),
+      ) catch {
+        _ => return Err("read failed")
+      }
+      Ok((data.to_bytes(), total))
+    }
+    None =>
+      match fs_read_all(path) {
+        Ok(full) => {
+          let total = full.length().to_int64()
+          if max == 0 || offset >= total {
+            Ok((b"", total))
+          } else {
+            let start = offset.to_int()
+            let avail = full.length() - start
+            let take = if max < avail { max } else { avail }
+            Ok((full[start:start + take].to_owned(), total))
+          }
+        }
+        Err(e) => Err(e)
+      }
+  }
+}
+
+///|
 pub fn fs_write_all(path : String, data : Bytes) -> Result[Unit, String] {
   match path.rev_find("/") {
     Some(idx) if idx > 0 => ignore(fs_ensure_dir(path[:idx].to_owned()))

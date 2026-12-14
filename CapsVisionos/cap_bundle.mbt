@@ -535,6 +535,104 @@ fn visionos_core_cap_hooks(
 }
 
 ///|
+priv struct VisionOsHeadlessNetIoDriver {
+  last_err : Ref[String]
+}
+
+///|
+impl @caps_bundle.NetIoDriver for VisionOsHeadlessNetIoDriver with fn net_start(
+  self,
+  _meta_json,
+  _body,
+) {
+  self.last_err.val = "headless: net transport disabled"
+  -1
+}
+
+///|
+impl @caps_bundle.NetIoDriver for VisionOsHeadlessNetIoDriver with fn net_poll(
+  _self,
+) {
+  None
+}
+
+///|
+impl @caps_bundle.NetIoDriver for VisionOsHeadlessNetIoDriver with fn net_take_buffer(
+  _self,
+  _h,
+) {
+  None
+}
+
+///|
+impl @caps_bundle.NetIoDriver for VisionOsHeadlessNetIoDriver with fn net_last_error(
+  self,
+) {
+  self.last_err.val
+}
+
+///|
+impl @caps_bundle.NetIoDriver for VisionOsHeadlessNetIoDriver with fn has_pending_io(
+  _self,
+) {
+  false
+}
+
+///|
+impl @caps_bundle.NetIoDriver for VisionOsHeadlessNetIoDriver with fn io_open(
+  self,
+  _kind,
+  _url,
+  _proto,
+) {
+  self.last_err.val = "headless: io transport disabled"
+  -1
+}
+
+///|
+impl @caps_bundle.NetIoDriver for VisionOsHeadlessNetIoDriver with fn io_send_text(
+  _self,
+  _h,
+  _txt,
+) {
+  ()
+}
+
+///|
+impl @caps_bundle.NetIoDriver for VisionOsHeadlessNetIoDriver with fn io_send_bytes(
+  _self,
+  _h,
+  _b,
+) {
+  ()
+}
+
+///|
+impl @caps_bundle.NetIoDriver for VisionOsHeadlessNetIoDriver with fn io_close(
+  _self,
+  _h,
+  _c,
+  _r,
+) {
+  ()
+}
+
+///|
+impl @caps_bundle.NetIoDriver for VisionOsHeadlessNetIoDriver with fn io_poll(
+  _self,
+) {
+  None
+}
+
+///|
+impl @caps_bundle.NetIoDriver for VisionOsHeadlessNetIoDriver with fn io_bytes(
+  _self,
+  _x,
+) {
+  None
+}
+
+///|
 /// Build the unified visionOS `NativeCapBundle`.
 pub fn visionos_cap_bundle(
   headless~ : Bool = false,
@@ -552,15 +650,32 @@ pub fn visionos_cap_bundle(
     &@caps_bundle.SecretStoreDriver?,
     &@caps_bundle.NetIoDriver?,
   ) = if headless {
-    let mem_core = @caps_bundle.CoreCapHooks::memory(
-      platform="visionos",
-      arch="arm64",
-      hostname="apple-vision-headless",
-      locale="en-US",
-      os_version="visionOS",
-      cpu_count=8,
+    let mem_kv = @caps_bundle.MemoryKvStorageDriver::new()
+    let mem_secrets = @caps_bundle.MemorySecretStoreDriver::new()
+    let mem_net_io : &@caps_bundle.NetIoDriver = (
+      { last_err: Ref(""), } : VisionOsHeadlessNetIoDriver)
+    let mem_core = @caps_bundle.CoreCapHooks::from_drivers(
+      kv=mem_kv,
+      secrets=mem_secrets,
+      net_io=mem_net_io,
+      clipboard~,
+      sys_info=fn() {
+        {
+          platform: "visionos",
+          arch: "arm64",
+          hostname: "apple-vision-headless",
+          locale: "en-US",
+          os_version: "visionOS",
+          cpu_count: 8,
+        }
+      },
     )
-    (mem_core, None, None, None)
+    (
+      mem_core,
+      Some((mem_kv : &@caps_bundle.KvStorageDriver)),
+      Some((mem_secrets : &@caps_bundle.SecretStoreDriver)),
+      Some(mem_net_io),
+    )
   } else {
     let bridge = VisionOsCoreBridge::new(app_id)
     (

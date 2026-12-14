@@ -131,11 +131,78 @@ test "ios_sanitize_save_filename strips path traversal and directory prefixes" {
   assert_eq(ios_sanitize_save_filename(".."), "document.bin")
   assert_eq(ios_sanitize_save_filename("../"), "document.bin")
   assert_eq(ios_sanitize_save_filename("foo/.."), "document.bin")
-  assert_eq(
-    ios_sanitize_save_filename("../Documents/app.sqlite"),
-    "app.sqlite",
-  )
+  assert_eq(ios_sanitize_save_filename("../Documents/app.sqlite"), "app.sqlite")
   assert_eq(ios_sanitize_save_filename("exports/report.csv"), "report.csv")
   assert_eq(ios_sanitize_save_filename("foo\\bar\\notes.txt"), "notes.txt")
   assert_eq(ios_sanitize_save_filename("report.pdf"), "report.pdf")
+  assert_eq(ios_sanitize_save_filename("foo\u{0}bar.txt"), "foobar.txt")
+  assert_eq(ios_sanitize_save_filename("\u{0}"), "document.bin")
+  assert_eq(ios_sanitize_save_filename(".\u{0}."), "document.bin")
+  assert_eq(
+    ios_sanitize_save_filename("../\u{0}a\u{01}b\u{1f}c\u{7f}.txt"),
+    "abc.txt",
+  )
+  assert_eq(ios_sanitize_save_filename("a\nb\rc\td.txt"), "abcd.txt")
+}
+
+///|
+test "ios_scoped_urls FIFO eviction at 4096 and unregister" {
+  ios_scoped_urls.clear()
+  ios_scoped_url_order.clear()
+  for i = 0; i < 100; i = i + 1 {
+    let p = "/tmp/ios-multi-\{i}.txt"
+    ios_register_scoped_url(p, @Foundation.NSURL::file_url_with_path(p))
+  }
+  assert_eq(ios_scoped_urls.length(), 100)
+  assert_true(ios_lookup_scoped_url("/tmp/ios-multi-0.txt") is Some(_))
+  assert_true(ios_lookup_scoped_url("/tmp/ios-multi-99.txt") is Some(_))
+
+  for i = 100; i < IOS_SCOPED_URL_MAX; i = i + 1 {
+    let p = "/tmp/ios-multi-\{i}.txt"
+    ios_register_scoped_url(p, @Foundation.NSURL::file_url_with_path(p))
+  }
+  assert_eq(ios_scoped_urls.length(), IOS_SCOPED_URL_MAX)
+  // Registering one more evicts only the oldest entry (0), keeping 1..4095 + 4096
+  let extra = "/tmp/ios-multi-4096.txt"
+  ios_register_scoped_url(extra, @Foundation.NSURL::file_url_with_path(extra))
+  assert_eq(ios_scoped_urls.length(), IOS_SCOPED_URL_MAX)
+  assert_true(ios_lookup_scoped_url("/tmp/ios-multi-0.txt") is None)
+  assert_true(ios_lookup_scoped_url("/tmp/ios-multi-1.txt") is Some(_))
+  assert_true(ios_lookup_scoped_url(extra) is Some(_))
+
+  ios_unregister_scoped_url("/tmp/ios-multi-1.txt")
+  assert_true(ios_lookup_scoped_url("/tmp/ios-multi-1.txt") is None)
+  assert_eq(ios_scoped_urls.length(), IOS_SCOPED_URL_MAX - 1)
+  ios_scoped_urls.clear()
+  ios_scoped_url_order.clear()
+}
+
+///|
+test "ios_stage_save_temp creates unique per-save subdirs and ios_open_content_types maps filters/dirs" {
+  let (d1, p1, _) = ios_stage_save_temp("report.txt").unwrap()
+  let (d2, p2, _) = ios_stage_save_temp("report.txt").unwrap()
+  assert_true(d1 != d2)
+  assert_true(p1 != p2)
+  assert_true(p1.has_suffix("/report.txt"))
+  assert_true(p2.has_suffix("/report.txt"))
+  assert_true(fs_stat(p1) is Some((false, 0L, _)))
+  assert_true(fs_stat(p2) is Some((false, 0L, _)))
+  assert_eq(fs_remove(d1, true), Ok(()))
+  assert_eq(fs_remove(d2, true), Ok(()))
+  assert_true(fs_stat(d1) is None)
+  assert_true(fs_stat(d2) is None)
+
+  let spec_dir : @caps_desktop_io.OpenFileDialogSpec = {
+    title: "Pick",
+    default_path: None,
+    button_label: None,
+    filters: [{ name: "PNG", extensions: [".png"], }],
+    multi_select: true,
+    can_choose_directories: true,
+    can_choose_files: true,
+  }
+  let types = ios_open_content_types(spec_dir)
+  let ids = types.map(fn(t) { t.identifier_str() })
+  assert_true(ids.contains("public.folder"))
+  assert_true(ids.contains("public.png"))
 }

@@ -374,10 +374,21 @@ pub fn linux_fs_read_at(
   if offset < 0L || max < 0 {
     return Err("negative offset or length")
   }
-  let buf_cap = if max == 0 { 1 } else { max }
+  if @Posix.is_dir(path) {
+    return Err("is a directory")
+  }
+  let path_bytes = @utf8.encode(path)
+  let total = caps_linux_stat_size(path_bytes)
+  if total < 0L {
+    return Err("read_at failed")
+  }
+  if max == 0 || offset >= total {
+    return Ok((b"", total))
+  }
+  let buf_cap = max.to_int64().min(total - offset).to_int().max(1)
   let buf = FixedArray::make(buf_cap, b'\x00')
   let total_ref : Ref[Int64] = { val: 0L, }
-  let n = caps_linux_pread(@utf8.encode(path), buf, offset, max, total_ref)
+  let n = caps_linux_pread(path_bytes, buf, offset, buf_cap, total_ref)
   if n == -2 {
     return Err("is a directory")
   }

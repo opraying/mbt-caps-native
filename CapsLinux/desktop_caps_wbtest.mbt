@@ -235,3 +235,18 @@ test "LinuxWindowManager WindowV2 input region over Cairo.Region (Xvfb live when
     @caps_window.WindowManagerDriver::close_all_secondary(wm)
   }
 }
+
+///|
+test "linux_fs_read_at clamps allocation against stat size when max is Int32::MAX" {
+  let path = "/tmp/caps-linux-read-at-test.bin"
+  assert_eq(linux_fs_write_all(path, b"hello-linux"), Ok(()))
+  defer ignore(linux_fs_remove(path))
+  assert_eq(linux_fs_read_at(path, 0L, 2147483647), Ok((b"hello-linux", 11L)))
+  assert_eq(linux_fs_read_at(path, 6L, 2147483647), Ok((b"linux", 11L)))
+  assert_eq(linux_fs_read_at(path, 11L, 2147483647), Ok((b"", 11L)))
+  assert_eq(linux_fs_read_at(path, 0L, 0), Ok((b"", 11L)))
+  assert_eq(linux_fs_read_at("/tmp", 0L, 64), Err("is a directory"))
+  assert_true(
+    linux_fs_read_at("/tmp/nonexistent-caps-linux-file", 0L, 64) is Err(_),
+  )
+}

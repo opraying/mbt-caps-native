@@ -28,11 +28,10 @@ pub impl @caps_desktop_io.DialogDriver for IosDialogDriver with fn show_dialog_a
 ) {
   match @env.get_env_var("CAPS_MOCK_DIALOG_RESPONSE") {
     Some(raw) if raw != "" => {
-      let res : Result[@caps_desktop_io.DialogResult, @caps_desktop_io.DesktopIoError] = Ok(
-        @caps_desktop_io.decode_dialog_result(raw),
-      ) catch {
-        e => Err(e)
-      }
+      let res : Result[
+        @caps_desktop_io.DialogResult,
+        @caps_desktop_io.DesktopIoError,
+      ] = Ok(@caps_desktop_io.decode_dialog_result(raw)) catch { e => Err(e) }
       on_complete(res)
       return
     }
@@ -122,11 +121,37 @@ fn ios_top_presenter(
 let ios_scoped_urls : Map[String, @Foundation.NSURL] = Map([])
 
 ///|
+let ios_scoped_url_order : Array[String] = []
+
+///|
+const IOS_SCOPED_URL_MAX : Int32 = 4096
+
+///|
 fn ios_register_scoped_url(path : String, url : @Foundation.NSURL) -> Unit {
-  if ios_scoped_urls.length() >= 64 {
-    ios_scoped_urls.clear()
+  if !ios_scoped_urls.contains(path) {
+    while ios_scoped_urls.length() >= IOS_SCOPED_URL_MAX &&
+          !ios_scoped_url_order.is_empty() {
+      let oldest = ios_scoped_url_order.remove(0)
+      ignore(ios_scoped_urls.remove(oldest))
+    }
+    ios_scoped_url_order.push(path)
   }
   ios_scoped_urls[path] = url
+}
+
+///|
+fn ios_unregister_scoped_url(path : String) -> Unit {
+  if ios_scoped_urls.contains(path) {
+    ios_scoped_urls.remove(path)
+    let mut i = 0
+    while i < ios_scoped_url_order.length() {
+      if ios_scoped_url_order[i] == path {
+        ignore(ios_scoped_url_order.remove(i))
+      } else {
+        i += 1
+      }
+    }
+  }
 }
 
 ///|
@@ -135,9 +160,70 @@ fn ios_lookup_scoped_url(path : String) -> @Foundation.NSURL? {
 }
 
 ///|
+fn ios_open_content_types(
+  spec : @caps_desktop_io.OpenFileDialogSpec,
+) -> Array[@UniformTypeIdentifiers.UTType] {
+  let out : Array[@UniformTypeIdentifiers.UTType] = []
+  let seen : Map[String, Bool] = Map([])
+  let push_unique = fn(ut : @UniformTypeIdentifiers.UTType) {
+    let id = ut.identifier_str()
+    if id == "" || !seen.contains(id) {
+      if id != "" {
+        seen[id] = true
+      }
+      out.push(ut)
+    }
+  }
+  if spec.can_choose_directories {
+    match @UniformTypeIdentifiers.ut_type_folder() {
+      Some(folder) => push_unique(folder)
+      None =>
+        match @UniformTypeIdentifiers.UTType::from_identifier("public.folder") {
+          Some(folder) => push_unique(folder)
+          None => ()
+        }
+    }
+  }
+  if spec.can_choose_files {
+    let mut matched_filter = false
+    for f in spec.filters {
+      for raw_ext in f.extensions {
+        let trimmed = raw_ext.trim().to_owned()
+        let ext = if trimmed.has_prefix(".") {
+          trimmed[1:].to_owned()
+        } else {
+          trimmed
+        }
+        if ext == "" || ext == "*" {
+          continue
+        }
+        match @UniformTypeIdentifiers.UTType::from_extension(ext) {
+          Some(ut) => {
+            matched_filter = true
+            push_unique(ut)
+          }
+          None => ()
+        }
+      }
+    }
+    if !matched_filter {
+      match @UniformTypeIdentifiers.ut_type_item() {
+        Some(item) => push_unique(item)
+        None =>
+          match @UniformTypeIdentifiers.UTType::from_identifier("public.item") {
+            Some(item) => push_unique(item)
+            None => ()
+          }
+      }
+    }
+  }
+  out
+}
+
+///|
 fn ios_present_doc_picker_open_async(
   presenter_fn : () -> @UIKit.UIViewController?,
-  multiple : Bool,
+  spec : @caps_desktop_io.OpenFileDialogSpec,
   on_complete : (@caps_desktop_io.DialogResult) -> Unit,
 ) -> Unit {
   let presenter = match ios_top_presenter(presenter_fn) {
@@ -147,10 +233,17 @@ fn ios_present_doc_picker_open_async(
       return
     }
   }
+  let content_types = ios_open_content_types(spec)
+  let directory_url = match spec.default_path {
+    Some(p) if p != "" => Some(@Foundation.NSURL::file_url_with_path(p))
+    _ => None
+  }
   let picker = match
     @UIKit.UIDocumentPickerViewController::new_for_opening(
-      allows_multiple_selection=multiple,
-      as_copy=true,
+      content_types=content_types[:],
+      allows_multiple_selection=spec.multi_select,
+      as_copy=false,
+      directory_url?,
     ) {
     Some(p) => p
     None => {
@@ -191,16 +284,47 @@ fn ios_sanitize_save_filename(raw : String) -> String {
     Some(i) => after_slash[i + 1:].to_owned()
     None => after_slash
   }
-  let after_nul = match after_backslash.rev_find("\u{0}") {
-    Some(i) => after_backslash[i + 1:].to_owned()
-    None => after_backslash
+  let buf = StringBuilder()
+  for ch in after_backslash {
+    let code = ch.to_int()
+    if code >= 0x20 && code != 0x7F {
+      buf.write_char(ch)
+    }
   }
-  let base = after_nul.trim().to_owned()
+  let base = buf.to_string().trim().to_owned()
   if base == "" || base == "." || base == ".." {
     "document.bin"
   } else {
     base
   }
+}
+
+///|
+let ios_save_staging_seq : Ref[Int32] = { val: 0, }
+
+///|
+fn ios_stage_save_temp(
+  default_name : String,
+) -> (String, String, @Foundation.NSURL)? {
+  let fname = ios_sanitize_save_filename(default_name)
+  let tmp_dir = @Foundation.ns_temporary_directory()
+  let seq = ios_save_staging_seq.val + 1
+  ios_save_staging_seq.val = seq
+  let staging_dir = if tmp_dir.has_suffix("/") {
+    tmp_dir + "mbt-save-\{seq}"
+  } else {
+    tmp_dir + "/mbt-save-\{seq}"
+  }
+  if !fs_ensure_dir(staging_dir) {
+    return None
+  }
+  let tmp_path = staging_dir + "/" + fname
+  let tmp_url = @Foundation.NSURL::file_url_with_path(tmp_path)
+  if !@Foundation.NSData::from_bytes(b"").write_to_url_atomically(tmp_url, true) {
+    ignore(fs_remove(staging_dir, true))
+    return None
+  }
+  Some((staging_dir, tmp_path, tmp_url))
 }
 
 ///|
@@ -216,17 +340,14 @@ fn ios_present_doc_picker_save_async(
       return
     }
   }
-  let fname = ios_sanitize_save_filename(default_name)
-  let tmp_dir = @Foundation.ns_temporary_directory()
-  let tmp_path = if tmp_dir.has_suffix("/") {
-    tmp_dir + fname
-  } else {
-    tmp_dir + "/" + fname
+  let (staging_dir, _tmp_path, tmp_url) = match
+    ios_stage_save_temp(default_name) {
+    Some(staged) => staged
+    None => {
+      on_complete(@caps_desktop_io.DialogResult::Cancelled)
+      return
+    }
   }
-  let tmp_url = @Foundation.NSURL::file_url_with_path(tmp_path)
-  ignore(
-    @Foundation.NSData::from_bytes(b"").write_to_url_atomically(tmp_url, true),
-  )
   let picker = match
     @UIKit.UIDocumentPickerViewController::new_for_exporting(
       [tmp_url][:],
@@ -234,7 +355,7 @@ fn ios_present_doc_picker_save_async(
     ) {
     Some(p) => p
     None => {
-      ignore(fs_remove(tmp_path, false))
+      ignore(fs_remove(staging_dir, true))
       on_complete(@caps_desktop_io.DialogResult::Cancelled)
       return
     }
@@ -254,7 +375,7 @@ fn ios_present_doc_picker_save_async(
     match saved {
       Some(p) => on_complete(@caps_desktop_io.DialogResult::SavedPath(Some(p)))
       None => {
-        ignore(fs_remove(tmp_path, false))
+        ignore(fs_remove(staging_dir, true))
         on_complete(@caps_desktop_io.DialogResult::Cancelled)
       }
     }
@@ -294,11 +415,7 @@ pub fn IosDialogDriver::show_dialog_with_callback(
   }
   match spec {
     @caps_desktop_io.DialogSpec::OpenFile(o) =>
-      ios_present_doc_picker_open_async(
-        self.presenter_fn,
-        o.multi_select,
-        finish,
-      )
+      ios_present_doc_picker_open_async(self.presenter_fn, o, finish)
     @caps_desktop_io.DialogSpec::SaveFile(s) =>
       ios_present_doc_picker_save_async(
         self.presenter_fn,

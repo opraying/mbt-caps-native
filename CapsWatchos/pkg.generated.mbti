@@ -70,7 +70,7 @@ pub fn is_watchkit_available() -> Bool
 
 pub fn observe_watchos_lifecycle((@Power.PowerLifecycleEvent) -> Unit) -> Array[@Objc2Runtime.Subscription]
 
-pub fn watchos_cap_bundle(headless? : Bool, app_links? : @AppLinks.DeepLinkHost) -> @CapBundle.NativeCapBundle
+pub fn watchos_cap_bundle(headless? : Bool, app_id? : String, app_links? : @AppLinks.DeepLinkHost) -> @CapBundle.NativeCapBundle
 
 // Errors
 

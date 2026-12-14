@@ -244,6 +244,39 @@ fn android_picked_name(path : String) -> String {
 }
 
 ///|
+fn android_saf_uri_is_dir_fallback(path : String) -> Bool {
+  path.contains("/tree/") && !path.contains("/document/")
+}
+
+///|
+fn android_validate_offset_write_bounds(
+  offset : Int64,
+  data_len : Int32,
+  existing_size : Int64?,
+) -> Unit raise @caps_desktop_io.DesktopIoError {
+  let max_bytes = 64 * 1024 * 1024
+  let max_bytes64 = max_bytes.to_int64()
+  if offset > max_bytes64 {
+    raise @caps_desktop_io.DesktopIoError::InvalidSpec(
+      "PickedFile::write_bytes: offset exceeds 64 MiB limit",
+    )
+  }
+  let start = offset.to_int()
+  if data_len > max_bytes - start {
+    raise @caps_desktop_io.DesktopIoError::InvalidSpec(
+      "PickedFile::write_bytes: write exceeds 64 MiB limit",
+    )
+  }
+  match existing_size {
+    Some(sz) if sz > max_bytes64 =>
+      raise @caps_desktop_io.DesktopIoError::InvalidSpec(
+        "PickedFile::write_bytes: file exceeds 64 MiB limit",
+      )
+    _ => ()
+  }
+}
+
+///|
 fn android_picked_file(
   caps : AndroidCapBridge,
   activity_fn : () -> @AndroidApp.Activity?,
@@ -306,6 +339,7 @@ fn android_picked_file(
       }
     }
     let mut picked_name = android_picked_name(path)
+    let mut is_dir = android_saf_uri_is_dir_fallback(path)
     if @JniRuntime.is_android() {
       match resolve_ctx() {
         Some(ctx) => {
@@ -315,6 +349,10 @@ fn android_picked_file(
           match meta_name {
             Some(n) if n != "" => picked_name = n
             _ => ()
+          }
+          is_dir = match @AndroidContent.query_uri_is_dir(ctx, uri) {
+            Some(d) => d
+            None => android_saf_uri_is_dir_fallback(path)
           }
         }
         None => ()
@@ -338,7 +376,7 @@ fn android_picked_file(
         }
       },
       mime: None,
-      is_dir: path.contains("/tree/"),
+      is_dir,
       read_bytes: fn(offset, max) {
         if offset < 0L || max < 0 {
           return Err(
@@ -403,6 +441,19 @@ fn android_picked_file(
         let payload = if offset == 0L {
           data
         } else {
+          android_validate_offset_write_bounds(offset, data.length(), None) catch {
+            e => return Err(e)
+          }
+          let (_, meta_size) = @AndroidContent.query_uri_meta(ctx, uri) catch {
+            _ => (None, None)
+          }
+          android_validate_offset_write_bounds(
+            offset,
+            data.length(),
+            meta_size,
+          ) catch {
+            e => return Err(e)
+          }
           let prev = @AndroidContent.read_uri_bytes(ctx, uri) catch { _ => b"" }
           android_merge_bytes(prev, offset, data) catch {
             e => return Err(e)

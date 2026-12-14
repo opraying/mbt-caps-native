@@ -569,3 +569,43 @@ test "Android CapSession files_cap_mount DialogBackedFilePanel lifecycle" {
   unsub()
   sess.close()
 }
+
+///|
+test "Android SAF URI is_dir fallback and 64 MiB offset write guards" {
+  assert_true(
+    android_saf_uri_is_dir_fallback(
+      "content://com.android.externalstorage.documents/tree/primary%3ADocuments",
+    ),
+  )
+  assert_false(
+    android_saf_uri_is_dir_fallback(
+      "content://com.android.externalstorage.documents/tree/primary%3ADocuments/document/primary%3ADocuments%2Fnotes.txt",
+    ),
+  )
+  assert_false(
+    android_saf_uri_is_dir_fallback(
+      "content://com.android.providers.downloads.documents/document/42",
+    ),
+  )
+
+  let over_64m = 64L * 1024L * 1024L + 1L
+  let r1 : Result[Unit, @caps_desktop_io.DesktopIoError] = Ok(
+    android_validate_offset_write_bounds(over_64m, 1, None),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(r1 is Err(_))
+  let r2 : Result[Unit, @caps_desktop_io.DesktopIoError] = Ok(
+    android_validate_offset_write_bounds(1L, 64 * 1024 * 1024, None),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(r2 is Err(_))
+  let r3 : Result[Unit, @caps_desktop_io.DesktopIoError] = Ok(
+    android_validate_offset_write_bounds(1L, 4, Some(over_64m)),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(r3 is Err(_))
+  android_validate_offset_write_bounds(1L, 4, Some(1024L))
+}

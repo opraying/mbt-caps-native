@@ -55,6 +55,7 @@ import {
   "opraying/objc2/CoreGraphics",
   "opraying/objc2/ImageIO",
   "opraying/objc2/UIKit",
+  "opraying/objc2/UniformTypeIdentifiers",
   "opraying/webaudio/WebAudio",
   "opraying/webaudio/WebAudioApple",
   "opraying/objc2/LocalAuthentication",
@@ -106,7 +107,7 @@ supported_targets = "native"
 options(
   link: {
     "native": {
-      "cc-link-flags": "-framework Foundation -framework CoreFoundation -framework QuartzCore -framework ImageIO -framework CoreGraphics -framework AudioToolbox -framework CoreMIDI -framework Security -framework StoreKit -framework UserNotifications -framework WebKit -framework AVFoundation -framework AVFAudio -framework AuthenticationServices -framework BackgroundTasks -framework CoreBluetooth -framework CoreLocation -framework CoreMedia -framework GameController -framework MediaPlayer -framework Speech -framework Vision -framework PassKit -framework MetricKit -framework DeviceCheck -framework AppTrackingTransparency -framework BackgroundAssets -framework EventKit -framework Contacts -framework HealthKit -framework CoreMotion -framework GameKit -framework PDFKit -framework MapKit -framework Photos -lsqlite3 -lobjc",
+      "cc-link-flags": "-framework Foundation -framework CoreFoundation -framework QuartzCore -framework ImageIO -framework CoreGraphics -framework AudioToolbox -framework CoreMIDI -framework Security -framework StoreKit -framework UserNotifications -framework UniformTypeIdentifiers -framework WebKit -framework AVFoundation -framework AVFAudio -framework AuthenticationServices -framework BackgroundTasks -framework CoreBluetooth -framework CoreLocation -framework CoreMedia -framework GameController -framework MediaPlayer -framework Speech -framework Vision -framework PassKit -framework MetricKit -framework DeviceCheck -framework AppTrackingTransparency -framework BackgroundAssets -framework EventKit -framework Contacts -framework HealthKit -framework CoreMotion -framework GameKit -framework PDFKit -framework MapKit -framework Photos -lsqlite3 -lobjc",
     },
   },
 )

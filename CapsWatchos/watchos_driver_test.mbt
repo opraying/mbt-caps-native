@@ -281,7 +281,10 @@ test "Wave D watchOS WatchOsAudioOutputDriver, shared HealthKit, and CoreMotion 
     is Err(_),
   )
 
-  let b_live = @driver.watchos_cap_bundle(headless=false)
+  let b_live = @driver.watchos_cap_bundle(
+    headless=false,
+    app_id="com.example.watch",
+  )
   assert_eq(
     @caps_audio.AudioOutputDriver::backend_name(b_live.audio),
     "watchos-avaudioengine",

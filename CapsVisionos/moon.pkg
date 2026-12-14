@@ -55,6 +55,7 @@ import {
 import {
   "opraying/caps-native/CapsVisionos" @caps,
   "opraying/caps/Biometrics" @caps_biometrics,
+  "opraying/caps/CapSession" @cap_session,
   "opraying/caps/Device" @caps_device,
 } for "test"
 

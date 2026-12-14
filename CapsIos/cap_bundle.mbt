@@ -220,19 +220,21 @@ impl @caps_process.ProcessDriver for IosUnsupportedProcessDriver with fn spawn(
 ///|
 fn ios_picked_file(
   path : String,
-  save_mode : Bool,
+  _save_mode : Bool,
 ) -> Result[@caps_desktop_io.PickedFile, String] {
   let name = match path.rev_find("/") {
     Some(i) if i + 1 < path.length() => path[i + 1:].to_owned()
     _ => path
   }
-  let is_dir = match fs_stat(path) {
-    Some((d, _, _)) => d
-    None => false
-  }
   let url = match ios_lookup_scoped_url(path) {
     Some(u) => u
     None => @Foundation.NSURL::file_url_with_path(path)
+  }
+  let scoped = url.start_accessing_security_scoped_resource()
+  defer (if scoped { url.stop_accessing_security_scoped_resource() })
+  let is_dir = match fs_stat(path) {
+    Some((d, _, _)) => d
+    None => false
   }
   Ok({
     name,
@@ -291,12 +293,6 @@ fn ios_picked_file(
       let scoped = url.start_accessing_security_scoped_resource()
       defer (if scoped { url.stop_accessing_security_scoped_resource() })
       if offset == 0L {
-        if save_mode &&
-          @Foundation.NSData::from_bytes(data).write_to_url_atomically(
-            url, false,
-          ) {
-          return Ok(data.length())
-        }
         if @Foundation.NSData::from_bytes(data).write_to_url_atomically(
             url, false,
           ) {
@@ -351,6 +347,89 @@ fn ios_picked_file(
 }
 
 ///|
+priv struct IosTrackedFilePanel {
+  inner : @cap_session.DialogBackedFilePanel
+  tracked_paths : Array[String]
+}
+
+///|
+fn IosTrackedFilePanel::release_tracked_paths(
+  self : IosTrackedFilePanel,
+) -> Unit {
+  for p in self.tracked_paths {
+    ios_unregister_scoped_url(p)
+  }
+  self.tracked_paths.clear()
+}
+
+///|
+impl @cap_session.FilePanelDriver for IosTrackedFilePanel with fn file_panel_open(
+  self,
+  mode_json,
+) {
+  self.release_tracked_paths()
+  self.inner.file_panel_open(mode_json)
+}
+
+///|
+impl @cap_session.FilePanelDriver for IosTrackedFilePanel with fn file_panel_save(
+  self,
+  mode_json,
+) {
+  self.release_tracked_paths()
+  self.inner.file_panel_save(mode_json)
+}
+
+///|
+impl @cap_session.FilePanelDriver for IosTrackedFilePanel with fn file_panel_info(
+  self,
+) {
+  self.inner.file_panel_info()
+}
+
+///|
+impl @cap_session.FilePanelDriver for IosTrackedFilePanel with fn file_panel_read_bytes(
+  self,
+  index,
+  offset,
+  length,
+) {
+  self.inner.file_panel_read_bytes(index, offset, length)
+}
+
+///|
+impl @cap_session.FilePanelDriver for IosTrackedFilePanel with fn file_panel_write(
+  self,
+  index,
+  offset,
+  data,
+) {
+  self.inner.file_panel_write(index, offset, data)
+}
+
+///|
+impl @cap_session.FilePanelDriver for IosTrackedFilePanel with fn file_panel_poll_done(
+  self,
+) {
+  self.inner.file_panel_poll_done()
+}
+
+///|
+impl @cap_session.FilePanelDriver for IosTrackedFilePanel with fn file_panel_release(
+  self,
+) {
+  self.inner.file_panel_release()
+  self.release_tracked_paths()
+}
+
+///|
+impl @cap_session.FilePanelDriver for IosTrackedFilePanel with fn file_panel_has_pending(
+  self,
+) {
+  self.inner.file_panel_has_pending()
+}
+
+///|
 pub fn ios_cap_bundle(
   caps : IosCapBridge,
   headless~ : Bool = false,
@@ -376,13 +455,20 @@ pub fn ios_cap_bundle(
   }
   let dialog = IosDialogDriver::new(headless~, presenter_fn~)
   let make_file_panel = fn(wake : () -> Unit) -> &@cap_session.FilePanelDriver {
-    (
-      @cap_session.DialogBackedFilePanel::new(
-        dialog,
-        open_picked=ios_picked_file,
-        disk=ios_fs_disk_ops(),
-        wake~,
-      ) : &@cap_session.FilePanelDriver)
+    let tracked_paths : Array[String] = []
+    let inner = @cap_session.DialogBackedFilePanel::new(
+      dialog,
+      open_picked=fn(path, save_mode) {
+        let res = ios_picked_file(path, save_mode)
+        if res is Ok(_) {
+          tracked_paths.push(path)
+        }
+        res
+      },
+      disk=ios_fs_disk_ops(),
+      wake~,
+    )
+    ({ inner, tracked_paths, } : IosTrackedFilePanel)
   }
   let core = @caps_bundle.CoreCapHooks::from_drivers(
     kv=caps,

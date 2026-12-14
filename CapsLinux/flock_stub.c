@@ -1,3 +1,7 @@
+#ifndef _FILE_OFFSET_BITS
+#define _FILE_OFFSET_BITS 64
+#endif
+
 #include <moonbit.h>
 #include <stdint.h>
 
@@ -10,14 +14,15 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-int32_t caps_linux_flock_acquire(moonbit_bytes_t path_utf8) {
+MOONBIT_FFI_EXPORT int32_t caps_linux_flock_acquire(moonbit_bytes_t path_utf8) {
+  if (!path_utf8) return -1;
   int len = Moonbit_array_length(path_utf8);
-  if (len <= 0) return -1;
+  if (len <= 0 || memchr(path_utf8, '\0', (size_t)len) != NULL) return -1;
   char *cpath = (char *)malloc((size_t)len + 1);
   if (!cpath) return -1;
   memcpy(cpath, path_utf8, (size_t)len);
   cpath[len] = '\0';
-  int fd = open(cpath, O_CREAT | O_RDWR, 0600);
+  int fd = open(cpath, O_CREAT | O_RDWR | O_CLOEXEC, 0600);
   free(cpath);
   if (fd < 0) return -1;
   if (flock(fd, LOCK_EX | LOCK_NB) != 0) {
@@ -27,16 +32,17 @@ int32_t caps_linux_flock_acquire(moonbit_bytes_t path_utf8) {
   return (int32_t)fd;
 }
 
-void caps_linux_flock_release(int32_t fd) {
+MOONBIT_FFI_EXPORT void caps_linux_flock_release(int32_t fd) {
   if (fd >= 0) {
     flock((int)fd, LOCK_UN);
     close((int)fd);
   }
 }
 
-int64_t caps_linux_stat_size(moonbit_bytes_t path_utf8) {
+MOONBIT_FFI_EXPORT int64_t caps_linux_stat_size(moonbit_bytes_t path_utf8) {
+  if (!path_utf8) return -1;
   int len = Moonbit_array_length(path_utf8);
-  if (len <= 0) return -1;
+  if (len <= 0 || memchr(path_utf8, '\0', (size_t)len) != NULL) return -1;
   char *cpath = (char *)malloc((size_t)len + 1);
   if (!cpath) return -1;
   memcpy(cpath, path_utf8, (size_t)len);
@@ -48,7 +54,7 @@ int64_t caps_linux_stat_size(moonbit_bytes_t path_utf8) {
   return (int64_t)st.st_size;
 }
 
-int32_t caps_linux_pread(
+MOONBIT_FFI_EXPORT int32_t caps_linux_pread(
     moonbit_bytes_t path_utf8,
     uint8_t *out_buf,
     int64_t offset,
@@ -65,7 +71,7 @@ int32_t caps_linux_pread(
   if (!cpath) return -1;
   memcpy(cpath, path_utf8, (size_t)len);
   cpath[len] = '\0';
-  int fd = open(cpath, O_RDONLY);
+  int fd = open(cpath, O_RDONLY | O_CLOEXEC);
   free(cpath);
   if (fd < 0) return -1;
   struct stat st;
@@ -105,21 +111,21 @@ int32_t caps_linux_pread(
   return got;
 }
 #else
-int32_t caps_linux_flock_acquire(moonbit_bytes_t path_utf8) {
+MOONBIT_FFI_EXPORT int32_t caps_linux_flock_acquire(moonbit_bytes_t path_utf8) {
   (void)path_utf8;
   return -1;
 }
 
-void caps_linux_flock_release(int32_t fd) {
+MOONBIT_FFI_EXPORT void caps_linux_flock_release(int32_t fd) {
   (void)fd;
 }
 
-int64_t caps_linux_stat_size(moonbit_bytes_t path_utf8) {
+MOONBIT_FFI_EXPORT int64_t caps_linux_stat_size(moonbit_bytes_t path_utf8) {
   (void)path_utf8;
   return -1;
 }
 
-int32_t caps_linux_pread(
+MOONBIT_FFI_EXPORT int32_t caps_linux_pread(
     moonbit_bytes_t path_utf8,
     uint8_t *out_buf,
     int64_t offset,

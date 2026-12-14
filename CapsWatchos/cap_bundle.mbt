@@ -541,6 +541,7 @@ fn watchos_core_cap_hooks(
 ///   explicit unsupported/no-op drivers for every watchOS-absent capability.
 pub fn watchos_cap_bundle(
   headless~ : Bool = false,
+  app_id~ : String = "app.watchos",
   app_links~ : @caps_app_links.DeepLinkHost = @caps_app_links.DeepLinkHost::new(),
 ) -> @caps_bundle.NativeCapBundle {
   if headless {
@@ -550,7 +551,7 @@ pub fn watchos_cap_bundle(
     return { ..mem, device: watch_mem_device, app_links, }
   }
   let watch_device = WatchOsDeviceDriver::new()
-  let bridge = WatchOsCoreBridge::new("app.watchos")
+  let bridge = WatchOsCoreBridge::new(app_id)
   let core = watchos_core_cap_hooks(bridge, watch_device)
   @caps_bundle.NativeCapBundle::new(
     core~,

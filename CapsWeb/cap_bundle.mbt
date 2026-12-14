@@ -698,7 +698,9 @@ pub impl @cap_session.FilePanelDriver for WebFilePanelDriver with fn file_panel_
     }
     Bytes::from_array(buf[:])
   }
-  ignore(self.store.put_bytes(rel, merged))
+  if self.store.put_bytes(rel, merged) == "" {
+    return -1
+  }
   data.length()
 }
 

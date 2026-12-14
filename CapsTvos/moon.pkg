@@ -85,6 +85,7 @@ import {
 
 import {
   "opraying/caps-native/CapsTvos" @driver,
+  "opraying/caps/CapSession" @cap_session,
 } for "test"
 
 pkgtype(kind: "library")

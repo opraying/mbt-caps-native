@@ -263,6 +263,29 @@ test "tvos_cap_bundle headless=true and headless=false mount native & honest uns
   )
   assert_eq(b_headless.companion_host().status().supported, false)
   assert_eq(b_headless.haptics_host().is_supported(), true)
+  assert_true(b_headless.kv_driver() is Some(_))
+  assert_true(b_headless.secret_driver() is Some(_))
+  assert_true(b_headless.net_io_driver() is Some(_))
+
+  let sess = @cap_session.CapSession::new(b_headless)
+  assert_eq(sess.dispatch("origin", "set", [Str("k1"), Str("v1")]), Ok(Void))
+  assert_eq(sess.dispatch("origin", "get", [Str("k1")]), Ok(Str("v1")))
+  assert_eq(
+    sess.dispatch("defaults", "set", [Str("theme"), Str("dark")]),
+    Ok(Str("dark")),
+  )
+  assert_eq(sess.dispatch("defaults", "get", [Str("theme")]), Ok(Str("dark")))
+  assert_eq(
+    sess.dispatch("secrets", "set", [Str("tok"), Str("tvos-secret")]),
+    Ok(Bool(true)),
+  )
+  assert_eq(
+    sess.dispatch("secrets", "get", [Str("tok")]),
+    Ok(Str("tvos-secret")),
+  )
+  assert_eq(sess.dispatch("net", "completionWake", []), Ok(Bool(true)))
+  assert_eq(sess.dispatch("io", "pollPacket", []), Ok(Undef))
+  sess.close()
 
   let b_live = @driver.tvos_cap_bundle(headless=false)
   assert_eq((b_live.core.sys_info)().platform, "tvos")

@@ -12,6 +12,7 @@ import {
   "opraying/caps/Bluetooth",
   "opraying/caps/Camera",
   "opraying/caps/CapBundle",
+  "opraying/caps/CapSession",
   "opraying/caps/Clipboard",
   "opraying/caps/CloudSync",
   "opraying/caps/Compliance",
@@ -133,7 +134,7 @@ pub fn TvOsCapBridge::sys_cpu_count(Self) -> Int32
 pub fn TvOsCapBridge::sys_hostname(Self) -> String
 pub fn TvOsCapBridge::sys_locale(Self) -> String
 pub fn TvOsCapBridge::sys_os_version(Self) -> String
-pub impl @CapBundle.CoreCapTransport for TvOsCapBridge
+pub impl @CapSession.CoreCapTransport for TvOsCapBridge
 
 pub struct TvOsCloudSyncDriver {
   // private fields

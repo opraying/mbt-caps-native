@@ -411,9 +411,14 @@ pub fn win_fs_stat(path : String) -> (Bool, Int64, Int64)? {
   if is_dir {
     return Some((true, 0L, 0L))
   }
-  let sz = match win_fs_read_all(win_path) {
-    Ok(b) => b.length().to_int64()
-    Err(_) => 0L
+  // GENERIC_READ (0x80000000), FILE_SHARE_READ|WRITE|DELETE (7),
+  // OPEN_EXISTING (3), FILE_ATTRIBUTE_NORMAL (0x80).
+  let sz = try {
+    let h = @Fileapi.create_file_owned(win_path, 0x80000000U, 7U, 3U, 0x80U)
+    defer ignore(h.close())
+    @Fileapi.get_file_size_ex(h)
+  } catch {
+    _ => 0L
   }
   Some((false, sz, 0L))
 }

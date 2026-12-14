@@ -119,6 +119,22 @@ fn ios_top_presenter(
 }
 
 ///|
+let ios_scoped_urls : Map[String, @Foundation.NSURL] = Map([])
+
+///|
+fn ios_register_scoped_url(path : String, url : @Foundation.NSURL) -> Unit {
+  if ios_scoped_urls.length() >= 64 {
+    ios_scoped_urls.clear()
+  }
+  ios_scoped_urls[path] = url
+}
+
+///|
+fn ios_lookup_scoped_url(path : String) -> @Foundation.NSURL? {
+  ios_scoped_urls.get(path)
+}
+
+///|
 fn ios_present_doc_picker_open_async(
   presenter_fn : () -> @UIKit.UIViewController?,
   multiple : Bool,
@@ -146,7 +162,10 @@ fn ios_present_doc_picker_open_async(
     let out : Array[String] = []
     for url in urls {
       match url.path() {
-        Some(p) if p != "" => out.push(p)
+        Some(p) if p != "" => {
+          ios_register_scoped_url(p, url)
+          out.push(p)
+        }
         _ => ()
       }
     }
@@ -184,10 +203,11 @@ fn ios_present_doc_picker_save_async(
   let picker = match
     @UIKit.UIDocumentPickerViewController::new_for_exporting(
       [tmp_url][:],
-      as_copy=true,
+      as_copy=false,
     ) {
     Some(p) => p
     None => {
+      ignore(fs_remove(tmp_path, false))
       on_complete(@caps_desktop_io.DialogResult::Cancelled)
       return
     }
@@ -197,6 +217,7 @@ fn ios_present_doc_picker_save_async(
     for url in urls {
       match url.path() {
         Some(p) if p != "" => {
+          ios_register_scoped_url(p, url)
           saved = Some(p)
           break
         }
@@ -205,7 +226,10 @@ fn ios_present_doc_picker_save_async(
     }
     match saved {
       Some(p) => on_complete(@caps_desktop_io.DialogResult::SavedPath(Some(p)))
-      None => on_complete(@caps_desktop_io.DialogResult::Cancelled)
+      None => {
+        ignore(fs_remove(tmp_path, false))
+        on_complete(@caps_desktop_io.DialogResult::Cancelled)
+      }
     }
   })
 }

@@ -380,6 +380,10 @@ pub fn linux_fs_write_all(path : String, data : Bytes) -> Result[Unit, String] {
 }
 
 ///|
+#borrow(path_utf8)
+extern "C" fn caps_linux_stat_size(path_utf8 : Bytes) -> Int64 = "caps_linux_stat_size"
+
+///|
 pub fn linux_fs_stat(path : String) -> (Bool, Int64, Int64)? {
   if @Posix.is_dir(path) {
     return Some((true, 0L, 0L))
@@ -387,9 +391,11 @@ pub fn linux_fs_stat(path : String) -> (Bool, Int64, Int64)? {
   if !@Posix.file_exists(path) {
     return None
   }
-  match linux_fs_read_all(path) {
-    Ok(b) => Some((false, b.length().to_int64(), 0L))
-    Err(_) => None
+  let sz = caps_linux_stat_size(@utf8.encode(path))
+  if sz < 0L {
+    None
+  } else {
+    Some((false, sz, 0L))
   }
 }
 

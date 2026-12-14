@@ -502,3 +502,50 @@ test "Wave A Android honest-feedback guards off-Android (crypto, health)" {
     is Err(_),
   )
 }
+
+///|
+test "Android CapSession files_cap_mount DialogBackedFilePanel lifecycle" {
+  let caps = AndroidCapBridge::new()
+  caps.simulate_file_panel_pick(
+    path="content://com.android.providers.downloads/document/99",
+    name="saf-notes.txt",
+    data=b"hello-cap",
+  )
+  let woke : Ref[Bool] = { val: false }
+  let sess = @cap_session.CapSession::new(
+    android_cap_bundle(caps, headless=false, wake_fn=fn() { woke.val = true }),
+  )
+  let events : Array[String] = []
+  let unsub = sess.subscribe("filePanel", fn(pl) { events.push(pl.stringify()) })
+  assert_eq(
+    sess.dispatch("files", "open", [Str("{}")]),
+    Ok(Str("{\"opened\":true}")),
+  )
+  assert_true(woke.val)
+  ignore(sess.pump_subscribers())
+  assert_eq(events, ["\"ready\""])
+  match sess.dispatch("files", "info", []) {
+    Ok(Str(info)) =>
+      assert_true(
+        info.contains("\"items\":[") &&
+        info.contains("content://com.android.providers.downloads/document/99") &&
+        info.contains("\"name\":\"saf-notes.txt\"") &&
+        info.contains("\"size\":9"),
+      )
+    _ => fail("expected files.info json")
+  }
+  assert_eq(
+    sess.dispatch("files", "readBytes", [Number(0.0), Number(0.0), Number(5.0)]),
+    Ok(ExternalBytes(b"hello")),
+  )
+  assert_eq(
+    sess.dispatch("files", "write", [Number(0.0), Number(0.0), Str("updated")]),
+    Ok(Int(7)),
+  )
+  assert_eq(
+    sess.dispatch("files", "readBytes", [Number(0.0), Number(0.0), Number(7.0)]),
+    Ok(ExternalBytes(b"updated")),
+  )
+  unsub()
+  sess.close()
+}

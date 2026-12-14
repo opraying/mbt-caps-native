@@ -288,6 +288,27 @@ pub impl @caps_desktop_io.DialogDriver for LinuxDialogDriver with fn show_dialog
                 result.val = @caps_desktop_io.DialogResult::Paths([p])
               _ => ()
             }
+          } else if s.multi_select {
+            let model = dlg.open_multiple_async(parent)
+            let paths : Array[String] = []
+            let n = model.length()
+            for i = 0; i < n; i = i + 1 {
+              match model.at(i) {
+                Some(obj) =>
+                  match @Gio.File::cast(obj) {
+                    Some(file) =>
+                      match file.path() {
+                        Some(p) if p != "" => paths.push(p)
+                        _ => ()
+                      }
+                    None => ()
+                  }
+                None => ()
+              }
+            }
+            if !paths.is_empty() {
+              result.val = @caps_desktop_io.DialogResult::Paths(paths)
+            }
           } else {
             match dlg.open_file_opt_async(parent) {
               Some(file) =>

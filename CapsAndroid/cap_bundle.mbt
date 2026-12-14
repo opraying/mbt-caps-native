@@ -3,7 +3,7 @@
 /// NotificationChannel / AndroidWebView / MediaPlayer / AndroidSqlite drivers.
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn kv_get(
+pub impl @caps_bundle.KvStorageDriver for AndroidCapBridge with fn kv_get(
   self,
   k,
 ) {
@@ -11,7 +11,7 @@ pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn kv_get(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn kv_set(
+pub impl @caps_bundle.KvStorageDriver for AndroidCapBridge with fn kv_set(
   self,
   k,
   v,
@@ -20,7 +20,7 @@ pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn kv_set(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn kv_remove(
+pub impl @caps_bundle.KvStorageDriver for AndroidCapBridge with fn kv_remove(
   self,
   k,
 ) {
@@ -28,21 +28,21 @@ pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn kv_remove(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn kv_clear(
+pub impl @caps_bundle.KvStorageDriver for AndroidCapBridge with fn kv_clear(
   self,
 ) {
   self.kv_clear()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn kv_keys(
+pub impl @caps_bundle.KvStorageDriver for AndroidCapBridge with fn kv_keys(
   self,
 ) {
   self.kv_keys()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn secret_get(
+pub impl @caps_bundle.SecretStoreDriver for AndroidCapBridge with fn secret_get(
   self,
   k,
 ) {
@@ -50,7 +50,7 @@ pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn secret_get(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn secret_set(
+pub impl @caps_bundle.SecretStoreDriver for AndroidCapBridge with fn secret_set(
   self,
   k,
   v,
@@ -59,7 +59,7 @@ pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn secret_set(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn secret_delete(
+pub impl @caps_bundle.SecretStoreDriver for AndroidCapBridge with fn secret_delete(
   self,
   k,
 ) {
@@ -67,7 +67,7 @@ pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn secret_delet
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn net_start(
+pub impl @caps_bundle.NetIoDriver for AndroidCapBridge with fn net_start(
   self,
   m,
   b,
@@ -76,14 +76,12 @@ pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn net_start(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn net_poll(
-  self,
-) {
+pub impl @caps_bundle.NetIoDriver for AndroidCapBridge with fn net_poll(self) {
   self.net_poll()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn net_take_buffer(
+pub impl @caps_bundle.NetIoDriver for AndroidCapBridge with fn net_take_buffer(
   self,
   h,
 ) {
@@ -91,7 +89,7 @@ pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn net_take_buf
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn net_cancel(
+pub impl @caps_bundle.NetIoDriver for AndroidCapBridge with fn net_cancel(
   _self,
   _h,
 ) {
@@ -99,21 +97,21 @@ pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn net_cancel(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn net_last_error(
+pub impl @caps_bundle.NetIoDriver for AndroidCapBridge with fn net_last_error(
   self,
 ) {
   self.net_last_error()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn has_pending_io(
+pub impl @caps_bundle.NetIoDriver for AndroidCapBridge with fn has_pending_io(
   self,
 ) {
   self.has_pending_io()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn io_open(
+pub impl @caps_bundle.NetIoDriver for AndroidCapBridge with fn io_open(
   self,
   k,
   u,
@@ -123,7 +121,7 @@ pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn io_open(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn io_send_text(
+pub impl @caps_bundle.NetIoDriver for AndroidCapBridge with fn io_send_text(
   self,
   h,
   t,
@@ -132,7 +130,7 @@ pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn io_send_text
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn io_send_bytes(
+pub impl @caps_bundle.NetIoDriver for AndroidCapBridge with fn io_send_bytes(
   self,
   h,
   b,
@@ -141,7 +139,7 @@ pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn io_send_byte
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn io_close(
+pub impl @caps_bundle.NetIoDriver for AndroidCapBridge with fn io_close(
   self,
   h,
   c,
@@ -151,14 +149,12 @@ pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn io_close(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn io_poll(
-  self,
-) {
+pub impl @caps_bundle.NetIoDriver for AndroidCapBridge with fn io_poll(self) {
   self.io_poll()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn io_consume(
+pub impl @caps_bundle.NetIoDriver for AndroidCapBridge with fn io_consume(
   self,
   r,
 ) {
@@ -166,7 +162,7 @@ pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn io_consume(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn io_bytes(
+pub impl @caps_bundle.NetIoDriver for AndroidCapBridge with fn io_bytes(
   self,
   x,
 ) {
@@ -174,53 +170,312 @@ pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn io_bytes(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn file_panel_open(
-  self,
-  m,
-) {
-  self.file_panel_open(m)
+fn android_fs_disk_ops() -> @caps_fs.FsDiskOps {
+  {
+    ensure_dir: android_fs_ensure_dir,
+    read_all: android_fs_read_all,
+    read_at: None,
+    write_all: android_fs_write_all,
+    stat: android_fs_stat,
+    list: Some(android_fs_list),
+    remove: android_fs_remove,
+    rename: android_fs_rename,
+  }
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn file_panel_save(
-  self,
-  m,
-) {
-  self.file_panel_save(m)
+fn android_slice_bytes(
+  bytes : Bytes,
+  offset : Int64,
+  max : Int32,
+) -> Bytes raise @caps_desktop_io.DesktopIoError {
+  if offset < 0L || max < 0 {
+    raise @caps_desktop_io.DesktopIoError::InvalidSpec(
+      "PickedFile::read_bytes: negative offset or length",
+    )
+  }
+  if max == 0 || offset >= bytes.length().to_int64() {
+    return b""
+  }
+  let start = offset.to_int()
+  let avail = bytes.length() - start
+  let take = if max < avail { max } else { avail }
+  bytes[start:start + take].to_owned()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn file_panel_info(
-  self,
-) {
-  self.file_panel_info()
+fn android_merge_bytes(
+  prev : Bytes,
+  offset : Int64,
+  data : Bytes,
+) -> Bytes raise @caps_desktop_io.DesktopIoError {
+  if offset < 0L {
+    raise @caps_desktop_io.DesktopIoError::InvalidSpec(
+      "PickedFile::write_bytes: negative offset",
+    )
+  }
+  if offset == 0L {
+    return data
+  }
+  let max_bytes = 64 * 1024 * 1024
+  if offset > max_bytes.to_int64() {
+    raise @caps_desktop_io.DesktopIoError::InvalidSpec(
+      "PickedFile::write_bytes: offset exceeds 64 MiB limit",
+    )
+  }
+  let start = offset.to_int()
+  if data.length() > max_bytes - start {
+    raise @caps_desktop_io.DesktopIoError::InvalidSpec(
+      "PickedFile::write_bytes: write exceeds 64 MiB limit",
+    )
+  }
+  let needed = (start + data.length()).max(prev.length())
+  let buf = Array::make(needed, b'\x00')
+  for i = 0; i < prev.length(); i = i + 1 {
+    buf[i] = prev[i]
+  }
+  for i = 0; i < data.length(); i = i + 1 {
+    buf[start + i] = data[i]
+  }
+  Bytes::from_array(buf[:])
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn file_panel_read_bytes(
-  self,
-  i,
-  o,
-  l,
-) {
-  self.file_panel_read_bytes(i, o, l)
+fn android_picked_name(path : String) -> String {
+  match path.rev_find("/") {
+    Some(i) if i + 1 < path.length() => path[i + 1:].to_owned()
+    _ => path
+  }
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn file_panel_write(
-  self,
-  i,
-  o,
-  s,
-) {
-  self.file_panel_write(i, o, s)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for AndroidCapBridge with fn file_panel_poll_done(
-  self,
-) {
-  self.file_panel_poll_done()
+fn android_picked_file(
+  caps : AndroidCapBridge,
+  activity_fn : () -> @AndroidApp.Activity?,
+  resolved_context : @AndroidContent.Context?,
+  path : String,
+  _save_mode : Bool,
+) -> Result[@caps_desktop_io.PickedFile, String] {
+  match caps.find_simulated_item_index(path) {
+    Some(idx) => {
+      let (_, name, _) = caps.file_panel_items[idx]
+      return Ok({
+        name,
+        path: Some(path),
+        size: fn() {
+          if idx < caps.file_panel_items.length() {
+            caps.file_panel_items[idx].2.length().to_int64()
+          } else {
+            0L
+          }
+        },
+        mime: None,
+        is_dir: false,
+        read_bytes: fn(offset, max) {
+          if idx >= caps.file_panel_items.length() {
+            return Err(
+              @caps_desktop_io.DesktopIoError::DriverError(
+                "simulated file panel item out of range",
+              ),
+            )
+          }
+          try {
+            Ok(android_slice_bytes(caps.file_panel_items[idx].2, offset, max))
+          } catch {
+            e => Err(e)
+          }
+        },
+        write_bytes: fn(offset, data) {
+          if idx >= caps.file_panel_items.length() {
+            return Err(
+              @caps_desktop_io.DesktopIoError::DriverError(
+                "simulated file panel item out of range",
+              ),
+            )
+          }
+          let (p, n, prev) = caps.file_panel_items[idx]
+          let merged = android_merge_bytes(prev, offset, data) catch {
+            e => return Err(e)
+          }
+          caps.file_panel_items[idx] = (p, n, merged)
+          Ok(data.length())
+        },
+      })
+    }
+    None => ()
+  }
+  if path.has_prefix("content://") {
+    let uri = @AndroidNet.Uri::parse(path)
+    let resolve_ctx = fn() -> @AndroidContent.Context? {
+      match activity_fn() {
+        Some(a) => Some(a.as_context())
+        None => resolved_context
+      }
+    }
+    return Ok({
+      name: android_picked_name(path),
+      path: Some(path),
+      size: fn() {
+        if !@JniRuntime.is_android() {
+          return 0L
+        }
+        match resolve_ctx() {
+          Some(ctx) =>
+            try {
+              @AndroidContent.read_uri_bytes(ctx, uri).length().to_int64()
+            } catch {
+              _ => 0L
+            }
+          None => 0L
+        }
+      },
+      mime: None,
+      is_dir: false,
+      read_bytes: fn(offset, max) {
+        if offset < 0L || max < 0 {
+          return Err(
+            @caps_desktop_io.DesktopIoError::InvalidSpec(
+              "PickedFile::read_bytes: negative offset or length",
+            ),
+          )
+        }
+        if max == 0 {
+          return Ok(b"")
+        }
+        if !@JniRuntime.is_android() {
+          return Err(
+            @caps_desktop_io.DesktopIoError::DriverError(
+              "SAF content URI reads require an Android runtime",
+            ),
+          )
+        }
+        let ctx = match resolve_ctx() {
+          Some(c) => c
+          None =>
+            return Err(
+              @caps_desktop_io.DesktopIoError::DriverError(
+                "Android Context unavailable",
+              ),
+            )
+        }
+        let bytes = @AndroidContent.read_uri_bytes(ctx, uri) catch {
+          _ =>
+            return Err(
+              @caps_desktop_io.DesktopIoError::DriverError(
+                "failed to read SAF content URI: \{path}",
+              ),
+            )
+        }
+        try {
+          Ok(android_slice_bytes(bytes, offset, max))
+        } catch {
+          e => Err(e)
+        }
+      },
+      write_bytes: fn(offset, data) {
+        if offset < 0L {
+          return Err(
+            @caps_desktop_io.DesktopIoError::InvalidSpec(
+              "PickedFile::write_bytes: negative offset",
+            ),
+          )
+        }
+        if !@JniRuntime.is_android() {
+          return Err(
+            @caps_desktop_io.DesktopIoError::DriverError(
+              "SAF content URI writes require an Android runtime",
+            ),
+          )
+        }
+        let ctx = match resolve_ctx() {
+          Some(c) => c
+          None =>
+            return Err(
+              @caps_desktop_io.DesktopIoError::DriverError(
+                "Android Context unavailable",
+              ),
+            )
+        }
+        let payload = if offset == 0L {
+          data
+        } else {
+          let prev = @AndroidContent.read_uri_bytes(ctx, uri) catch {
+            _ => b""
+          }
+          android_merge_bytes(prev, offset, data) catch {
+            e => return Err(e)
+          }
+        }
+        @AndroidContent.write_uri_bytes(ctx, uri, payload) catch {
+          _ =>
+            return Err(
+              @caps_desktop_io.DesktopIoError::DriverError(
+                "failed to write SAF content URI: \{path}",
+              ),
+            )
+        }
+        Ok(data.length())
+      },
+    })
+  }
+  let is_dir = match android_fs_stat(path) {
+    Some((d, _, _)) => d
+    None => false
+  }
+  Ok({
+    name: android_picked_name(path),
+    path: Some(path),
+    size: fn() {
+      match android_fs_stat(path) {
+        Some((_, sz, _)) => sz.max(0L)
+        None => 0L
+      }
+    },
+    mime: None,
+    is_dir,
+    read_bytes: fn(offset, max) {
+      if offset < 0L || max < 0 {
+        return Err(
+          @caps_desktop_io.DesktopIoError::InvalidSpec(
+            "PickedFile::read_bytes: negative offset or length",
+          ),
+        )
+      }
+      if max == 0 {
+        return Ok(b"")
+      }
+      match android_fs_read_all(path) {
+        Ok(bytes) =>
+          try {
+            Ok(android_slice_bytes(bytes, offset, max))
+          } catch {
+            e => Err(e)
+          }
+        Err(e) => Err(@caps_desktop_io.DesktopIoError::DriverError(e))
+      }
+    },
+    write_bytes: fn(offset, data) {
+      if offset < 0L {
+        return Err(
+          @caps_desktop_io.DesktopIoError::InvalidSpec(
+            "PickedFile::write_bytes: negative offset",
+          ),
+        )
+      }
+      let payload = if offset == 0L {
+        data
+      } else {
+        let prev = android_fs_read_all(path).unwrap_or(b"")
+        android_merge_bytes(prev, offset, data) catch {
+          e => return Err(e)
+        }
+      }
+      match android_fs_write_all(path, payload) {
+        Ok(_) => Ok(data.length())
+        Err(e) => Err(@caps_desktop_io.DesktopIoError::DriverError(e))
+      }
+    },
+  })
 }
 
 ///|
@@ -259,6 +514,7 @@ pub fn android_cap_bundle(
   headless~ : Bool = false,
   context~ : @AndroidContent.Context? = None,
   activity~ : @AndroidApp.Activity? = None,
+  activity_fn~ : () -> @AndroidApp.Activity? = fn() { None },
   live_window_insets~ : (() -> (Double, Double, Double, Double))? = None,
   viewport_metrics~ : AndroidViewportMetrics? = None,
   set_rotary_motion_listener~ : (((@AndroidView.MotionEvent) -> Unit) -> Unit)? = None,
@@ -271,8 +527,41 @@ pub fn android_cap_bundle(
   let clipboard : &@caps_clipboard.ClipboardDriver = AndroidClipboardDriver::new(
     caps,
   )
-  let core = @caps_bundle.CoreCapHooks::from_transport(
-    caps,
+  let eff_activity_fn = fn() {
+    match activity_fn() {
+      Some(a) => Some(a)
+      None =>
+        match activity {
+          Some(a) => Some(a)
+          None => caps.activity
+        }
+    }
+  }
+  let eff_wake_fn = fn() {
+    wake_fn()
+    (caps.wake)()
+  }
+  let dialog = AndroidDialogDriver::new(
+    headless~,
+    activity~,
+    activity_provider=eff_activity_fn,
+    simulated_paths=fn() { caps.simulated_file_panel_paths() },
+  )
+  let file_panel = @cap_session.DialogBackedFilePanel::new(
+    dialog,
+    disk=android_fs_disk_ops(),
+    open_picked=fn(path, save_mode) {
+      android_picked_file(
+        caps, eff_activity_fn, resolved_context, path, save_mode,
+      )
+    },
+    wake=eff_wake_fn,
+  )
+  let core = @caps_bundle.CoreCapHooks::from_drivers(
+    kv=caps,
+    secrets=caps,
+    net_io=caps,
+    file_panel~,
     clipboard~,
     sys_info=fn() {
       {
@@ -284,9 +573,7 @@ pub fn android_cap_bundle(
         cpu_count: 1,
       }
     },
-    wake_fn~,
-    enable_file_panel=!headless &&
-      (activity is Some(_) || caps.has_simulated_file_panel()),
+    wake_fn=eff_wake_fn,
   )
   let pty : &@caps_terminal.PtyDriver = if headless {
     (@caps_terminal.MemoryPtyDriver::new() : &@caps_terminal.PtyDriver)
@@ -320,7 +607,7 @@ pub fn android_cap_bundle(
     audio_codec=Some(android_audio_codec()),
     audio_input=Some(android_audio_input_driver()),
     crypto=AndroidCryptoDriver::new(headless~),
-    dialog=AndroidDialogDriver::new(headless~, activity~),
+    dialog~,
     notification=AndroidNotificationDriver::new(),
     dnd_host=@caps_desktop_io.DndHost::new(),
     sqlite=AndroidSqliteDriver::new(),
@@ -444,6 +731,9 @@ pub fn android_cap_bundle(
     // (`play-services-wearable`), which is not bundled; do not fake with
     // `MemoryCompanionDriver`.
     companion=@caps_companion.UnsupportedCompanionDriver::new(),
-    transport=Some(caps),
+    kv_storage=Some(caps),
+    secret_store=Some(caps),
+    net_io=Some(caps),
+    file_panel=Some(file_panel),
   )
 }

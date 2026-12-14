@@ -50,6 +50,7 @@ fn win_run_file_dialog(
   default_path : String?,
   default_name : String?,
   multi_select : Bool,
+  can_choose_directories : Bool,
   filters : Array[@caps_desktop_io.FileFilter],
 ) -> @caps_desktop_io.DialogResult {
   if !win_desktop_supported() {
@@ -87,6 +88,48 @@ fn win_run_file_dialog(
         Some(chosen) if chosen != "" =>
           @caps_desktop_io.DialogResult::SavedPath(Some(chosen))
         _ => @caps_desktop_io.DialogResult::Cancelled
+      }
+    } else if can_choose_directories {
+      @Combaseapi.co_init_sta() catch {
+        _ => ()
+      }
+      let dlg = @Shobjidl_core.file_open_dialog_new()
+      defer ignore(dlg.release())
+      let cur_opts = dlg.options() catch { _ => 0U }
+      let mut opts = cur_opts |
+        @Shobjidl_core.FOS_PICKFOLDERS |
+        @Shobjidl_core.FOS_FORCEFILESYSTEM
+      if multi_select {
+        opts = opts | @Shobjidl_core.FOS_ALLOWMULTISELECT
+      }
+      dlg.put_options(opts)
+      match title_opt {
+        Some(t) => dlg.put_title(t)
+        None => ()
+      }
+      match dir_opt {
+        Some(dp) =>
+          try {
+            let folder_item = @Shobjidl_core.shell_item_from_path(dp)
+            defer ignore(folder_item.release())
+            dlg.set_folder_checked(folder_item)
+          } catch {
+            _ => ()
+          }
+        None => ()
+      }
+      if multi_select {
+        let paths = dlg.results_paths(hwnd_owner=hwnd)
+        if paths.length() > 0 {
+          @caps_desktop_io.DialogResult::Paths(paths)
+        } else {
+          @caps_desktop_io.DialogResult::Cancelled
+        }
+      } else {
+        match dlg.result_path(hwnd_owner=hwnd) {
+          Some(p) if p != "" => @caps_desktop_io.DialogResult::Paths([p])
+          _ => @caps_desktop_io.DialogResult::Cancelled
+        }
       }
     } else {
       let opened = if built_filters.is_empty() {
@@ -188,6 +231,7 @@ pub impl @caps_desktop_io.DialogDriver for WindowsDialogDriver with fn show_dial
         s.default_path,
         None,
         s.multi_select,
+        s.can_choose_directories,
         s.filters,
       )
     @caps_desktop_io.DialogSpec::SaveFile(s) =>
@@ -198,6 +242,7 @@ pub impl @caps_desktop_io.DialogDriver for WindowsDialogDriver with fn show_dial
         s.default_path,
         s.default_name,
         false,
+        false,
         s.filters,
       )
     @caps_desktop_io.DialogSpec::MessageBox(m) => {
@@ -207,7 +252,9 @@ pub impl @caps_desktop_io.DialogDriver for WindowsDialogDriver with fn show_dial
         @caps_desktop_io.MessageBoxKind::Error => @Winuser.MB_ICONERROR
         @caps_desktop_io.MessageBoxKind::Question => @Winuser.MB_ICONQUESTION
       }
-      let btn_style = if m.buttons.length() > 1 {
+      let btn_style = if m.buttons.length() >= 3 {
+        @Winuser.MB_YESNOCANCEL
+      } else if m.buttons.length() > 1 {
         @Winuser.MB_YESNO
       } else {
         @Winuser.MB_OK
@@ -225,7 +272,11 @@ pub impl @caps_desktop_io.DialogDriver for WindowsDialogDriver with fn show_dial
         )
         // IDOK = 1, IDCANCEL = 2, IDYES = 6, IDNO = 7
         if code == 2 {
-          @caps_desktop_io.DialogResult::Cancelled
+          if m.buttons.length() >= 3 {
+            @caps_desktop_io.DialogResult::ButtonIndex(2)
+          } else {
+            @caps_desktop_io.DialogResult::Cancelled
+          }
         } else if m.buttons.length() > 1 && code == 7 {
           @caps_desktop_io.DialogResult::ButtonIndex(1)
         } else {

@@ -234,14 +234,23 @@ fn ios_picked_file(
     Some((d, _, _)) => d
     None => false
   }
-  let url = @Foundation.NSURL::file_url_with_path(path)
+  let url = match ios_lookup_scoped_url(path) {
+    Some(u) => u
+    None => @Foundation.NSURL::file_url_with_path(path)
+  }
   Ok({
     name,
     path: Some(path),
     size: fn() {
-      match fs_stat(path) {
-        Some((_, sz, _)) => sz.max(0L)
-        None => 0L
+      let scoped = url.start_accessing_security_scoped_resource()
+      defer (if scoped { url.stop_accessing_security_scoped_resource() })
+      match url.file_size() {
+        Some(sz) => sz.max(0L)
+        None =>
+          match fs_stat(path) {
+            Some((_, sz, _)) => sz.max(0L)
+            None => 0L
+          }
       }
     },
     mime: None,

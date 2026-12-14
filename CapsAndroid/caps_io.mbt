@@ -506,6 +506,33 @@ pub fn AndroidCapBridge::has_simulated_file_panel(
 }
 
 ///|
+fn AndroidCapBridge::simulated_file_panel_paths(
+  self : AndroidCapBridge,
+) -> Array[String]? {
+  if self.file_panel_simulated && !self.file_panel_items.is_empty() {
+    Some(self.file_panel_items.map(fn(it) { it.0 }))
+  } else {
+    None
+  }
+}
+
+///|
+fn AndroidCapBridge::find_simulated_item_index(
+  self : AndroidCapBridge,
+  path : String,
+) -> Int? {
+  if !self.file_panel_simulated {
+    return None
+  }
+  for i, item in self.file_panel_items {
+    if item.0 == path {
+      return Some(i)
+    }
+  }
+  None
+}
+
+///|
 fn parse_file_panel_default_name(meta_json : String) -> String {
   let parsed : Result[Json, _] = Ok(@json.parse(meta_json)) catch {
     e => Err(e)

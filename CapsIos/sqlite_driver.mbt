@@ -374,11 +374,8 @@ pub fn fs_stat(path : String) -> (Bool, Int64, Int64)? {
   if is_dir {
     return Some((true, 0L, 0L))
   }
-  let sz = match @Foundation.NSData::data_with_contents_of_file(path) {
-    Some(d) => d.len()
-    None => 0L
-  }
-  Some((false, sz, 0L))
+  let sz = @Foundation.NSURL::file_url_with_path(path).file_size().unwrap_or(0L)
+  Some((false, sz.max(0L), 0L))
 }
 
 ///|

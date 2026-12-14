@@ -3,7 +3,7 @@
 /// MediaFoundation / WebView / WinSqlite / ConPTY drivers.
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn kv_get(
+pub impl @caps_bundle.KvStorageDriver for Win32CapBridge with fn kv_get(
   self,
   k,
 ) {
@@ -11,7 +11,7 @@ pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn kv_get(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn kv_set(
+pub impl @caps_bundle.KvStorageDriver for Win32CapBridge with fn kv_set(
   self,
   k,
   v,
@@ -20,7 +20,7 @@ pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn kv_set(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn kv_remove(
+pub impl @caps_bundle.KvStorageDriver for Win32CapBridge with fn kv_remove(
   self,
   k,
 ) {
@@ -28,17 +28,17 @@ pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn kv_remove(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn kv_clear(self) {
+pub impl @caps_bundle.KvStorageDriver for Win32CapBridge with fn kv_clear(self) {
   self.kv_clear()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn kv_keys(self) {
+pub impl @caps_bundle.KvStorageDriver for Win32CapBridge with fn kv_keys(self) {
   self.kv_keys()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn secret_get(
+pub impl @caps_bundle.SecretStoreDriver for Win32CapBridge with fn secret_get(
   self,
   k,
 ) {
@@ -46,7 +46,7 @@ pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn secret_get(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn secret_set(
+pub impl @caps_bundle.SecretStoreDriver for Win32CapBridge with fn secret_set(
   self,
   k,
   v,
@@ -55,7 +55,7 @@ pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn secret_set(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn secret_delete(
+pub impl @caps_bundle.SecretStoreDriver for Win32CapBridge with fn secret_delete(
   self,
   k,
 ) {
@@ -63,7 +63,7 @@ pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn secret_delete(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn net_start(
+pub impl @caps_bundle.NetIoDriver for Win32CapBridge with fn net_start(
   self,
   m,
   b,
@@ -72,12 +72,12 @@ pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn net_start(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn net_poll(self) {
+pub impl @caps_bundle.NetIoDriver for Win32CapBridge with fn net_poll(self) {
   self.net_poll()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn net_take_buffer(
+pub impl @caps_bundle.NetIoDriver for Win32CapBridge with fn net_take_buffer(
   self,
   h,
 ) {
@@ -85,7 +85,7 @@ pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn net_take_buffe
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn net_cancel(
+pub impl @caps_bundle.NetIoDriver for Win32CapBridge with fn net_cancel(
   self,
   h,
 ) {
@@ -93,21 +93,21 @@ pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn net_cancel(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn net_last_error(
+pub impl @caps_bundle.NetIoDriver for Win32CapBridge with fn net_last_error(
   self,
 ) {
   self.net_last_error()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn has_pending_io(
+pub impl @caps_bundle.NetIoDriver for Win32CapBridge with fn has_pending_io(
   self,
 ) {
   self.has_pending_io()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn io_open(
+pub impl @caps_bundle.NetIoDriver for Win32CapBridge with fn io_open(
   self,
   k,
   u,
@@ -117,7 +117,7 @@ pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn io_open(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn io_send_text(
+pub impl @caps_bundle.NetIoDriver for Win32CapBridge with fn io_send_text(
   self,
   h,
   t,
@@ -126,7 +126,7 @@ pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn io_send_text(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn io_send_bytes(
+pub impl @caps_bundle.NetIoDriver for Win32CapBridge with fn io_send_bytes(
   self,
   h,
   b,
@@ -135,7 +135,7 @@ pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn io_send_bytes(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn io_close(
+pub impl @caps_bundle.NetIoDriver for Win32CapBridge with fn io_close(
   self,
   h,
   c,
@@ -145,12 +145,12 @@ pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn io_close(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn io_poll(self) {
+pub impl @caps_bundle.NetIoDriver for Win32CapBridge with fn io_poll(self) {
   self.io_poll()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn io_consume(
+pub impl @caps_bundle.NetIoDriver for Win32CapBridge with fn io_consume(
   self,
   r,
 ) {
@@ -158,7 +158,7 @@ pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn io_consume(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn io_bytes(
+pub impl @caps_bundle.NetIoDriver for Win32CapBridge with fn io_bytes(
   self,
   x,
 ) {
@@ -166,53 +166,17 @@ pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn io_bytes(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn file_panel_open(
-  self,
-  m,
-) {
-  self.file_panel_open(m)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn file_panel_save(
-  self,
-  m,
-) {
-  self.file_panel_save(m)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn file_panel_info(
-  self,
-) {
-  self.file_panel_info()
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn file_panel_read_bytes(
-  self,
-  i,
-  o,
-  l,
-) {
-  self.file_panel_read_bytes(i, o, l)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn file_panel_write(
-  self,
-  i,
-  o,
-  s,
-) {
-  self.file_panel_write(i, o, s)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for Win32CapBridge with fn file_panel_poll_done(
-  self,
-) {
-  self.file_panel_poll_done()
+fn windows_fs_disk_ops() -> @caps_fs.FsDiskOps {
+  {
+    ensure_dir: win_fs_ensure_dir,
+    read_all: win_fs_read_all,
+    read_at: None,
+    write_all: win_fs_write_all,
+    stat: win_fs_stat,
+    list: None,
+    remove: win_fs_remove,
+    rename: win_fs_rename,
+  }
 }
 
 ///|
@@ -233,8 +197,32 @@ pub fn windows_cap_bundle(
   let clipboard : &@caps_clipboard.ClipboardDriver = WindowsClipboardDriver::new(
     headless~,
   )
-  let core = @caps_bundle.CoreCapHooks::from_transport(
-    caps,
+  let eff_wake_fn = fn() {
+    wake_fn()
+    (caps.wake)()
+  }
+  let eff_hwnd_provider = fn() {
+    let h = hwnd_provider()
+    if h != 0UL {
+      h
+    } else {
+      (caps.hwnd_fn)()
+    }
+  }
+  let dialog = WindowsDialogDriver::new(
+    headless~,
+    hwnd_provider=eff_hwnd_provider,
+  )
+  let file_panel = @cap_session.DialogBackedFilePanel::new(
+    dialog,
+    disk=windows_fs_disk_ops(),
+    wake=eff_wake_fn,
+  )
+  let core = @caps_bundle.CoreCapHooks::from_drivers(
+    kv=caps,
+    secrets=caps,
+    net_io=caps,
+    file_panel~,
     clipboard~,
     sys_info=fn() {
       {
@@ -247,15 +235,15 @@ pub fn windows_cap_bundle(
       }
     },
     dirty_ref~,
-    wake_fn~,
+    wake_fn=eff_wake_fn,
   )
   let eff_tray = match tray {
     Some(t) => t
-    None => WindowsTrayDriver::new(hwnd_provider~)
+    None => WindowsTrayDriver::new(hwnd_provider=eff_hwnd_provider)
   }
   let eff_hotkeys = match hotkeys {
     Some(h) => h
-    None => WindowsHotkeyDriver::new(hwnd_provider~)
+    None => WindowsHotkeyDriver::new(hwnd_provider=eff_hwnd_provider)
   }
   @caps_bundle.NativeCapBundle::new(
     core~,
@@ -270,7 +258,7 @@ pub fn windows_cap_bundle(
     audio_codec=Some(windows_audio_codec()),
     audio_input=Some(windows_audio_input_driver(allow_mock_fallback=true)),
     crypto=WindowsCryptoDriver::new(headless~),
-    dialog=WindowsDialogDriver::new(headless~, hwnd_provider~),
+    dialog~,
     notification=WindowsNotificationDriver::new(),
     dnd_host=@caps_desktop_io.DndHost::new(),
     sqlite=WindowsSqliteDriver::new(),
@@ -283,11 +271,14 @@ pub fn windows_cap_bundle(
     camera=WindowsCameraDriver::new(headless~),
     biometrics=WindowsBiometricsDriver::new(headless~),
     haptics=@caps_haptics.NoopHapticsDriver::new(),
-    share=WindowsShareDriver::new(headless~, hwnd_provider~),
+    share=WindowsShareDriver::new(headless~, hwnd_provider=eff_hwnd_provider),
     process=WindowsProcessDriver::new(headless~),
     netproxy=WindowsNetProxyDriver::new(),
     discovery=WindowsDiscoveryDriver::new(headless~),
-    permissions=WindowsPermissionDriver::new(headless~, hwnd_provider~),
+    permissions=WindowsPermissionDriver::new(
+      headless~,
+      hwnd_provider=eff_hwnd_provider,
+    ),
     sensors=WindowsSensorDriver::new(headless~),
     eyedropper=WindowsEyedropperProvider::new(headless~),
     updater=windows_updater_driver(headless~),
@@ -318,6 +309,9 @@ pub fn windows_cap_bundle(
     imageedit=WindowsImageEditDriver::new(headless~),
     analytics=WindowsAnalyticsDriver::new(headless~),
     recent_docs=WindowsRecentDocsDriver::new(headless~),
-    transport=Some(caps),
+    kv_storage=Some(caps),
+    secret_store=Some(caps),
+    net_io=Some(caps),
+    file_panel=Some(file_panel),
   )
 }

@@ -340,6 +340,13 @@ pub impl @caps_desktop_io.DialogDriver for IosDialogDriver with fn show_dialog(
     Some(raw) if raw != "" => return @caps_desktop_io.decode_dialog_result(raw)
     _ => ()
   }
+  match (spec, @env.get_env_var("CAPS_MOCK_FILE_PANEL_PATH")) {
+    (@caps_desktop_io.DialogSpec::OpenFile(_), Some(p)) if p != "" =>
+      return @caps_desktop_io.DialogResult::Paths([p])
+    (@caps_desktop_io.DialogSpec::SaveFile(_), Some(p)) if p != "" =>
+      return @caps_desktop_io.DialogResult::SavedPath(Some(p))
+    _ => ()
+  }
   if self.headless || !@UIKit.is_uikit_available() {
     return @caps_desktop_io.DialogResult::Cancelled
   }

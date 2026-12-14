@@ -3,7 +3,7 @@
 /// so headless core retains strictly <= 5 `DT_NEEDED`.
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn kv_get(
+pub impl @caps_bundle.KvStorageDriver for LinuxCapBridge with fn kv_get(
   self,
   k,
 ) {
@@ -11,7 +11,7 @@ pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn kv_get(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn kv_set(
+pub impl @caps_bundle.KvStorageDriver for LinuxCapBridge with fn kv_set(
   self,
   k,
   v,
@@ -20,7 +20,7 @@ pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn kv_set(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn kv_remove(
+pub impl @caps_bundle.KvStorageDriver for LinuxCapBridge with fn kv_remove(
   self,
   k,
 ) {
@@ -28,17 +28,17 @@ pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn kv_remove(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn kv_clear(self) {
+pub impl @caps_bundle.KvStorageDriver for LinuxCapBridge with fn kv_clear(self) {
   self.kv_clear()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn kv_keys(self) {
+pub impl @caps_bundle.KvStorageDriver for LinuxCapBridge with fn kv_keys(self) {
   self.kv_keys()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn secret_get(
+pub impl @caps_bundle.SecretStoreDriver for LinuxCapBridge with fn secret_get(
   self,
   k,
 ) {
@@ -46,7 +46,7 @@ pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn secret_get(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn secret_set(
+pub impl @caps_bundle.SecretStoreDriver for LinuxCapBridge with fn secret_set(
   self,
   k,
   v,
@@ -55,7 +55,7 @@ pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn secret_set(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn secret_delete(
+pub impl @caps_bundle.SecretStoreDriver for LinuxCapBridge with fn secret_delete(
   self,
   k,
 ) {
@@ -63,7 +63,7 @@ pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn secret_delete(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn net_start(
+pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn net_start(
   self,
   m,
   b,
@@ -72,12 +72,12 @@ pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn net_start(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn net_poll(self) {
+pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn net_poll(self) {
   self.net_poll()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn net_take_buffer(
+pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn net_take_buffer(
   self,
   h,
 ) {
@@ -85,7 +85,7 @@ pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn net_take_buffe
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn net_cancel(
+pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn net_cancel(
   self,
   h,
 ) {
@@ -93,21 +93,21 @@ pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn net_cancel(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn net_last_error(
+pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn net_last_error(
   self,
 ) {
   self.net_last_error()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn has_pending_io(
+pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn has_pending_io(
   self,
 ) {
   self.has_pending_io()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn io_open(
+pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn io_open(
   self,
   k,
   u,
@@ -117,7 +117,7 @@ pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn io_open(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn io_send_text(
+pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn io_send_text(
   self,
   h,
   t,
@@ -126,7 +126,7 @@ pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn io_send_text(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn io_send_bytes(
+pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn io_send_bytes(
   self,
   h,
   b,
@@ -135,7 +135,7 @@ pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn io_send_bytes(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn io_close(
+pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn io_close(
   self,
   h,
   c,
@@ -145,12 +145,12 @@ pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn io_close(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn io_poll(self) {
+pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn io_poll(self) {
   self.io_poll()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn io_consume(
+pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn io_consume(
   self,
   r,
 ) {
@@ -158,7 +158,7 @@ pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn io_consume(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn io_bytes(
+pub impl @caps_bundle.NetIoDriver for LinuxCapBridge with fn io_bytes(
   self,
   x,
 ) {
@@ -166,53 +166,17 @@ pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn io_bytes(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn file_panel_open(
-  self,
-  m,
-) {
-  self.file_panel_open(m)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn file_panel_save(
-  self,
-  m,
-) {
-  self.file_panel_save(m)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn file_panel_info(
-  self,
-) {
-  self.file_panel_info()
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn file_panel_read_bytes(
-  self,
-  i,
-  o,
-  l,
-) {
-  self.file_panel_read_bytes(i, o, l)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn file_panel_write(
-  self,
-  i,
-  o,
-  s,
-) {
-  self.file_panel_write(i, o, s)
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for LinuxCapBridge with fn file_panel_poll_done(
-  self,
-) {
-  self.file_panel_poll_done()
+fn linux_fs_disk_ops() -> @caps_fs.FsDiskOps {
+  {
+    ensure_dir: linux_fs_ensure_dir,
+    read_all: linux_fs_read_all,
+    read_at: None,
+    write_all: linux_fs_write_all,
+    stat: linux_fs_stat,
+    list: None,
+    remove: fn(p, _recursive) { linux_fs_remove(p) },
+    rename: linux_fs_rename,
+  }
 }
 
 ///|
@@ -231,8 +195,37 @@ pub fn linux_cap_bundle(
   let clipboard : &@caps_clipboard.ClipboardDriver = LinuxClipboardDriver::new(
     caps,
   )
-  let core = @caps_bundle.CoreCapHooks::from_transport(
-    caps,
+  let eff_wake_fn = fn() {
+    wake_fn()
+    (caps.wake)()
+  }
+  let eff_parent_provider = fn() {
+    match parent_provider() {
+      Some(w) => Some(w)
+      None => (caps.window_fn)()
+    }
+  }
+  let eff_scope_provider = fn() {
+    match scope_provider() {
+      Some(s) => Some(s)
+      None => caps.scope_ref.val
+    }
+  }
+  let dialog = LinuxDialogDriver::new(
+    headless~,
+    parent_provider=eff_parent_provider,
+    scope_provider=eff_scope_provider,
+  )
+  let file_panel = @cap_session.DialogBackedFilePanel::new(
+    dialog,
+    disk=linux_fs_disk_ops(),
+    wake=eff_wake_fn,
+  )
+  let core = @caps_bundle.CoreCapHooks::from_drivers(
+    kv=caps,
+    secrets=caps,
+    net_io=caps,
+    file_panel~,
     clipboard~,
     sys_info=fn() {
       {
@@ -245,22 +238,30 @@ pub fn linux_cap_bundle(
       }
     },
     dirty_ref~,
-    wake_fn~,
+    wake_fn=eff_wake_fn,
   )
   @caps_bundle.NativeCapBundle::new(
     core~,
     window_manager=LinuxWindowManager::new(
-      parent_provider~,
+      parent_provider=eff_parent_provider,
       fallback_width=width,
       fallback_height=height,
     ),
-    tray=LinuxTrayDriver::new(headless~, scope_provider~, wake=wake_fn),
-    hotkeys=LinuxHotkeyDriver::new(headless~, scope_provider~, wake=wake_fn),
+    tray=LinuxTrayDriver::new(
+      headless~,
+      scope_provider=eff_scope_provider,
+      wake=eff_wake_fn,
+    ),
+    hotkeys=LinuxHotkeyDriver::new(
+      headless~,
+      scope_provider=eff_scope_provider,
+      wake=eff_wake_fn,
+    ),
     audio=LinuxAudioOutputDriver::new(app_name~),
     audio_codec=Some(linux_audio_codec()),
     audio_input=Some(linux_audio_input_driver(app_name~)),
     crypto=LinuxCryptoDriver::new(headless~),
-    dialog=LinuxDialogDriver::new(headless~, parent_provider~),
+    dialog~,
     notification=LinuxNotificationDriver::new(app_name~),
     dnd_host=@caps_desktop_io.DndHost::new(),
     sqlite=LinuxSqliteDriver::new(),
@@ -269,7 +270,7 @@ pub fn linux_cap_bundle(
     app_links~,
     single_instance=LinuxSingleInstanceDriver::new(headless~),
     login_item=LinuxLoginItemDriver::new(headless~),
-    menu=LinuxMenuDriver::new(headless~, parent_provider~),
+    menu=LinuxMenuDriver::new(headless~, parent_provider=eff_parent_provider),
     camera=LinuxCameraDriver::new(headless~),
     biometrics=LinuxBiometricsDriver::new(),
     haptics=@caps_haptics.NoopHapticsDriver::new(),
@@ -308,6 +309,9 @@ pub fn linux_cap_bundle(
     imageedit=LinuxImageEditDriver::new(headless~),
     analytics=LinuxAnalyticsDriver::new(headless~, app_id=app_name),
     recent_docs=LinuxRecentDocsDriver::new(headless~),
-    transport=Some(caps),
+    kv_storage=Some(caps),
+    secret_store=Some(caps),
+    net_io=Some(caps),
+    file_panel=Some(file_panel),
   )
 }

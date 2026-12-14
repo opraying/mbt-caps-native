@@ -15,7 +15,32 @@ pub fn WindowsDialogDriver::new(
 }
 
 ///|
-pub extend WindowsDialogDriver with @caps_desktop_io.DialogDriver::{show_dialog}
+pub extend WindowsDialogDriver with @caps_desktop_io.DialogDriver::{
+  show_dialog,
+  show_dialog_async,
+}
+
+///|
+fn win_build_filters(
+  filters : Array[@caps_desktop_io.FileFilter],
+) -> Array[(String, String)] {
+  let out : Array[(String, String)] = []
+  for f in filters {
+    let patterns : Array[String] = []
+    for ext in f.extensions {
+      if ext == "*" {
+        patterns.push("*.*")
+      } else if ext != "" {
+        patterns.push("*." + ext)
+      }
+    }
+    if !patterns.is_empty() {
+      let label = if f.name != "" { f.name } else { "Files" }
+      out.push((label, patterns.join(";")))
+    }
+  }
+  out
+}
 
 ///|
 fn win_run_file_dialog(
@@ -25,6 +50,7 @@ fn win_run_file_dialog(
   default_path : String?,
   default_name : String?,
   multi_select : Bool,
+  filters : Array[@caps_desktop_io.FileFilter],
 ) -> @caps_desktop_io.DialogResult {
   if !win_desktop_supported() {
     return @caps_desktop_io.DialogResult::Cancelled
@@ -38,27 +64,48 @@ fn win_run_file_dialog(
     Some(n) if n != "" => Some(n)
     _ => None
   }
+  let built_filters = win_build_filters(filters)
   try {
     if is_save {
-      match
+      let saved = if built_filters.is_empty() {
         @Commdlg.save_file_dialog(
           hwnd~,
           title?=title_opt,
           default_dir?=dir_opt,
           default_name?=name_opt,
-        ) {
+        )
+      } else {
+        @Commdlg.save_file_dialog(
+          hwnd~,
+          title?=title_opt,
+          default_dir?=dir_opt,
+          default_name?=name_opt,
+          filters=built_filters[:],
+        )
+      }
+      match saved {
         Some(chosen) if chosen != "" =>
           @caps_desktop_io.DialogResult::SavedPath(Some(chosen))
         _ => @caps_desktop_io.DialogResult::Cancelled
       }
     } else {
-      match
+      let opened = if built_filters.is_empty() {
         @Commdlg.open_file_dialog(
           hwnd~,
           title?=title_opt,
           default_dir?=dir_opt,
           multi_select~,
-        ) {
+        )
+      } else {
+        @Commdlg.open_file_dialog(
+          hwnd~,
+          title?=title_opt,
+          default_dir?=dir_opt,
+          filters=built_filters[:],
+          multi_select~,
+        )
+      }
+      match opened {
         Some(paths) if paths.length() > 0 =>
           @caps_desktop_io.DialogResult::Paths(paths)
         _ => @caps_desktop_io.DialogResult::Cancelled
@@ -70,12 +117,62 @@ fn win_run_file_dialog(
 }
 
 ///|
+pub impl @caps_desktop_io.DialogDriver for WindowsDialogDriver with fn show_dialog_async(
+  self,
+  spec,
+  on_complete,
+) {
+  match @env.get_env_var("CAPS_MOCK_DIALOG_RESPONSE") {
+    Some(raw) if raw != "" => {
+      let res : Result[@caps_desktop_io.DialogResult, @caps_desktop_io.DesktopIoError] = Ok(
+        @caps_desktop_io.decode_dialog_result(raw),
+      ) catch {
+        e => Err(e)
+      }
+      on_complete(res)
+      return
+    }
+    _ => ()
+  }
+  match (spec, @env.get_env_var("CAPS_MOCK_FILE_PANEL_PATH")) {
+    (@caps_desktop_io.DialogSpec::OpenFile(_), Some(p)) if p != "" => {
+      on_complete(Ok(@caps_desktop_io.DialogResult::Paths([p])))
+      return
+    }
+    (@caps_desktop_io.DialogSpec::SaveFile(_), Some(p)) if p != "" => {
+      on_complete(Ok(@caps_desktop_io.DialogResult::SavedPath(Some(p))))
+      return
+    }
+    _ => ()
+  }
+  if self.headless || !win_desktop_supported() {
+    on_complete(Ok(@caps_desktop_io.DialogResult::Cancelled))
+    return
+  }
+  @Win32Runtime.dispatch_main(fn() {
+    let res : Result[@caps_desktop_io.DialogResult, @caps_desktop_io.DesktopIoError] = Ok(
+      self.show_dialog(spec),
+    ) catch {
+      e => Err(e)
+    }
+    on_complete(res)
+  })
+}
+
+///|
 pub impl @caps_desktop_io.DialogDriver for WindowsDialogDriver with fn show_dialog(
   self,
   spec,
 ) {
   match @env.get_env_var("CAPS_MOCK_DIALOG_RESPONSE") {
     Some(raw) if raw != "" => return @caps_desktop_io.decode_dialog_result(raw)
+    _ => ()
+  }
+  match (spec, @env.get_env_var("CAPS_MOCK_FILE_PANEL_PATH")) {
+    (@caps_desktop_io.DialogSpec::OpenFile(_), Some(p)) if p != "" =>
+      return @caps_desktop_io.DialogResult::Paths([p])
+    (@caps_desktop_io.DialogSpec::SaveFile(_), Some(p)) if p != "" =>
+      return @caps_desktop_io.DialogResult::SavedPath(Some(p))
     _ => ()
   }
   if self.headless || !win_desktop_supported() {
@@ -91,6 +188,7 @@ pub impl @caps_desktop_io.DialogDriver for WindowsDialogDriver with fn show_dial
         s.default_path,
         None,
         s.multi_select,
+        s.filters,
       )
     @caps_desktop_io.DialogSpec::SaveFile(s) =>
       win_run_file_dialog(
@@ -100,6 +198,7 @@ pub impl @caps_desktop_io.DialogDriver for WindowsDialogDriver with fn show_dial
         s.default_path,
         s.default_name,
         false,
+        s.filters,
       )
     @caps_desktop_io.DialogSpec::MessageBox(m) => {
       let icon = match m.kind {

@@ -222,6 +222,124 @@ impl @caps_process.ProcessDriver for IosUnsupportedProcessDriver with fn spawn(
 }
 
 ///|
+fn ios_picked_file(
+  path : String,
+  save_mode : Bool,
+) -> Result[@caps_desktop_io.PickedFile, String] {
+  let name = match path.rev_find("/") {
+    Some(i) if i + 1 < path.length() => path[i + 1:].to_owned()
+    _ => path
+  }
+  let is_dir = match fs_stat(path) {
+    Some((d, _, _)) => d
+    None => false
+  }
+  let url = @Foundation.NSURL::file_url_with_path(path)
+  Ok({
+    name,
+    path: Some(path),
+    size: fn() {
+      match fs_stat(path) {
+        Some((_, sz, _)) => sz.max(0L)
+        None => 0L
+      }
+    },
+    mime: None,
+    is_dir,
+    read_bytes: fn(offset, max) {
+      if offset < 0L || max < 0 {
+        return Err(
+          @caps_desktop_io.DesktopIoError::InvalidSpec(
+            "PickedFile::read_bytes: negative offset or length",
+          ),
+        )
+      }
+      if max == 0 {
+        return Ok(b"")
+      }
+      let scoped = url.start_accessing_security_scoped_resource()
+      defer (if scoped { url.stop_accessing_security_scoped_resource() })
+      let bytes = match @Foundation.NSData::data_with_contents_of_url(url) {
+        Some(d) => d.to_bytes()
+        None =>
+          match fs_read_all(path) {
+            Ok(b) => b
+            Err(e) => return Err(@caps_desktop_io.DesktopIoError::DriverError(e))
+          }
+      }
+      let len = bytes.length().to_int64()
+      if offset >= len {
+        return Ok(b"")
+      }
+      let start = offset.to_int()
+      let avail = bytes.length() - start
+      let take = if max < avail { max } else { avail }
+      Ok(bytes[start:start + take].to_owned())
+    },
+    write_bytes: fn(offset, data) {
+      if offset < 0L {
+        return Err(
+          @caps_desktop_io.DesktopIoError::InvalidSpec(
+            "PickedFile::write_bytes: negative offset",
+          ),
+        )
+      }
+      let scoped = url.start_accessing_security_scoped_resource()
+      defer (if scoped { url.stop_accessing_security_scoped_resource() })
+      if offset == 0L {
+        if save_mode && @Foundation.NSData::from_bytes(data).write_to_url_atomically(url, false) {
+          return Ok(data.length())
+        }
+        if @Foundation.NSData::from_bytes(data).write_to_url_atomically(url, false) {
+          return Ok(data.length())
+        }
+        return match fs_write_all(path, data) {
+          Ok(_) => Ok(data.length())
+          Err(e) => Err(@caps_desktop_io.DesktopIoError::DriverError(e))
+        }
+      }
+      let prev = match @Foundation.NSData::data_with_contents_of_url(url) {
+        Some(d) => d.to_bytes()
+        None => fs_read_all(path).unwrap_or(b"")
+      }
+      let max_bytes = 64 * 1024 * 1024
+      if offset > max_bytes.to_int64() {
+        return Err(
+          @caps_desktop_io.DesktopIoError::InvalidSpec(
+            "PickedFile::write_bytes: offset exceeds 64 MiB limit",
+          ),
+        )
+      }
+      let start = offset.to_int()
+      if data.length() > max_bytes - start {
+        return Err(
+          @caps_desktop_io.DesktopIoError::InvalidSpec(
+            "PickedFile::write_bytes: write exceeds 64 MiB limit",
+          ),
+        )
+      }
+      let needed = (start + data.length()).max(prev.length())
+      let buf = Array::make(needed, b'\x00')
+      for i = 0; i < prev.length(); i = i + 1 {
+        buf[i] = prev[i]
+      }
+      for i = 0; i < data.length(); i = i + 1 {
+        buf[start + i] = data[i]
+      }
+      let merged = Bytes::from_array(buf[:])
+      if @Foundation.NSData::from_bytes(merged).write_to_url_atomically(url, false) {
+        Ok(data.length())
+      } else {
+        match fs_write_all(path, merged) {
+          Ok(_) => Ok(data.length())
+          Err(e) => Err(@caps_desktop_io.DesktopIoError::DriverError(e))
+        }
+      }
+    },
+  })
+}
+
+///|
 pub fn ios_cap_bundle(
   caps : IosCapBridge,
   headless~ : Bool = false,
@@ -231,6 +349,7 @@ pub fn ios_cap_bundle(
   viewport_metrics~ : IosViewportMetrics? = None,
   dirty_ref~ : Ref[Bool] = { val: false, },
   wake_fn~ : () -> Unit = fn() { () },
+  presenter_fn~ : () -> @UIKit.UIViewController? = fn() { None },
   app_links~ : @caps_app_links.DeepLinkHost = @caps_app_links.DeepLinkHost::new(),
 ) -> @caps_bundle.NativeCapBundle {
   let eff_metrics = match viewport_metrics {
@@ -244,9 +363,10 @@ pub fn ios_cap_bundle(
     wake_fn()
     (caps.wake)()
   }
-  let dialog = IosDialogDriver::new(headless~)
+  let dialog = IosDialogDriver::new(headless~, presenter_fn~)
   let file_panel = @cap_session.DialogBackedFilePanel::new(
     dialog,
+    open_picked=ios_picked_file,
     disk=ios_fs_disk_ops(),
     wake=eff_wake_fn,
   )

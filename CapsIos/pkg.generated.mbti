@@ -82,7 +82,7 @@ pub fn ios_audio_input_driver(headless? : Bool) -> @WebAudioApple.AppleAudioInpu
 
 pub fn ios_ble_driver(headless? : Bool) -> @CapsApple.AppleBleDriver
 
-pub fn ios_cap_bundle(IosCapBridge, headless? : Bool, width? : Double, height? : Double, scale? : Double, viewport_metrics? : IosViewportMetrics?, dirty_ref? : @ref.Ref[Bool], wake_fn? : () -> Unit, app_links? : @AppLinks.DeepLinkHost) -> @CapBundle.NativeCapBundle
+pub fn ios_cap_bundle(IosCapBridge, headless? : Bool, width? : Double, height? : Double, scale? : Double, viewport_metrics? : IosViewportMetrics?, dirty_ref? : @ref.Ref[Bool], wake_fn? : () -> Unit, presenter_fn? : () -> @UIKit.UIViewController?, app_links? : @AppLinks.DeepLinkHost) -> @CapBundle.NativeCapBundle
 
 pub fn ios_cloud_sync_driver(headless? : Bool) -> @CapsApple.AppleCloudSyncDriver
 

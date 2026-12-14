@@ -178,3 +178,17 @@ test "Wave A Windows honest-feedback guards (biometrics, ConPTY, health, eyedrop
     )
   }
 }
+
+///|
+test "CapsWindows win_fs_stat, win_fs_list, win_fs_rename, win_fs_remove" {
+  let ops = windows_fs_disk_ops()
+  assert_true(ops.list is Some(_))
+  assert_eq(win_fs_rename("", "dst"), Err("invalid path"))
+  assert_eq(win_fs_rename("src", ""), Err("invalid path"))
+  if !win_desktop_supported() {
+    assert_eq(win_fs_stat("nonexistent/file.txt"), None)
+    assert_eq(win_fs_list("nonexistent/dir"), Err("not found"))
+    assert_eq(win_fs_remove("nonexistent/dir", true), Err("not found"))
+    assert_eq(win_fs_rename("nonexistent/a", "nonexistent/b"), Err("not found"))
+  }
+}

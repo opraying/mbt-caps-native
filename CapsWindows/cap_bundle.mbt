@@ -161,7 +161,7 @@ fn windows_fs_disk_ops() -> @caps_fs.FsDiskOps {
     read_at: Some(win_fs_read_at),
     write_all: win_fs_write_all,
     stat: win_fs_stat,
-    list: None,
+    list: Some(win_fs_list),
     remove: win_fs_remove,
     rename: win_fs_rename,
   }

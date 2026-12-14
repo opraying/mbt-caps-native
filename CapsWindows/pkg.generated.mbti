@@ -134,6 +134,8 @@ pub fn win_extract_drop_paths(UInt64) -> Array[String]
 
 pub fn win_fs_ensure_dir(String) -> Bool
 
+pub fn win_fs_list(String) -> Result[Array[(String, Bool)], String]
+
 pub fn win_fs_read_all(String) -> Result[Bytes, String]
 
 pub fn win_fs_read_at(String, Int64, Int32) -> Result[(Bytes, Int64), String]

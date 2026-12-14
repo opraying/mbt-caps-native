@@ -384,7 +384,7 @@ pub fn win_fs_read_at(
     return Err("negative offset or length")
   }
   let win_path = path.replace(old="/", new="\\")
-  let attrs = @Fileapi.get_file_attributes(win_path)
+  let attrs = @Fileapi.file_attributes(win_path)
   if attrs == 0xFFFFFFFFU {
     return Err("not found")
   }
@@ -437,34 +437,52 @@ pub fn win_fs_write_all(path : String, data : Bytes) -> Result[Unit, String] {
 ///|
 pub fn win_fs_stat(path : String) -> (Bool, Int64, Int64)? {
   let win_path = path.replace(old="/", new="\\")
-  let attrs = @Fileapi.get_file_attributes(win_path)
-  if attrs == 0xFFFFFFFFU {
-    return None
+  let meta = @Fileapi.file_attribute_data(win_path) catch { _ => return None }
+  let size = if meta.is_dir {
+    0L
+  } else if meta.size > 0x7FFFFFFFFFFFFFFFUL {
+    0x7FFFFFFFFFFFFFFFL
+  } else {
+    meta.size.reinterpret_as_int64()
   }
-  let is_dir = (attrs & 0x10U) != 0U
-  if is_dir {
-    return Some((true, 0L, 0L))
-  }
-  // GENERIC_READ (0x80000000), FILE_SHARE_READ|WRITE|DELETE (7),
-  // OPEN_EXISTING (3), FILE_ATTRIBUTE_NORMAL (0x80).
-  let sz = try {
-    let h = @Fileapi.create_file_owned(win_path, 0x80000000U, 7U, 3U, 0x80U)
-    defer ignore(h.close())
-    @Fileapi.get_file_size_ex(h)
-  } catch {
-    _ => 0L
-  }
-  Some((false, sz, 0L))
+  Some((meta.is_dir, size, meta.last_write_unix_ms()))
 }
 
 ///|
-pub fn win_fs_remove(path : String, _recursive : Bool) -> Result[Unit, String] {
+pub fn win_fs_list(path : String) -> Result[Array[(String, Bool)], String] {
   let win_path = path.replace(old="/", new="\\")
-  let attrs = @Fileapi.get_file_attributes(win_path)
+  let attrs = @Fileapi.file_attributes(win_path)
   if attrs == 0xFFFFFFFFU {
     return Err("not found")
   }
-  if (attrs & 0x10U) != 0U {
+  if (attrs & @Fileapi.FILE_ATTRIBUTE_DIRECTORY) == 0U {
+    return Err("not a directory")
+  }
+  let entries = @Fileapi.read_dir(win_path) catch {
+    _ => return Err("list failed")
+  }
+  Ok(entries.map(fn(e) { (e.name, e.is_dir) }))
+}
+
+///|
+pub fn win_fs_remove(path : String, recursive : Bool) -> Result[Unit, String] {
+  let win_path = path.replace(old="/", new="\\")
+  let attrs = @Fileapi.file_attributes(win_path)
+  if attrs == 0xFFFFFFFFU {
+    return Err("not found")
+  }
+  if (attrs & @Fileapi.FILE_ATTRIBUTE_DIRECTORY) != 0U {
+    if recursive && (attrs & @Fileapi.FILE_ATTRIBUTE_REPARSE_POINT) == 0U {
+      let entries = @Fileapi.read_dir(win_path) catch {
+        _ => return Err("remove failed")
+      }
+      for entry in entries {
+        match win_fs_remove(win_path + "\\" + entry.name, true) {
+          Ok(_) => ()
+          Err(e) => return Err(e)
+        }
+      }
+    }
     @Fileapi.remove_directory(win_path) catch {
       _ => return Err("remove failed")
     }
@@ -478,14 +496,28 @@ pub fn win_fs_remove(path : String, _recursive : Bool) -> Result[Unit, String] {
 
 ///|
 pub fn win_fs_rename(src : String, dst : String) -> Result[Unit, String] {
-  match win_fs_read_all(src) {
-    Ok(b) =>
-      match win_fs_write_all(dst, b) {
-        Ok(_) => win_fs_remove(src, false)
-        Err(e) => Err(e)
-      }
-    Err(e) => Err(e)
+  if src == "" || dst == "" {
+    return Err("invalid path")
   }
+  let src_win = src.replace(old="/", new="\\")
+  let dst_win = dst.replace(old="/", new="\\")
+  let attrs = @Fileapi.file_attributes(src_win)
+  if attrs == 0xFFFFFFFFU {
+    return Err("not found")
+  }
+  match dst_win.rev_find("\\") {
+    Some(idx) if idx > 0 => ignore(win_fs_ensure_dir(dst_win[:idx].to_owned()))
+    _ => ()
+  }
+  let flags = if (attrs & @Fileapi.FILE_ATTRIBUTE_DIRECTORY) != 0U {
+    0U
+  } else {
+    @Winbase.MOVEFILE_REPLACE_EXISTING | @Winbase.MOVEFILE_COPY_ALLOWED
+  }
+  @Winbase.move_file_ex(src_win, dst_win, flags~) catch {
+    _ => return Err("rename failed")
+  }
+  Ok(())
 }
 
 ///|

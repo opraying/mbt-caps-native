@@ -178,6 +178,32 @@ fn ios_present_doc_picker_open_async(
 }
 
 ///|
+fn ios_sanitize_save_filename(raw : String) -> String {
+  let trimmed = raw.trim().to_owned()
+  if trimmed == "" {
+    return "document.bin"
+  }
+  let after_slash = match trimmed.rev_find("/") {
+    Some(i) => trimmed[i + 1:].to_owned()
+    None => trimmed
+  }
+  let after_backslash = match after_slash.rev_find("\\") {
+    Some(i) => after_slash[i + 1:].to_owned()
+    None => after_slash
+  }
+  let after_nul = match after_backslash.rev_find("\u{0}") {
+    Some(i) => after_backslash[i + 1:].to_owned()
+    None => after_backslash
+  }
+  let base = after_nul.trim().to_owned()
+  if base == "" || base == "." || base == ".." {
+    "document.bin"
+  } else {
+    base
+  }
+}
+
+///|
 fn ios_present_doc_picker_save_async(
   presenter_fn : () -> @UIKit.UIViewController?,
   default_name : String,
@@ -190,12 +216,13 @@ fn ios_present_doc_picker_save_async(
       return
     }
   }
-  let fname = if default_name.trim().to_owned() == "" {
-    "document.bin"
+  let fname = ios_sanitize_save_filename(default_name)
+  let tmp_dir = @Foundation.ns_temporary_directory()
+  let tmp_path = if tmp_dir.has_suffix("/") {
+    tmp_dir + fname
   } else {
-    default_name.trim().to_owned()
+    tmp_dir + "/" + fname
   }
-  let tmp_path = @Foundation.ns_temporary_directory() + fname
   let tmp_url = @Foundation.NSURL::file_url_with_path(tmp_path)
   ignore(
     @Foundation.NSData::from_bytes(b"").write_to_url_atomically(tmp_url, true),

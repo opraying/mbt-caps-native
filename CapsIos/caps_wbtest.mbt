@@ -122,3 +122,20 @@ test "iOS Wave 2 edge pop, biometrics, camera, and PiP host-safe paths" {
   )
   assert_false(@caps_updater.UpdaterDriver::is_supported(ios_updater_driver()))
 }
+
+///|
+test "ios_sanitize_save_filename strips path traversal and directory prefixes" {
+  assert_eq(ios_sanitize_save_filename(""), "document.bin")
+  assert_eq(ios_sanitize_save_filename("   "), "document.bin")
+  assert_eq(ios_sanitize_save_filename("."), "document.bin")
+  assert_eq(ios_sanitize_save_filename(".."), "document.bin")
+  assert_eq(ios_sanitize_save_filename("../"), "document.bin")
+  assert_eq(ios_sanitize_save_filename("foo/.."), "document.bin")
+  assert_eq(
+    ios_sanitize_save_filename("../Documents/app.sqlite"),
+    "app.sqlite",
+  )
+  assert_eq(ios_sanitize_save_filename("exports/report.csv"), "report.csv")
+  assert_eq(ios_sanitize_save_filename("foo\\bar\\notes.txt"), "notes.txt")
+  assert_eq(ios_sanitize_save_filename("report.pdf"), "report.pdf")
+}

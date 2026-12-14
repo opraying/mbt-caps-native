@@ -3,12 +3,12 @@
 /// UserNotifications / WKWebView / AVFoundation / Sqlite3 drivers.
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn kv_get(self, k) {
+pub impl @caps_bundle.KvStorageDriver for IosCapBridge with fn kv_get(self, k) {
   self.kv_get(k)
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn kv_set(
+pub impl @caps_bundle.KvStorageDriver for IosCapBridge with fn kv_set(
   self,
   k,
   v,
@@ -17,7 +17,7 @@ pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn kv_set(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn kv_remove(
+pub impl @caps_bundle.KvStorageDriver for IosCapBridge with fn kv_remove(
   self,
   k,
 ) {
@@ -25,17 +25,17 @@ pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn kv_remove(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn kv_clear(self) {
+pub impl @caps_bundle.KvStorageDriver for IosCapBridge with fn kv_clear(self) {
   self.kv_clear()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn kv_keys(self) {
+pub impl @caps_bundle.KvStorageDriver for IosCapBridge with fn kv_keys(self) {
   self.kv_keys()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn secret_get(
+pub impl @caps_bundle.SecretStoreDriver for IosCapBridge with fn secret_get(
   self,
   k,
 ) {
@@ -43,7 +43,7 @@ pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn secret_get(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn secret_set(
+pub impl @caps_bundle.SecretStoreDriver for IosCapBridge with fn secret_set(
   self,
   k,
   v,
@@ -52,7 +52,7 @@ pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn secret_set(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn secret_delete(
+pub impl @caps_bundle.SecretStoreDriver for IosCapBridge with fn secret_delete(
   self,
   k,
 ) {
@@ -60,7 +60,7 @@ pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn secret_delete(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn net_start(
+pub impl @caps_bundle.NetIoDriver for IosCapBridge with fn net_start(
   self,
   m,
   b,
@@ -69,12 +69,12 @@ pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn net_start(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn net_poll(self) {
+pub impl @caps_bundle.NetIoDriver for IosCapBridge with fn net_poll(self) {
   self.net_poll()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn net_take_buffer(
+pub impl @caps_bundle.NetIoDriver for IosCapBridge with fn net_take_buffer(
   self,
   h,
 ) {
@@ -82,29 +82,22 @@ pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn net_take_buffer(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn net_cancel(
-  self,
-  h,
-) {
+pub impl @caps_bundle.NetIoDriver for IosCapBridge with fn net_cancel(self, h) {
   self.net_cancel(h)
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn net_last_error(
-  self,
-) {
+pub impl @caps_bundle.NetIoDriver for IosCapBridge with fn net_last_error(self) {
   self.net_last_error()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn has_pending_io(
-  self,
-) {
+pub impl @caps_bundle.NetIoDriver for IosCapBridge with fn has_pending_io(self) {
   self.has_pending_io()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn io_open(
+pub impl @caps_bundle.NetIoDriver for IosCapBridge with fn io_open(
   self,
   k,
   u,
@@ -114,7 +107,7 @@ pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn io_open(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn io_send_text(
+pub impl @caps_bundle.NetIoDriver for IosCapBridge with fn io_send_text(
   self,
   h,
   t,
@@ -123,7 +116,7 @@ pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn io_send_text(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn io_send_bytes(
+pub impl @caps_bundle.NetIoDriver for IosCapBridge with fn io_send_bytes(
   self,
   h,
   b,
@@ -132,7 +125,7 @@ pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn io_send_bytes(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn io_close(
+pub impl @caps_bundle.NetIoDriver for IosCapBridge with fn io_close(
   self,
   h,
   c,
@@ -142,156 +135,31 @@ pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn io_close(
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn io_poll(self) {
+pub impl @caps_bundle.NetIoDriver for IosCapBridge with fn io_poll(self) {
   self.io_poll()
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn io_consume(
-  self,
-  r,
-) {
+pub impl @caps_bundle.NetIoDriver for IosCapBridge with fn io_consume(self, r) {
   self.io_consume(r)
 }
 
 ///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn io_bytes(
-  self,
-  x,
-) {
+pub impl @caps_bundle.NetIoDriver for IosCapBridge with fn io_bytes(self, x) {
   self.io_bytes(x)
 }
 
 ///|
-let ios_fp_items : Ref[Array[String]] = { val: [], }
-
-///|
-let ios_fp_status : Ref[String] = { val: "idle", }
-
-///|
-fn ios_fp_escape(s : String) -> String {
-  Json::string(s).stringify()
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn file_panel_open(
-  _self,
-  mode_str,
-) {
-  match @env.get_env_var("CAPS_MOCK_FILE_PANEL_PATH") {
-    Some(p) if p != "" => {
-      ios_fp_items.val = [p]
-      ios_fp_status.val = "ready"
-      return "ready"
-    }
-    _ => ()
-  }
-  let multiple = mode_str.contains("multi")
-  match ios_present_doc_picker_open(fn() { None }, multiple) {
-    Some(paths) if !paths.is_empty() => {
-      ios_fp_items.val = paths
-      ios_fp_status.val = "ready"
-      "ready"
-    }
-    _ => {
-      ios_fp_items.val = []
-      ios_fp_status.val = "cancelled"
-      "cancelled"
-    }
-  }
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn file_panel_save(
-  _self,
-  default_name,
-) {
-  match @env.get_env_var("CAPS_MOCK_FILE_PANEL_PATH") {
-    Some(p) if p != "" => {
-      ios_fp_items.val = [p]
-      ios_fp_status.val = "ready"
-      return "ready"
-    }
-    _ => ()
-  }
-  match ios_present_doc_picker_save(fn() { None }, default_name) {
-    Some(p) => {
-      ios_fp_items.val = [p]
-      ios_fp_status.val = "ready"
-      "ready"
-    }
-    None => {
-      ios_fp_items.val = []
-      ios_fp_status.val = "cancelled"
-      "cancelled"
-    }
-  }
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn file_panel_info(
-  _self,
-) {
-  let parts : Array[String] = []
-  for p in ios_fp_items.val {
-    parts.push(ios_fp_escape(p))
-  }
-  let joined = parts.join(",")
-  "{\"status\":\{ios_fp_escape(ios_fp_status.val)},\"items\":[\{joined}]}"
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn file_panel_read_bytes(
-  _self,
-  idx,
-  off,
-  len,
-) {
-  if idx < 0 || idx >= ios_fp_items.val.length() || off < 0 || len <= 0 {
-    return b""
-  }
-  let url = @Foundation.NSURL::file_url_with_path(ios_fp_items.val[idx])
-  match @Foundation.NSData::data_with_contents_of_url(url) {
-    Some(d) => {
-      let bytes = d.to_bytes()
-      if off >= bytes.length() {
-        return b""
-      }
-      let end = (off + len).min(bytes.length())
-      Bytes::makei(end - off, fn(i) { bytes[off + i] })
-    }
-    None => b""
-  }
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn file_panel_write(
-  _self,
-  idx,
-  off,
-  data,
-) {
-  if idx < 0 || idx >= ios_fp_items.val.length() || off < 0 {
-    return -1
-  }
-  let url = @Foundation.NSURL::file_url_with_path(ios_fp_items.val[idx])
-  if @Foundation.NSData::from_bytes(data).write_to_url_atomically(url, true) {
-    data.length()
-  } else {
-    -1
-  }
-}
-
-///|
-pub impl @caps_bundle.CoreCapTransport for IosCapBridge with fn file_panel_poll_done(
-  _self,
-) {
-  if ios_fp_status.val == "ready" && !ios_fp_items.val.is_empty() {
-    let p = ios_fp_items.val[0]
-    ios_fp_status.val = "idle"
-    Some(p)
-  } else {
-    None
+fn ios_fs_disk_ops() -> @caps_fs.FsDiskOps {
+  {
+    ensure_dir: fs_ensure_dir,
+    read_all: fs_read_all,
+    read_at: None,
+    write_all: fs_write_all,
+    stat: fs_stat,
+    list: Some(fs_list),
+    remove: fs_remove,
+    rename: fs_rename,
   }
 }
 
@@ -372,8 +240,21 @@ pub fn ios_cap_bundle(
   let clipboard : &@caps_clipboard.ClipboardDriver = IosClipboardDriver::new(
     caps,
   )
-  let core = @caps_bundle.CoreCapHooks::from_transport(
-    caps,
+  let eff_wake_fn = fn() {
+    wake_fn()
+    (caps.wake)()
+  }
+  let dialog = IosDialogDriver::new(headless~)
+  let file_panel = @cap_session.DialogBackedFilePanel::new(
+    dialog,
+    disk=ios_fs_disk_ops(),
+    wake=eff_wake_fn,
+  )
+  let core = @caps_bundle.CoreCapHooks::from_drivers(
+    kv=caps,
+    secrets=caps,
+    net_io=caps,
+    file_panel~,
     clipboard~,
     sys_info=fn() {
       {
@@ -386,8 +267,7 @@ pub fn ios_cap_bundle(
       }
     },
     dirty_ref~,
-    wake_fn~,
-    enable_file_panel=true,
+    wake_fn=eff_wake_fn,
   )
   let pty : &@caps_terminal.PtyDriver = if headless {
     (@caps_terminal.MemoryPtyDriver::new() : &@caps_terminal.PtyDriver)
@@ -404,7 +284,7 @@ pub fn ios_cap_bundle(
     audio_codec=Some(ios_audio_codec()),
     audio_input=Some(ios_audio_input_driver(headless~)),
     crypto=IosCryptoDriver::new(),
-    dialog=IosDialogDriver::new(headless~),
+    dialog~,
     notification=IosNotificationDriver::new(),
     dnd_host=@caps_desktop_io.DndHost::new(),
     sqlite=AppleSqliteDriver::new(),
@@ -462,6 +342,9 @@ pub fn ios_cap_bundle(
     analytics=IosAnalyticsDriver::new(headless~),
     recent_docs=@caps_desktop_io.NoopRecentDocsDriver::new(),
     companion=IosCompanionDriver::new(headless~),
-    transport=Some(caps),
+    kv_storage=Some(caps),
+    secret_store=Some(caps),
+    net_io=Some(caps),
+    file_panel=Some(file_panel),
   )
 }

@@ -57,10 +57,15 @@ pub impl @caps_desktop_io.DialogDriver for MacosDialogDriver with fn show_dialog
     @caps_desktop_io.DialogSpec::OpenFile(s) => {
       let exts = collect_filter_extensions(s.filters)
       let title_opt = if s.title == "" { None } else { Some(s.title) }
+      let dir_url = match s.default_path {
+        Some(p) if p != "" => Some(@Foundation.NSURL::file_url_with_path(p))
+        _ => None
+      }
       match
         @AppKit.NSOpenPanel::new_configured(
           title?=title_opt,
           prompt?=s.button_label,
+          directory_url?=dir_url,
           extensions=exts,
           can_choose_files=s.can_choose_files,
           can_choose_directories=s.can_choose_directories,
@@ -87,10 +92,15 @@ pub impl @caps_desktop_io.DialogDriver for MacosDialogDriver with fn show_dialog
     @caps_desktop_io.DialogSpec::SaveFile(s) => {
       let exts = collect_filter_extensions(s.filters)
       let title_opt = if s.title == "" { None } else { Some(s.title) }
+      let dir_url = match s.default_path {
+        Some(p) if p != "" => Some(@Foundation.NSURL::file_url_with_path(p))
+        _ => None
+      }
       match
         @AppKit.NSSavePanel::new_configured(
           title?=title_opt,
           prompt?=s.button_label,
+          directory_url?=dir_url,
           default_name?=s.default_name,
           extensions=exts,
         ) {
@@ -134,6 +144,13 @@ pub impl @caps_desktop_io.DialogDriver for MacosDialogDriver with fn show_dialog
     Some(raw) if raw != "" => return @caps_desktop_io.decode_dialog_result(raw)
     _ => ()
   }
+  match (spec, @env.get_env_var("CAPS_MOCK_FILE_PANEL_PATH")) {
+    (@caps_desktop_io.DialogSpec::OpenFile(_), Some(p)) if p != "" =>
+      return @caps_desktop_io.DialogResult::Paths([p])
+    (@caps_desktop_io.DialogSpec::SaveFile(_), Some(p)) if p != "" =>
+      return @caps_desktop_io.DialogResult::SavedPath(Some(p))
+    _ => ()
+  }
   if self.headless {
     return @caps_desktop_io.DialogResult::Cancelled
   }
@@ -141,10 +158,15 @@ pub impl @caps_desktop_io.DialogDriver for MacosDialogDriver with fn show_dialog
     @caps_desktop_io.DialogSpec::OpenFile(s) => {
       let exts = collect_filter_extensions(s.filters)
       let title_opt = if s.title == "" { None } else { Some(s.title) }
+      let dir_url = match s.default_path {
+        Some(p) if p != "" => Some(@Foundation.NSURL::file_url_with_path(p))
+        _ => None
+      }
       match
         @AppKit.NSOpenPanel::new_configured(
           title?=title_opt,
           prompt?=s.button_label,
+          directory_url?=dir_url,
           extensions=exts,
           can_choose_files=s.can_choose_files,
           can_choose_directories=s.can_choose_directories,
@@ -171,10 +193,15 @@ pub impl @caps_desktop_io.DialogDriver for MacosDialogDriver with fn show_dialog
     @caps_desktop_io.DialogSpec::SaveFile(s) => {
       let exts = collect_filter_extensions(s.filters)
       let title_opt = if s.title == "" { None } else { Some(s.title) }
+      let dir_url = match s.default_path {
+        Some(p) if p != "" => Some(@Foundation.NSURL::file_url_with_path(p))
+        _ => None
+      }
       match
         @AppKit.NSSavePanel::new_configured(
           title?=title_opt,
           prompt?=s.button_label,
+          directory_url?=dir_url,
           default_name?=s.default_name,
           extensions=exts,
         ) {

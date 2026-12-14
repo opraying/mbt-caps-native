@@ -11,6 +11,7 @@ import {
   "opraying/caps/Bluetooth",
   "opraying/caps/Camera",
   "opraying/caps/CapBundle",
+  "opraying/caps/CapSession",
   "opraying/caps/Clipboard",
   "opraying/caps/CloudSync",
   "opraying/caps/Compliance",
@@ -250,7 +251,7 @@ pub fn LinuxCapBridge::sys_cpu_count(Self) -> Int32
 pub fn LinuxCapBridge::sys_device_id(Self) -> String
 pub fn LinuxCapBridge::sys_hostname(Self) -> String
 pub fn LinuxCapBridge::sys_locale(Self) -> String
-pub impl @CapBundle.CoreCapTransport for LinuxCapBridge
+pub impl @CapSession.CoreCapTransport for LinuxCapBridge
 
 pub struct LinuxClipboardDriver {
   caps : LinuxCapBridge

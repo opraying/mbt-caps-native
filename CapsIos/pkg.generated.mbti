@@ -12,6 +12,7 @@ import {
   "opraying/caps/Biometrics",
   "opraying/caps/Camera",
   "opraying/caps/CapBundle",
+  "opraying/caps/CapSession",
   "opraying/caps/Clipboard",
   "opraying/caps/Companion",
   "opraying/caps/Compliance",
@@ -257,7 +258,9 @@ pub fn IosCapBridge::sys_cpu_count(Self) -> Int32
 pub fn IosCapBridge::sys_hostname(Self) -> String
 pub fn IosCapBridge::sys_locale(Self) -> String
 pub fn IosCapBridge::sys_os_version(Self) -> String
-pub impl @CapBundle.CoreCapTransport for IosCapBridge
+pub impl @CapSession.KvStorageDriver for IosCapBridge
+pub impl @CapSession.NetIoDriver for IosCapBridge
+pub impl @CapSession.SecretStoreDriver for IosCapBridge
 
 pub struct IosClipboardDriver {
   caps : IosCapBridge

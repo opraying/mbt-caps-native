@@ -11,6 +11,7 @@ import {
   "opraying/caps/Bluetooth",
   "opraying/caps/Camera",
   "opraying/caps/CapBundle",
+  "opraying/caps/CapSession",
   "opraying/caps/Clipboard",
   "opraying/caps/CloudSync",
   "opraying/caps/Compliance",
@@ -233,7 +234,7 @@ pub fn Win32CapBridge::sys_cpu_count(Self) -> Int32
 pub fn Win32CapBridge::sys_hostname(Self) -> String
 pub fn Win32CapBridge::sys_locale(Self) -> String
 pub fn Win32CapBridge::sys_os_version(Self) -> String
-pub impl @CapBundle.CoreCapTransport for Win32CapBridge
+pub impl @CapSession.CoreCapTransport for Win32CapBridge
 
 pub struct Win32WebView2Com {
   controller : UInt64

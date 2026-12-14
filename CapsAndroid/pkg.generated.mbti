@@ -13,6 +13,7 @@ import {
   "opraying/caps/Bluetooth",
   "opraying/caps/Camera",
   "opraying/caps/CapBundle",
+  "opraying/caps/CapSession",
   "opraying/caps/Clipboard",
   "opraying/caps/CloudSync",
   "opraying/caps/Compliance",
@@ -341,7 +342,7 @@ pub fn AndroidCapBridge::simulate_file_panel_pick(Self, path~ : String, name~ : 
 pub fn AndroidCapBridge::sys_locale(Self) -> String
 pub fn AndroidCapBridge::sys_model_id(Self) -> String
 pub fn AndroidCapBridge::sys_os_version(Self) -> String
-pub impl @CapBundle.CoreCapTransport for AndroidCapBridge
+pub impl @CapSession.CoreCapTransport for AndroidCapBridge
 
 pub struct AndroidClipboardDriver {
   caps : AndroidCapBridge

@@ -21,6 +21,38 @@ pub fn IosDialogDriver::new(
 pub extend IosDialogDriver with @caps_desktop_io.DialogDriver::{show_dialog}
 
 ///|
+pub impl @caps_desktop_io.DialogDriver for IosDialogDriver with fn show_dialog_async(
+  self,
+  spec,
+  on_complete,
+) {
+  match @env.get_env_var("CAPS_MOCK_DIALOG_RESPONSE") {
+    Some(raw) if raw != "" => {
+      let res : Result[@caps_desktop_io.DialogResult, @caps_desktop_io.DesktopIoError] = Ok(
+        @caps_desktop_io.decode_dialog_result(raw),
+      ) catch {
+        e => Err(e)
+      }
+      on_complete(res)
+      return
+    }
+    _ => ()
+  }
+  match (spec, @env.get_env_var("CAPS_MOCK_FILE_PANEL_PATH")) {
+    (@caps_desktop_io.DialogSpec::OpenFile(_), Some(p)) if p != "" => {
+      on_complete(Ok(@caps_desktop_io.DialogResult::Paths([p])))
+      return
+    }
+    (@caps_desktop_io.DialogSpec::SaveFile(_), Some(p)) if p != "" => {
+      on_complete(Ok(@caps_desktop_io.DialogResult::SavedPath(Some(p))))
+      return
+    }
+    _ => ()
+  }
+  self.show_dialog_with_callback(spec, fn(res) { on_complete(Ok(res)) })
+}
+
+///|
 let ios_dialog_in_flight : Ref[Bool] = { val: false, }
 
 ///|
@@ -176,66 +208,6 @@ fn ios_present_doc_picker_save_async(
       None => on_complete(@caps_desktop_io.DialogResult::Cancelled)
     }
   })
-}
-
-///|
-fn ios_present_doc_picker_open(
-  presenter_fn : () -> @UIKit.UIViewController?,
-  multiple : Bool,
-) -> Array[String]? {
-  if !@UIKit.is_uikit_available() || ios_dialog_in_flight.val {
-    return None
-  }
-  ios_dialog_in_flight.val = true
-  let done : Ref[Bool] = { val: false, }
-  let picked : Ref[Array[String]?] = { val: None, }
-  ios_present_doc_picker_open_async(presenter_fn, multiple, fn(res) {
-    ios_dialog_in_flight.val = false
-    match res {
-      @caps_desktop_io.DialogResult::Paths(ps) => picked.val = Some(ps)
-      _ => picked.val = None
-    }
-    done.val = true
-  })
-  let mut spins = 0
-  while !done.val && spins < 18750 {
-    @Objc2Runtime.pump_main_run_loop_ms(16)
-    spins += 1
-  }
-  if !done.val {
-    ios_dialog_in_flight.val = false
-  }
-  picked.val
-}
-
-///|
-fn ios_present_doc_picker_save(
-  presenter_fn : () -> @UIKit.UIViewController?,
-  default_name : String,
-) -> String? {
-  if !@UIKit.is_uikit_available() || ios_dialog_in_flight.val {
-    return None
-  }
-  ios_dialog_in_flight.val = true
-  let done : Ref[Bool] = { val: false, }
-  let saved : Ref[String?] = { val: None, }
-  ios_present_doc_picker_save_async(presenter_fn, default_name, fn(res) {
-    ios_dialog_in_flight.val = false
-    match res {
-      @caps_desktop_io.DialogResult::SavedPath(p) => saved.val = p
-      _ => saved.val = None
-    }
-    done.val = true
-  })
-  let mut spins = 0
-  while !done.val && spins < 18750 {
-    @Objc2Runtime.pump_main_run_loop_ms(16)
-    spins += 1
-  }
-  if !done.val {
-    ios_dialog_in_flight.val = false
-  }
-  saved.val
 }
 
 ///|

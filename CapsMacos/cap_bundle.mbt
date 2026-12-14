@@ -194,11 +194,21 @@ pub fn macos_cap_bundle(
   let clipboard : &@caps_clipboard.ClipboardDriver = MacosClipboardDriver::new(
     headless~,
   )
-  let dialog = MacosDialogDriver::new(headless~, window_fn~)
+  let eff_window_fn = fn() {
+    match window_fn() {
+      Some(w) => Some(w)
+      None => (caps.window_fn)()
+    }
+  }
+  let eff_wake_fn = fn() {
+    wake_fn()
+    (caps.wake)()
+  }
+  let dialog = MacosDialogDriver::new(headless~, window_fn=eff_window_fn)
   let file_panel = @cap_session.DialogBackedFilePanel::new(
     dialog,
     disk=macos_fs_disk_ops(),
-    wake=wake_fn,
+    wake=eff_wake_fn,
   )
   let core = @caps_bundle.CoreCapHooks::from_drivers(
     kv=caps,
@@ -217,7 +227,7 @@ pub fn macos_cap_bundle(
       }
     },
     dirty_ref~,
-    wake_fn~,
+    wake_fn=eff_wake_fn,
   )
   @caps_bundle.NativeCapBundle::new(
     core~,
@@ -227,8 +237,8 @@ pub fn macos_cap_bundle(
       fallback_height=height,
       fallback_scale=scale,
     ),
-    tray=MacosTrayDriver::new(headless~, wake=wake_fn),
-    hotkeys=MacosHotkeyDriver::new(wake=wake_fn),
+    tray=MacosTrayDriver::new(headless~, wake=eff_wake_fn),
+    hotkeys=MacosHotkeyDriver::new(wake=eff_wake_fn),
     audio=MacosAudioOutputDriver::new(headless~),
     audio_codec=Some(macos_audio_codec()),
     audio_input=Some(macos_audio_input_driver(headless~)),
@@ -242,7 +252,7 @@ pub fn macos_cap_bundle(
     app_links~,
     single_instance=MacosSingleInstanceDriver::new(headless~),
     login_item=MacosLoginItemDriver::new(headless~),
-    menu=MacosMenuDriver::new(headless~, window_fn~),
+    menu=MacosMenuDriver::new(headless~, window_fn=eff_window_fn),
     camera=MacosCameraDriver::new(headless~),
     biometrics=MacosBiometricsDriver::new(headless~),
     haptics=MacosHapticsDriver::new(headless~),

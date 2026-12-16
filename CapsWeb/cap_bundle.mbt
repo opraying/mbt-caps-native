@@ -748,7 +748,6 @@ pub fn web_cap_bundle(
   launcher_driver~ : WebLauncherDriver? = None,
   single_instance_driver~ : WebSingleInstanceDriver? = None,
   lookup_el~ : (Int32) -> @JsRuntime.Any? = web_lookup_data_node_id,
-  audio_context_factory~ : ((Double, Int32) -> @caps_audio.AudioContext raise @caps_audio.AudioError)? = None,
   bridge~ : WebCapBridge? = None,
 ) -> @caps_bundle.NativeCapBundle {
   let clip_drv = match clipboard_driver {
@@ -913,12 +912,12 @@ pub fn web_cap_bundle(
   } else {
     WebPrintDriver::new()
   }
-  let audio_codec : &@caps_audio.AudioCodecDriver? = if headless {
+  let audio_codec : &@WebAudio.AudioCodecDriver? = if headless {
     None
   } else {
     Some(@WebAudioBrowser.BrowserAudioCodec::new())
   }
-  let audio_input : &@caps_audio.AudioInputDriver? = if headless {
+  let audio_input : &@WebAudio.AudioInputDriver? = if headless {
     None
   } else {
     Some(@WebAudioBrowser.BrowserAudioInputDriver::new())
@@ -968,6 +967,15 @@ pub fn web_cap_bundle(
   } else {
     WebImageEditDriver::new(store=eff_store, headless=false)
   }
+  let audio_out = WebAudioOutputDriver::new()
+  let make_audio = fn() -> &@caps_audio.AudioGraphDriver {
+    (
+      @caps_audio_wa.WebAudioGraphDriver::new(
+        output=audio_out,
+        codec?=audio_codec,
+        input_driver?=audio_input,
+      ) : &@caps_audio.AudioGraphDriver)
+  }
   @caps_bundle.NativeCapBundle::new(
     core~,
     window_manager=WebWindowManager::new(
@@ -978,9 +986,9 @@ pub fn web_cap_bundle(
     ),
     tray=@caps_tray.NoopTrayDriver::new(),
     hotkeys=@caps_hotkeys.NoopHotkeyDriver::new(),
-    audio=WebAudioOutputDriver::new(),
-    audio_codec~,
-    audio_input~,
+    audio=make_audio(),
+    audio_factory=Some(make_audio),
+    audio_pcm=@caps_audio_wa.WebAudioPcmDriver::new(audio_out),
     crypto=WebCryptoDriver::new(headless~),
     dialog~,
     notification=WebNotificationDriver::new(),
@@ -1041,7 +1049,6 @@ pub fn web_cap_bundle(
     ),
     recent_docs=@caps_desktop_io.NoopRecentDocsDriver::new(),
     companion=@caps_companion.UnsupportedCompanionDriver::new(),
-    audio_context_factory~,
     kv_storage=Some(kv_drv),
     secret_store=Some(secret_drv),
     net_io=Some(net_drv),

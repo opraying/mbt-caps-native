@@ -1,10 +1,10 @@
 ///|
 test "WindowsAudioOutputDriver WASAPI / mock fallback push, clock, suspend/resume, close" {
   let drv = WindowsAudioOutputDriver::new(allow_mock_fallback=true)
-  assert_eq(@caps_audio.AudioOutputDriver::is_supported(drv), true)
-  assert_eq(@caps_audio.AudioOutputDriver::backend_name(drv), "wasapi")
+  assert_eq(@WebAudio.AudioOutputDriver::is_supported(drv), true)
+  assert_eq(@WebAudio.AudioOutputDriver::backend_name(drv), "wasapi")
 
-  let host = @caps_audio.AudioHost::new(drv)
+  let host = @WebAudio.AudioHost::new(drv)
   let ctx = host.create_context(48000.0, 2, 0)
   assert_true(ctx > 0)
   assert_eq(host.active_stream_count(), 1)

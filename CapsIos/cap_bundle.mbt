@@ -495,14 +495,25 @@ pub fn ios_cap_bundle(
     let unsupported : IosUnsupportedPtyDriver = { backend: "unsupported-ios", }
     (unsupported : &@caps_terminal.PtyDriver)
   }
+  let audio_out = IosAudioOutputDriver::new(headless~)
+  let audio_codec = ios_audio_codec()
+  let audio_input = ios_audio_input_driver(headless~)
+  let make_audio = fn() -> &@caps_audio.AudioGraphDriver {
+    (
+      @caps_audio_wa.WebAudioGraphDriver::new(
+        output=audio_out,
+        codec=audio_codec,
+        input_driver=audio_input,
+      ) : &@caps_audio.AudioGraphDriver)
+  }
   @caps_bundle.NativeCapBundle::new(
     core~,
     window_manager=IosWindowManager::new(viewport_metrics=eff_metrics),
     tray=@caps_tray.NoopTrayDriver::new(),
     hotkeys=@caps_hotkeys.NoopHotkeyDriver::new(),
-    audio=IosAudioOutputDriver::new(headless~),
-    audio_codec=Some(ios_audio_codec()),
-    audio_input=Some(ios_audio_input_driver(headless~)),
+    audio=make_audio(),
+    audio_factory=Some(make_audio),
+    audio_pcm=@caps_audio_wa.WebAudioPcmDriver::new(audio_out),
     crypto=IosCryptoDriver::new(),
     dialog~,
     notification=IosNotificationDriver::new(),

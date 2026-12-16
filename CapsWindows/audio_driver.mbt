@@ -18,21 +18,21 @@ pub fn WindowsAudioOutputDriver::new(
 }
 
 ///|
-pub impl @caps_audio.AudioOutputDriver for WindowsAudioOutputDriver with fn is_supported(
+pub impl @WebAudio.AudioOutputDriver for WindowsAudioOutputDriver with fn is_supported(
   self,
 ) {
   @WebAudio.AudioOutputDriver::is_supported(self.inner)
 }
 
 ///|
-pub impl @caps_audio.AudioOutputDriver for WindowsAudioOutputDriver with fn backend_name(
+pub impl @WebAudio.AudioOutputDriver for WindowsAudioOutputDriver with fn backend_name(
   _self,
 ) {
   "wasapi"
 }
 
 ///|
-pub impl @caps_audio.AudioOutputDriver for WindowsAudioOutputDriver with fn open_stream(
+pub impl @WebAudio.AudioOutputDriver for WindowsAudioOutputDriver with fn open_stream(
   self,
   sample_rate,
   channels,

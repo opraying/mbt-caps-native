@@ -685,14 +685,25 @@ pub fn visionos_cap_bundle(
       Some((bridge : &@caps_bundle.NetIoDriver)),
     )
   }
+  let audio_out = @WebAudio.NullAudioOutputDriver::new()
+  let audio_codec = @WebAudioApple.AppleAudioCodec::new()
+  let audio_input = @WebAudio.NullAudioInputDriver::new()
+  let make_audio = fn() -> &@caps_audio.AudioGraphDriver {
+    (
+      @caps_audio_wa.WebAudioGraphDriver::new(
+        output=audio_out,
+        codec=audio_codec,
+        input_driver=audio_input,
+      ) : &@caps_audio.AudioGraphDriver)
+  }
   @caps_bundle.NativeCapBundle::new(
     core~,
     window_manager=VisionOsWindowManager::new(headless~),
     tray=@caps_tray.NoopTrayDriver::new(),
     hotkeys=@caps_hotkeys.NoopHotkeyDriver::new(),
-    audio=@caps_audio.NullAudioOutputDriver::new(),
-    audio_codec=Some(@WebAudioApple.AppleAudioCodec::new()),
-    audio_input=Some(@caps_audio.NullAudioInputDriver::new()),
+    audio=make_audio(),
+    audio_factory=Some(make_audio),
+    audio_pcm=@caps_audio_wa.WebAudioPcmDriver::new(audio_out),
     crypto=VisionOsCryptoDriver::new(),
     dialog=@caps_desktop_io.NoopDialogDriver::new(),
     notification=@caps_desktop_io.NoopNotificationDriver::new(),

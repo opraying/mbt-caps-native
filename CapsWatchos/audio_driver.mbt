@@ -41,18 +41,18 @@ fn watchos_le_f32_from_bytes(b : BytesView, off : Int32) -> Float {
 }
 
 ///|
-pub impl @caps_audio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn start(
+pub impl @WebAudio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn start(
   self,
 ) {
   if self.closed {
-    raise @caps_audio.AudioError::InvalidState("watchOS audio stream is closed")
+    raise @WebAudio.AudioError::InvalidState("watchOS audio stream is closed")
   }
   if self.running {
     return
   }
   self.engine.start() catch {
     e =>
-      raise @caps_audio.AudioError::InvalidState(
+      raise @WebAudio.AudioError::InvalidState(
         "AVAudioEngine start failed: \{e}",
       )
   }
@@ -61,7 +61,7 @@ pub impl @caps_audio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with f
 }
 
 ///|
-pub impl @caps_audio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn suspend(
+pub impl @WebAudio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn suspend(
   self,
 ) {
   if self.closed {
@@ -73,14 +73,14 @@ pub impl @caps_audio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with f
 }
 
 ///|
-pub impl @caps_audio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn resume_(
+pub impl @WebAudio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn resume_(
   self,
 ) {
-  @caps_audio.AudioOutputStreamHandle::start(self)
+  @WebAudio.AudioOutputStreamHandle::start(self)
 }
 
 ///|
-pub impl @caps_audio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn close(
+pub impl @WebAudio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn close(
   self,
 ) {
   if self.closed {
@@ -94,7 +94,7 @@ pub impl @caps_audio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with f
 }
 
 ///|
-pub impl @caps_audio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn push_f32_samples(
+pub impl @WebAudio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn push_f32_samples(
   self,
   samples,
   frame_count,
@@ -139,7 +139,7 @@ pub impl @caps_audio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with f
 }
 
 ///|
-pub impl @caps_audio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn push_f32_bytes(
+pub impl @WebAudio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn push_f32_bytes(
   self,
   pcm_le,
 ) {
@@ -155,11 +155,11 @@ pub impl @caps_audio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with f
   for i in 0..<(frames * self.channels) {
     flat[i] = watchos_le_f32_from_bytes(pcm_le, i * 4)
   }
-  @caps_audio.AudioOutputStreamHandle::push_f32_samples(self, flat, frames)
+  @WebAudio.AudioOutputStreamHandle::push_f32_samples(self, flat, frames)
 }
 
 ///|
-pub impl @caps_audio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn available_write_frames(
+pub impl @WebAudio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn available_write_frames(
   self,
 ) {
   if self.closed {
@@ -171,14 +171,14 @@ pub impl @caps_audio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with f
 }
 
 ///|
-pub impl @caps_audio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn buffered_frames(
+pub impl @WebAudio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn buffered_frames(
   self,
 ) {
   self.buffered
 }
 
 ///|
-pub impl @caps_audio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn current_time_seconds(
+pub impl @WebAudio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn current_time_seconds(
   self,
 ) {
   if self.sample_rate > 0.0 {
@@ -189,7 +189,7 @@ pub impl @caps_audio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with f
 }
 
 ///|
-pub impl @caps_audio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn output_latency_seconds(
+pub impl @WebAudio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with fn output_latency_seconds(
   self,
 ) {
   if self.sample_rate > 0.0 {
@@ -200,7 +200,7 @@ pub impl @caps_audio.AudioOutputStreamHandle for WatchOsAudioStreamHandle with f
 }
 
 ///|
-pub impl @caps_audio.AudioOutputDriver for WatchOsAudioOutputDriver with fn is_supported(
+pub impl @WebAudio.AudioOutputDriver for WatchOsAudioOutputDriver with fn is_supported(
   _self,
 ) {
   @apple_common.apple_has_app_bundle() &&
@@ -209,21 +209,21 @@ pub impl @caps_audio.AudioOutputDriver for WatchOsAudioOutputDriver with fn is_s
 }
 
 ///|
-pub impl @caps_audio.AudioOutputDriver for WatchOsAudioOutputDriver with fn backend_name(
+pub impl @WebAudio.AudioOutputDriver for WatchOsAudioOutputDriver with fn backend_name(
   _self,
 ) {
   "watchos-avaudioengine"
 }
 
 ///|
-pub impl @caps_audio.AudioOutputDriver for WatchOsAudioOutputDriver with fn open_stream(
+pub impl @WebAudio.AudioOutputDriver for WatchOsAudioOutputDriver with fn open_stream(
   self,
   sample_rate,
   channels,
   frames_per_buffer,
 ) {
-  if !@caps_audio.AudioOutputDriver::is_supported(self) {
-    raise @caps_audio.AudioError::NotSupported(
+  if !@WebAudio.AudioOutputDriver::is_supported(self) {
+    raise @WebAudio.AudioError::NotSupported(
       "watchOS AVAudioEngine output requires a signed watchOS app bundle",
     )
   }
@@ -231,7 +231,7 @@ pub impl @caps_audio.AudioOutputDriver for WatchOsAudioOutputDriver with fn open
     channels <= 0 ||
     channels > 2 ||
     frames_per_buffer <= 0 {
-    raise @caps_audio.AudioError::RangeError(
+    raise @WebAudio.AudioError::RangeError(
       "invalid watchOS audio stream parameters (sr=\{sample_rate}, ch=\{channels}, fpb=\{frames_per_buffer})",
     )
   }
@@ -242,7 +242,7 @@ pub impl @caps_audio.AudioOutputDriver for WatchOsAudioOutputDriver with fn open
     ) {
     Some(f) => f
     None =>
-      raise @caps_audio.AudioError::NotSupported(
+      raise @WebAudio.AudioError::NotSupported(
         "failed to create AVAudioFormat for watchOS output",
       )
   }
@@ -266,5 +266,5 @@ pub impl @caps_audio.AudioOutputDriver for WatchOsAudioOutputDriver with fn open
     buffered: 0,
     played_frames: 0L,
   }
-  (handle : &@caps_audio.AudioOutputStreamHandle)
+  (handle : &@WebAudio.AudioOutputStreamHandle)
 }

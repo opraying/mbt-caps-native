@@ -1,12 +1,12 @@
 ///|
 test "MacosAudioOutputDriver live AudioToolbox PcmOutputStream + 128-frame DSP benchmark" {
   let drv = MacosAudioOutputDriver::new(headless=false)
-  assert_eq(@caps_audio.AudioOutputDriver::is_supported(drv), true)
-  assert_eq(@caps_audio.AudioOutputDriver::backend_name(drv), "audiotoolbox")
+  assert_eq(@WebAudio.AudioOutputDriver::is_supported(drv), true)
+  assert_eq(@WebAudio.AudioOutputDriver::backend_name(drv), "audiotoolbox")
 
-  let stream = @caps_audio.AudioOutputDriver::open_stream(drv, 48000.0, 2, 256)
+  let stream = @WebAudio.AudioOutputDriver::open_stream(drv, 48000.0, 2, 256)
   stream.start()
-  let host = @caps_audio.AudioHost::new(
+  let host = @WebAudio.AudioHost::new(
     MacosAudioOutputDriver::new(headless=true),
   )
   let ctx = host.create_context(48000.0, 2, 0)

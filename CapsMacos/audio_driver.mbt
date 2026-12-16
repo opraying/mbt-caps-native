@@ -21,14 +21,14 @@ pub fn MacosAudioOutputDriver::new(
 }
 
 ///|
-pub impl @caps_audio.AudioOutputDriver for MacosAudioOutputDriver with fn is_supported(
+pub impl @WebAudio.AudioOutputDriver for MacosAudioOutputDriver with fn is_supported(
   self,
 ) {
   @WebAudio.AudioOutputDriver::is_supported(self.inner)
 }
 
 ///|
-pub impl @caps_audio.AudioOutputDriver for MacosAudioOutputDriver with fn backend_name(
+pub impl @WebAudio.AudioOutputDriver for MacosAudioOutputDriver with fn backend_name(
   self,
 ) {
   if self.headless {
@@ -39,7 +39,7 @@ pub impl @caps_audio.AudioOutputDriver for MacosAudioOutputDriver with fn backen
 }
 
 ///|
-pub impl @caps_audio.AudioOutputDriver for MacosAudioOutputDriver with fn open_stream(
+pub impl @WebAudio.AudioOutputDriver for MacosAudioOutputDriver with fn open_stream(
   self,
   sample_rate,
   channels,

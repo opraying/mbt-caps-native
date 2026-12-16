@@ -1,4 +1,5 @@
 import {
+  "opraying/caps-native/CapsAudio" @caps_audio_wa,
   "opraying/caps/AppLinks" @caps_app_links,
   "opraying/caps/Db" @caps_db,
   "opraying/caps/Audio" @caps_audio,

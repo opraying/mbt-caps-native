@@ -2,6 +2,7 @@
 // Zero `.c` stubs.
 import {
   "opraying/caps-native/CapsApple" @apple_common,
+  "opraying/caps-native/CapsAudio" @caps_audio_wa,
   "opraying/caps/CapBundle" @caps_bundle,
   "opraying/caps/Analytics" @caps_analytics,
   "opraying/caps/AppLinks" @caps_app_links,
@@ -70,6 +71,7 @@ import {
   "opraying/objc2/WatchKit",
   "opraying/objc2/WatchConnectivity",
   "opraying/objc2/Sqlite3",
+  "opraying/webaudio/WebAudio",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",
 }

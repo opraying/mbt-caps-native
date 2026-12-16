@@ -20,7 +20,7 @@ extern "js" fn js_has_native_browser_audio_context() -> Bool =
   #|}
 
 ///|
-pub impl @caps_audio.AudioOutputDriver for WebAudioOutputDriver with fn is_supported(
+pub impl @WebAudio.AudioOutputDriver for WebAudioOutputDriver with fn is_supported(
   self,
 ) {
   js_has_native_browser_audio_context() &&
@@ -28,7 +28,7 @@ pub impl @caps_audio.AudioOutputDriver for WebAudioOutputDriver with fn is_suppo
 }
 
 ///|
-pub impl @caps_audio.AudioOutputDriver for WebAudioOutputDriver with fn backend_name(
+pub impl @WebAudio.AudioOutputDriver for WebAudioOutputDriver with fn backend_name(
   self,
 ) {
   if js_has_native_browser_audio_context() &&
@@ -40,7 +40,7 @@ pub impl @caps_audio.AudioOutputDriver for WebAudioOutputDriver with fn backend_
 }
 
 ///|
-pub impl @caps_audio.AudioOutputDriver for WebAudioOutputDriver with fn open_stream(
+pub impl @WebAudio.AudioOutputDriver for WebAudioOutputDriver with fn open_stream(
   self,
   sample_rate,
   channels,
@@ -66,8 +66,8 @@ pub fn web_has_native_audio_context() -> Bool {
 }
 
 ///|
-pub fn new_web_audio_host() -> @caps_audio.AudioHost {
-  @caps_audio.AudioHost::new(
+pub fn new_web_audio_host() -> @WebAudio.AudioHost {
+  @WebAudio.AudioHost::new(
     WebAudioOutputDriver::new(),
     codec=@WebAudioBrowser.BrowserAudioCodec::new(),
     input_driver=@WebAudioBrowser.BrowserAudioInputDriver::new(),

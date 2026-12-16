@@ -2,6 +2,7 @@
 // Zero dependency on the UI driver, `opraying/fabric/*`, or `opraying/motion/*`.
 import {
   "opraying/caps-native/CapsApple" @apple_common,
+  "opraying/caps-native/CapsAudio" @caps_audio_wa,
   "opraying/caps/Analytics" @caps_analytics,
   "opraying/caps/AppLinks" @caps_app_links,
   "opraying/caps/Audio" @caps_audio,

@@ -553,14 +553,25 @@ pub fn watchos_cap_bundle(
   let watch_device = WatchOsDeviceDriver::new()
   let bridge = WatchOsCoreBridge::new(app_id)
   let core = watchos_core_cap_hooks(bridge, watch_device)
+  let audio_out = WatchOsAudioOutputDriver::new()
+  let audio_codec = @WebAudio.WavAudioCodecDriver::new()
+  let audio_input = @WebAudio.NullAudioInputDriver::new()
+  let make_audio = fn() -> &@caps_audio.AudioGraphDriver {
+    (
+      @caps_audio_wa.WebAudioGraphDriver::new(
+        output=audio_out,
+        codec=audio_codec,
+        input_driver=audio_input,
+      ) : &@caps_audio.AudioGraphDriver)
+  }
   @caps_bundle.NativeCapBundle::new(
     core~,
     window_manager=WatchOsWindowManager::new(watch_device),
     tray=@caps_tray.NoopTrayDriver::new(),
     hotkeys=@caps_hotkeys.NoopHotkeyDriver::new(),
-    audio=WatchOsAudioOutputDriver::new(),
-    audio_codec=Some(@caps_audio.WavAudioCodecDriver::new()),
-    audio_input=Some(@caps_audio.NullAudioInputDriver::new()),
+    audio=make_audio(),
+    audio_factory=Some(make_audio),
+    audio_pcm=@caps_audio_wa.WebAudioPcmDriver::new(audio_out),
     crypto=WatchOsCryptoDriver::new(),
     dialog=WatchOsUnsupportedDialogDriver::new(),
     notification=WatchOsNotificationDriver::new(),

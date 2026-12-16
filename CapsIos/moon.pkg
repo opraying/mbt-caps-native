@@ -4,6 +4,7 @@
 // `opraying/fabric/FabricStyle`, or `opraying/motion/MotionLower`.
 import {
   "opraying/caps-native/CapsApple" @apple_common,
+  "opraying/caps-native/CapsAudio" @caps_audio_wa,
   "opraying/caps/AppLinks" @caps_app_links,
   "opraying/caps/Audio" @caps_audio,
   "opraying/caps/Biometrics" @caps_biometrics,

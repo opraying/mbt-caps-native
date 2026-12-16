@@ -1,0 +1,35 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps-native/CapsAudio"
+
+import {
+  "opraying/caps/Audio",
+  "opraying/webaudio/WebAudio",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct WebAudioGraphDriver {
+  // private fields
+}
+pub fn WebAudioGraphDriver::host(Self) -> @WebAudio.AudioHost
+pub fn WebAudioGraphDriver::new(output~ : &@WebAudio.AudioOutputDriver, codec? : &@WebAudio.AudioCodecDriver, input_driver? : &@WebAudio.AudioInputDriver) -> Self
+pub impl @Audio.AudioGraphDriver for WebAudioGraphDriver
+
+pub struct WebAudioPcmDriver {
+  // private fields
+}
+pub fn WebAudioPcmDriver::new(&@WebAudio.AudioOutputDriver) -> Self
+pub impl @Audio.AudioPcmDriver for WebAudioPcmDriver
+
+pub struct WebAudioPcmStream {
+  // private fields
+}
+pub fn WebAudioPcmStream::new(&@WebAudio.AudioOutputStreamHandle) -> Self
+pub impl @Audio.AudioPcmStream for WebAudioPcmStream
+
+// Type aliases
+
+// Traits

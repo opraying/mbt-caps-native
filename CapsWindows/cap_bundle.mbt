@@ -236,6 +236,17 @@ pub fn windows_cap_bundle(
     Some(h) => h
     None => WindowsHotkeyDriver::new(hwnd_provider=eff_hwnd_provider)
   }
+  let audio_out = WindowsAudioOutputDriver::new(allow_mock_fallback=true)
+  let audio_codec = windows_audio_codec()
+  let audio_input = windows_audio_input_driver(allow_mock_fallback=true)
+  let make_audio = fn() -> &@caps_audio.AudioGraphDriver {
+    (
+      @caps_audio_wa.WebAudioGraphDriver::new(
+        output=audio_out,
+        codec=audio_codec,
+        input_driver=audio_input,
+      ) : &@caps_audio.AudioGraphDriver)
+  }
   @caps_bundle.NativeCapBundle::new(
     core~,
     window_manager=WindowsWindowManager::new(
@@ -245,9 +256,9 @@ pub fn windows_cap_bundle(
     ),
     tray=eff_tray,
     hotkeys=eff_hotkeys,
-    audio=WindowsAudioOutputDriver::new(allow_mock_fallback=true),
-    audio_codec=Some(windows_audio_codec()),
-    audio_input=Some(windows_audio_input_driver(allow_mock_fallback=true)),
+    audio=make_audio(),
+    audio_factory=Some(make_audio),
+    audio_pcm=@caps_audio_wa.WebAudioPcmDriver::new(audio_out),
     crypto=WindowsCryptoDriver::new(headless~),
     dialog~,
     notification=WindowsNotificationDriver::new(),

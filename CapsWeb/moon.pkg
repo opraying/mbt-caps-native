@@ -1,5 +1,6 @@
 // Web platform capability implementations and NativeCapBundle alignment.
 import {
+  "opraying/caps-native/CapsAudio" @caps_audio_wa,
   "opraying/caps/CapBundle" @caps_bundle,
   "opraying/caps/CapSession" @cap_session,
   "opraying/caps/Analytics" @caps_analytics,

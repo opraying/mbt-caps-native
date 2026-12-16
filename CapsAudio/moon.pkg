@@ -1,0 +1,6 @@
+import {
+  "opraying/caps/Audio" @caps_audio,
+  "opraying/webaudio/WebAudio" @wa,
+}
+
+supported_targets = "native+js"

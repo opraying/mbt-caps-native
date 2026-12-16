@@ -231,6 +231,17 @@ pub fn linux_cap_bundle(
     dirty_ref~,
     wake_fn=eff_wake_fn,
   )
+  let audio_out = LinuxAudioOutputDriver::new(app_name~)
+  let audio_codec = linux_audio_codec()
+  let audio_input = linux_audio_input_driver(app_name~)
+  let make_audio = fn() -> &@caps_audio.AudioGraphDriver {
+    (
+      @caps_audio_wa.WebAudioGraphDriver::new(
+        output=audio_out,
+        codec=audio_codec,
+        input_driver=audio_input,
+      ) : &@caps_audio.AudioGraphDriver)
+  }
   @caps_bundle.NativeCapBundle::new(
     core~,
     window_manager=LinuxWindowManager::new(
@@ -248,9 +259,9 @@ pub fn linux_cap_bundle(
       scope_provider=eff_scope_provider,
       wake=eff_wake_fn,
     ),
-    audio=LinuxAudioOutputDriver::new(app_name~),
-    audio_codec=Some(linux_audio_codec()),
-    audio_input=Some(linux_audio_input_driver(app_name~)),
+    audio=make_audio(),
+    audio_factory=Some(make_audio),
+    audio_pcm=@caps_audio_wa.WebAudioPcmDriver::new(audio_out),
     crypto=LinuxCryptoDriver::new(headless~),
     dialog~,
     notification=LinuxNotificationDriver::new(app_name~),

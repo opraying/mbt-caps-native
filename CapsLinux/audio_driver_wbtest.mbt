@@ -1,13 +1,11 @@
 ///|
 test "LinuxAudioOutputDriver NullSink live push, clock advance, and 128-frame DSP benchmark" {
   let drv = LinuxAudioOutputDriver::new()
-  assert_eq(@caps_audio.AudioOutputDriver::is_supported(drv), true)
-  let stream = @caps_audio.AudioOutputDriver::open_stream(drv, 48000.0, 2, 256)
+  assert_eq(@WebAudio.AudioOutputDriver::is_supported(drv), true)
+  let stream = @WebAudio.AudioOutputDriver::open_stream(drv, 48000.0, 2, 256)
   stream.start()
 
-  let host = @caps_audio.AudioHost::new(
-    @caps_audio.NullAudioOutputDriver::new(),
-  )
+  let host = @WebAudio.AudioHost::new(@WebAudio.NullAudioOutputDriver::new())
   let ctx = host.create_context(48000.0, 2, 0)
   assert_true(ctx > 0)
   let osc = host.create_node(ctx, 2, 440.0, 0.0, "sine")
@@ -53,7 +51,7 @@ test "LinuxAudioOutputDriver NullSink live push, clock advance, and 128-frame DS
     0.0
   }
   println(
-    "SLICE_Z_LINUX_AUDIO_BENCH backend=\{@caps_audio.AudioOutputDriver::backend_name(drv)} stream_t_sec=\{t_sec} quanta=\{quanta} us_per_quantum=\{us_per_quantum} budget_us=\{budget_us} headroom_x=\{headroom_x}",
+    "SLICE_Z_LINUX_AUDIO_BENCH backend=\{@WebAudio.AudioOutputDriver::backend_name(drv)} stream_t_sec=\{t_sec} quanta=\{quanta} us_per_quantum=\{us_per_quantum} budget_us=\{budget_us} headroom_x=\{headroom_x}",
   )
   assert_true(us_per_quantum >= 0.0 && headroom_x > 1.0)
   host.close_all()

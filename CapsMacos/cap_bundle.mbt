@@ -220,6 +220,17 @@ pub fn macos_cap_bundle(
     dirty_ref~,
     wake_fn=eff_wake_fn,
   )
+  let audio_out = MacosAudioOutputDriver::new(headless~)
+  let audio_codec = macos_audio_codec()
+  let audio_input = macos_audio_input_driver(headless~)
+  let make_audio = fn() -> &@caps_audio.AudioGraphDriver {
+    (
+      @caps_audio_wa.WebAudioGraphDriver::new(
+        output=audio_out,
+        codec=audio_codec,
+        input_driver=audio_input,
+      ) : &@caps_audio.AudioGraphDriver)
+  }
   @caps_bundle.NativeCapBundle::new(
     core~,
     window_manager=MacosWindowManager::new(
@@ -230,9 +241,9 @@ pub fn macos_cap_bundle(
     ),
     tray=MacosTrayDriver::new(headless~, wake=eff_wake_fn),
     hotkeys=MacosHotkeyDriver::new(wake=eff_wake_fn),
-    audio=MacosAudioOutputDriver::new(headless~),
-    audio_codec=Some(macos_audio_codec()),
-    audio_input=Some(macos_audio_input_driver(headless~)),
+    audio=make_audio(),
+    audio_factory=Some(make_audio),
+    audio_pcm=@caps_audio_wa.WebAudioPcmDriver::new(audio_out),
     crypto=MacosCryptoDriver::new(),
     dialog~,
     notification=MacosNotificationDriver::new(headless~),

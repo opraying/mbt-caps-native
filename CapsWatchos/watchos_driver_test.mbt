@@ -260,14 +260,13 @@ test "WatchOsDeviceDriver AOD ambient, rotary crown, Crypto, and SQLite3" {
 test "Wave D watchOS WatchOsAudioOutputDriver, shared HealthKit, and CoreMotion sensors" {
   let audio = @driver.WatchOsAudioOutputDriver::new()
   assert_eq(
-    @caps_audio.AudioOutputDriver::backend_name(audio),
+    @WebAudio.AudioOutputDriver::backend_name(audio),
     "watchos-avaudioengine",
   )
-  assert_false(@caps_audio.AudioOutputDriver::is_supported(audio))
-  let opened : Result[
-    &@caps_audio.AudioOutputStreamHandle,
-    @caps_audio.AudioError,
-  ] = Ok(@caps_audio.AudioOutputDriver::open_stream(audio, 48000.0, 2, 256)) catch {
+  assert_false(@WebAudio.AudioOutputDriver::is_supported(audio))
+  let opened : Result[&@WebAudio.AudioOutputStreamHandle, @WebAudio.AudioError] = Ok(
+    @WebAudio.AudioOutputDriver::open_stream(audio, 48000.0, 2, 256),
+  ) catch {
     e => Err(e)
   }
   assert_true(opened is Err(_))
@@ -285,10 +284,7 @@ test "Wave D watchOS WatchOsAudioOutputDriver, shared HealthKit, and CoreMotion 
     headless=false,
     app_id="com.example.watch",
   )
-  assert_eq(
-    @caps_audio.AudioOutputDriver::backend_name(b_live.audio),
-    "watchos-avaudioengine",
-  )
+  assert_eq(b_live.audio.backend_name(), "watchos-avaudioengine")
   assert_true(b_live.kv_driver() is Some(_))
   assert_true(b_live.secret_driver() is Some(_))
   assert_true(b_live.net_io_driver() is Some(_))

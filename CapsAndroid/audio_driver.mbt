@@ -12,14 +12,14 @@ pub fn AndroidAudioOutputDriver::new() -> AndroidAudioOutputDriver {
 }
 
 ///|
-pub impl @caps_audio.AudioOutputDriver for AndroidAudioOutputDriver with fn is_supported(
+pub impl @WebAudio.AudioOutputDriver for AndroidAudioOutputDriver with fn is_supported(
   self,
 ) {
   @WebAudio.AudioOutputDriver::is_supported(self.inner)
 }
 
 ///|
-pub impl @caps_audio.AudioOutputDriver for AndroidAudioOutputDriver with fn backend_name(
+pub impl @WebAudio.AudioOutputDriver for AndroidAudioOutputDriver with fn backend_name(
   _self,
 ) {
   if @WebAudioAndroid.is_supported() {
@@ -30,7 +30,7 @@ pub impl @caps_audio.AudioOutputDriver for AndroidAudioOutputDriver with fn back
 }
 
 ///|
-pub impl @caps_audio.AudioOutputDriver for AndroidAudioOutputDriver with fn open_stream(
+pub impl @WebAudio.AudioOutputDriver for AndroidAudioOutputDriver with fn open_stream(
   self,
   sample_rate,
   channels,

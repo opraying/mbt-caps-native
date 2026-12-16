@@ -24,12 +24,9 @@ test "IosWindowManager and IosAudioOutputDriver headless defaults without UiKitT
   )
 
   let adrv = IosAudioOutputDriver::new(headless=true)
-  assert_eq(@caps_audio.AudioOutputDriver::is_supported(adrv), true)
-  assert_eq(
-    @caps_audio.AudioOutputDriver::backend_name(adrv),
-    "audiotoolbox-ios",
-  )
-  let ahost = @caps_audio.AudioHost::new(adrv)
+  assert_eq(@WebAudio.AudioOutputDriver::is_supported(adrv), true)
+  assert_eq(@WebAudio.AudioOutputDriver::backend_name(adrv), "audiotoolbox-ios")
+  let ahost = @WebAudio.AudioHost::new(adrv)
   let ctx = ahost.create_context(48000.0, 2, 0)
   assert_true(ctx > 0)
   assert_eq(ahost.active_stream_count(), 1)

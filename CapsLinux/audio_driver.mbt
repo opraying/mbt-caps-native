@@ -20,14 +20,14 @@ pub fn LinuxAudioOutputDriver::new(
 }
 
 ///|
-pub impl @caps_audio.AudioOutputDriver for LinuxAudioOutputDriver with fn is_supported(
+pub impl @WebAudio.AudioOutputDriver for LinuxAudioOutputDriver with fn is_supported(
   self,
 ) {
   @WebAudio.AudioOutputDriver::is_supported(self.inner)
 }
 
 ///|
-pub impl @caps_audio.AudioOutputDriver for LinuxAudioOutputDriver with fn backend_name(
+pub impl @WebAudio.AudioOutputDriver for LinuxAudioOutputDriver with fn backend_name(
   _self,
 ) {
   if @WebAudioLinux.is_pulse_available() {
@@ -40,7 +40,7 @@ pub impl @caps_audio.AudioOutputDriver for LinuxAudioOutputDriver with fn backen
 }
 
 ///|
-pub impl @caps_audio.AudioOutputDriver for LinuxAudioOutputDriver with fn open_stream(
+pub impl @WebAudio.AudioOutputDriver for LinuxAudioOutputDriver with fn open_stream(
   self,
   sample_rate,
   channels,

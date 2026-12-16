@@ -645,14 +645,25 @@ pub fn android_cap_bundle(
     Some(register) => register(fn(ev) { device.dispatch_rotary_crown(ev) })
     None => ()
   }
+  let audio_out = AndroidAudioOutputDriver::new()
+  let audio_codec = android_audio_codec()
+  let audio_input = android_audio_input_driver()
+  let make_audio = fn() -> &@caps_audio.AudioGraphDriver {
+    (
+      @caps_audio_wa.WebAudioGraphDriver::new(
+        output=audio_out,
+        codec=audio_codec,
+        input_driver=audio_input,
+      ) : &@caps_audio.AudioGraphDriver)
+  }
   @caps_bundle.NativeCapBundle::new(
     core~,
     window_manager=AndroidWindowManager::new(viewport_metrics~),
     tray=@caps_tray.NoopTrayDriver::new(),
     hotkeys=@caps_hotkeys.NoopHotkeyDriver::new(),
-    audio=AndroidAudioOutputDriver::new(),
-    audio_codec=Some(android_audio_codec()),
-    audio_input=Some(android_audio_input_driver()),
+    audio=make_audio(),
+    audio_factory=Some(make_audio),
+    audio_pcm=@caps_audio_wa.WebAudioPcmDriver::new(audio_out),
     crypto=AndroidCryptoDriver::new(headless~),
     dialog~,
     notification=AndroidNotificationDriver::new(),

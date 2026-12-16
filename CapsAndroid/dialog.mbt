@@ -22,7 +22,7 @@ pub fn AndroidDialogDriver::new(
     activity,
     activity_provider,
     simulated_paths,
-    pending_sub: { val: None },
+    pending_sub: { val: None, },
   }
 }
 
@@ -83,11 +83,10 @@ pub impl @caps_desktop_io.DialogDriver for AndroidDialogDriver with fn show_dial
 ) {
   match @env.get_env_var("CAPS_MOCK_DIALOG_RESPONSE") {
     Some(raw) if raw != "" => {
-      let res : Result[@caps_desktop_io.DialogResult, @caps_desktop_io.DesktopIoError] = Ok(
-        @caps_desktop_io.decode_dialog_result(raw),
-      ) catch {
-        e => Err(e)
-      }
+      let res : Result[
+        @caps_desktop_io.DialogResult,
+        @caps_desktop_io.DesktopIoError,
+      ] = Ok(@caps_desktop_io.decode_dialog_result(raw)) catch { e => Err(e) }
       on_complete(res)
       return
     }
@@ -178,10 +177,7 @@ pub impl @caps_desktop_io.DialogDriver for AndroidDialogDriver with fn show_dial
         _ => "untitled.bin"
       }
       ignore(
-        intent.put_extra(
-          @AndroidContent.Intent_EXTRA_TITLE,
-          Some(default_name),
-        ),
+        intent.put_extra(@AndroidContent.Intent_EXTRA_TITLE, Some(default_name)),
       )
       let sub = act.start_activity_for_result_callback(intent, fn(code, data) {
         if code == @AndroidApp.Activity_RESULT_OK {
@@ -198,7 +194,8 @@ pub impl @caps_desktop_io.DialogDriver for AndroidDialogDriver with fn show_dial
                     on_complete(Ok(@caps_desktop_io.DialogResult::Cancelled))
                   }
                 }
-                None => on_complete(Ok(@caps_desktop_io.DialogResult::Cancelled))
+                None =>
+                  on_complete(Ok(@caps_desktop_io.DialogResult::Cancelled))
               }
             None => on_complete(Ok(@caps_desktop_io.DialogResult::Cancelled))
           }
@@ -218,7 +215,7 @@ pub impl @caps_desktop_io.DialogDriver for AndroidDialogDriver with fn show_dial
         Some(d) if d != "" => "\{m.message}\n\n\{d}"
         _ => m.message
       }
-      let settled : Ref[Bool] = { val: false }
+      let settled : Ref[Bool] = { val: false, }
       let finish = fn(res : @caps_desktop_io.DialogResult) {
         if !settled.val {
           settled.val = true
@@ -315,8 +312,10 @@ pub impl @caps_desktop_io.DialogDriver for AndroidDialogDriver with fn show_dial
       }
   }
   match spec {
-    @caps_desktop_io.DialogSpec::OpenFile(_) => @caps_desktop_io.DialogResult::Cancelled
-    @caps_desktop_io.DialogSpec::SaveFile(_) => @caps_desktop_io.DialogResult::Cancelled
+    @caps_desktop_io.DialogSpec::OpenFile(_) =>
+      @caps_desktop_io.DialogResult::Cancelled
+    @caps_desktop_io.DialogSpec::SaveFile(_) =>
+      @caps_desktop_io.DialogResult::Cancelled
     @caps_desktop_io.DialogSpec::MessageBox(m) => {
       let title_text = m.title
       let body_text = match m.detail {

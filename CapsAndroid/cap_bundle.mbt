@@ -447,11 +447,7 @@ fn android_picked_file(
           let (_, meta_size) = @AndroidContent.query_uri_meta(ctx, uri) catch {
             _ => (None, None)
           }
-          android_validate_offset_write_bounds(
-            offset,
-            data.length(),
-            meta_size,
-          ) catch {
+          android_validate_offset_write_bounds(offset, data.length(), meta_size) catch {
             e => return Err(e)
           }
           let prev = @AndroidContent.read_uri_bytes(ctx, uri) catch { _ => b"" }

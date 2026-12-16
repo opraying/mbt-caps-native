@@ -53,11 +53,10 @@ pub impl @caps_desktop_io.DialogDriver for LinuxDialogDriver with fn show_dialog
 ) {
   match @env.get_env_var("CAPS_MOCK_DIALOG_RESPONSE") {
     Some(raw) if raw != "" => {
-      let res : Result[@caps_desktop_io.DialogResult, @caps_desktop_io.DesktopIoError] = Ok(
-        @caps_desktop_io.decode_dialog_result(raw),
-      ) catch {
-        e => Err(e)
-      }
+      let res : Result[
+        @caps_desktop_io.DialogResult,
+        @caps_desktop_io.DesktopIoError,
+      ] = Ok(@caps_desktop_io.decode_dialog_result(raw)) catch { e => Err(e) }
       on_complete(res)
       return
     }

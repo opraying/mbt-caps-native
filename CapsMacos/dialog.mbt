@@ -28,11 +28,10 @@ pub impl @caps_desktop_io.DialogDriver for MacosDialogDriver with fn show_dialog
 ) {
   match @env.get_env_var("CAPS_MOCK_DIALOG_RESPONSE") {
     Some(raw) if raw != "" => {
-      let res : Result[@caps_desktop_io.DialogResult, @caps_desktop_io.DesktopIoError] = Ok(
-        @caps_desktop_io.decode_dialog_result(raw),
-      ) catch {
-        e => Err(e)
-      }
+      let res : Result[
+        @caps_desktop_io.DialogResult,
+        @caps_desktop_io.DesktopIoError,
+      ] = Ok(@caps_desktop_io.decode_dialog_result(raw)) catch { e => Err(e) }
       on_complete(res)
       return
     }
@@ -116,7 +115,9 @@ pub impl @caps_desktop_io.DialogDriver for MacosDialogDriver with fn show_dialog
             }
             match saved {
               Some(p) =>
-                on_complete(Ok(@caps_desktop_io.DialogResult::SavedPath(Some(p))))
+                on_complete(
+                  Ok(@caps_desktop_io.DialogResult::SavedPath(Some(p))),
+                )
               None => on_complete(Ok(@caps_desktop_io.DialogResult::Cancelled))
             }
           })
@@ -124,11 +125,10 @@ pub impl @caps_desktop_io.DialogDriver for MacosDialogDriver with fn show_dialog
       }
     }
     @caps_desktop_io.DialogSpec::MessageBox(_) => {
-      let res : Result[@caps_desktop_io.DialogResult, @caps_desktop_io.DesktopIoError] = Ok(
-        self.show_dialog(spec),
-      ) catch {
-        e => Err(e)
-      }
+      let res : Result[
+        @caps_desktop_io.DialogResult,
+        @caps_desktop_io.DesktopIoError,
+      ] = Ok(self.show_dialog(spec)) catch { e => Err(e) }
       on_complete(res)
     }
   }

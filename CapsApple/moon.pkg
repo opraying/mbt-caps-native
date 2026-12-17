@@ -5,6 +5,7 @@ import {
   "opraying/caps/Diagnostics" @caps_diagnostics,
   "opraying/caps/Discovery" @caps_discovery,
   "opraying/caps/Gamepad" @caps_gamepad,
+  "opraying/caps/Video" @caps_video,
   "opraying/caps/GameServices" @caps_gameservices,
   "opraying/caps/Health" @caps_health,
   "opraying/caps/ImageEdit" @caps_imageedit,

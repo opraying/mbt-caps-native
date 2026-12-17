@@ -110,6 +110,8 @@ pub fn macos_speech_driver(headless? : Bool) -> @CapsApple.AppleSpeechDriver
 
 pub fn macos_updater_driver(headless? : Bool) -> @Updater.NativeUpdaterDriver
 
+pub fn macos_video_driver(headless? : Bool) -> @CapsApple.AppleVideoDriver
+
 pub fn macos_view_is_dark(@AppKit.NSView) -> Bool
 
 pub fn macos_vision_driver(headless? : Bool) -> @CapsApple.AppleVisionDriver
@@ -659,6 +661,8 @@ pub using @CapsApple {type AppleLocationDriver as MacosLocationDriver}
 pub using @CapsApple {type AppleNowPlayingDriver as MacosNowPlayingDriver}
 
 pub using @CapsApple {type AppleSpeechDriver as MacosSpeechDriver}
+
+pub using @CapsApple {type AppleVideoDriver as MacosVideoDriver}
 
 pub using @CapsApple {type AppleVisionDriver as MacosVisionDriver}
 

@@ -14,6 +14,7 @@ import {
   "opraying/caps/NowPlaying",
   "opraying/caps/Pim",
   "opraying/caps/Sensors",
+  "opraying/caps/Video",
   "opraying/caps/Vision",
   "opraying/caps/WebRtc",
   "opraying/objc2/AVFAudio",
@@ -230,6 +231,15 @@ pub struct AppleSpeechDriver {
 }
 pub fn AppleSpeechDriver::new(headless? : Bool, runtime_available? : Bool) -> Self
 pub impl @opraying/caps/Speech.SpeechDriver for AppleSpeechDriver
+
+pub struct AppleVideoDriver {
+  headless : Bool
+  mem : @Video.MemoryVideoDriver
+  fb : &@Video.VideoDriver
+  // private fields
+}
+pub fn AppleVideoDriver::new(headless? : Bool) -> Self
+pub impl @Video.VideoDriver for AppleVideoDriver
 
 pub struct AppleVisionDriver {
   headless : Bool

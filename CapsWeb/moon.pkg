@@ -50,6 +50,7 @@ import {
   "opraying/caps/Terminal" @caps_terminal,
   "opraying/caps/Tray" @caps_tray,
   "opraying/caps/Updater" @caps_updater,
+  "opraying/caps/Video" @caps_video,
   "opraying/caps/Vision" @caps_vision,
   "opraying/caps/WebRtc" @caps_webrtc,
   "opraying/caps/Window" @caps_window,

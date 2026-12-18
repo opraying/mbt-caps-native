@@ -31,11 +31,7 @@ pub struct WebVideoDriver {
 
 ///|
 pub fn WebVideoDriver::new() -> WebVideoDriver {
-  {
-    next_id: 1,
-    sources: Map([]),
-    error: "",
-  }
+  { next_id: 1, sources: Map([]), error: "", }
 }
 
 ///|
@@ -230,32 +226,23 @@ extern "js" fn js_video_error(el : @JsRuntime.Any) -> String =
   #| }
 
 ///|
-fn WebVideoDriver::web_video_fail(
-  self : WebVideoDriver,
-  msg : String,
-) -> Int32 {
+fn WebVideoDriver::web_video_fail(self : WebVideoDriver, msg : String) -> Int32 {
   self.error = msg
   -1
 }
 
 ///|
-pub impl @caps_video.VideoDriver for WebVideoDriver with fn is_supported(
-  _self,
-) {
+pub impl @caps_video.VideoDriver for WebVideoDriver with fn is_supported(_self) {
   js_video_supported()
 }
 
 ///|
-pub impl @caps_video.VideoDriver for WebVideoDriver with fn backend_name(
-  _self,
-) {
+pub impl @caps_video.VideoDriver for WebVideoDriver with fn backend_name(_self) {
   "htmlvideo"
 }
 
 ///|
-pub impl @caps_video.VideoDriver for WebVideoDriver with fn last_error(
-  self,
-) {
+pub impl @caps_video.VideoDriver for WebVideoDriver with fn last_error(self) {
   self.error
 }
 
@@ -294,12 +281,7 @@ pub impl @caps_video.VideoDriver for WebVideoDriver with fn open_source(
   }
   let id = self.next_id
   self.next_id += 1
-  self.sources[id] = {
-    el,
-    canvas,
-    blob_url,
-    looping: false,
-  }
+  self.sources[id] = { el, canvas, blob_url, looping: false, }
   id
 }
 
@@ -322,10 +304,7 @@ pub impl @caps_video.VideoDriver for WebVideoDriver with fn close_source(
 }
 
 ///|
-pub impl @caps_video.VideoDriver for WebVideoDriver with fn info(
-  self,
-  id,
-) {
+pub impl @caps_video.VideoDriver for WebVideoDriver with fn info(self, id) {
   match self.sources.get(id) {
     Some(s) => {
       let meta = FixedArray::make(3, 0)
@@ -341,10 +320,7 @@ pub impl @caps_video.VideoDriver for WebVideoDriver with fn info(
 }
 
 ///|
-pub impl @caps_video.VideoDriver for WebVideoDriver with fn play(
-  self,
-  id,
-) {
+pub impl @caps_video.VideoDriver for WebVideoDriver with fn play(self, id) {
   match self.sources.get(id) {
     Some(s) => {
       let duration = js_video_duration(s.el)
@@ -358,10 +334,7 @@ pub impl @caps_video.VideoDriver for WebVideoDriver with fn play(
 }
 
 ///|
-pub impl @caps_video.VideoDriver for WebVideoDriver with fn pause(
-  self,
-  id,
-) {
+pub impl @caps_video.VideoDriver for WebVideoDriver with fn pause(self, id) {
   match self.sources.get(id) {
     Some(s) => js_video_pause(s.el)
     None => false
@@ -369,11 +342,7 @@ pub impl @caps_video.VideoDriver for WebVideoDriver with fn pause(
 }
 
 ///|
-pub impl @caps_video.VideoDriver for WebVideoDriver with fn seek_to(
-  self,
-  id,
-  t,
-) {
+pub impl @caps_video.VideoDriver for WebVideoDriver with fn seek_to(self, id, t) {
   match self.sources.get(id) {
     Some(s) => js_video_seek(s.el, t)
     None => false
@@ -388,7 +357,7 @@ pub impl @caps_video.VideoDriver for WebVideoDriver with fn set_looping(
 ) {
   match self.sources.get(id) {
     Some(s) => {
-      self.sources[id] = { ..s, looping: on }
+      self.sources[id] = { ..s, looping: on, }
       js_video_set_looping(s.el, on)
     }
     None => false
@@ -431,10 +400,7 @@ pub impl @caps_video.VideoDriver for WebVideoDriver with fn current_time(
 }
 
 ///|
-pub impl @caps_video.VideoDriver for WebVideoDriver with fn is_playing(
-  self,
-  id,
-) {
+pub impl @caps_video.VideoDriver for WebVideoDriver with fn is_playing(self, id) {
   match self.sources.get(id) {
     Some(s) => !js_video_is_paused(s.el)
     None => false
@@ -442,10 +408,7 @@ pub impl @caps_video.VideoDriver for WebVideoDriver with fn is_playing(
 }
 
 ///|
-pub impl @caps_video.VideoDriver for WebVideoDriver with fn is_ended(
-  self,
-  id,
-) {
+pub impl @caps_video.VideoDriver for WebVideoDriver with fn is_ended(self, id) {
   match self.sources.get(id) {
     Some(s) => !s.looping && js_video_is_ended(s.el)
     None => false
@@ -453,10 +416,7 @@ pub impl @caps_video.VideoDriver for WebVideoDriver with fn is_ended(
 }
 
 ///|
-pub impl @caps_video.VideoDriver for WebVideoDriver with fn frame_rgba(
-  self,
-  id,
-) {
+pub impl @caps_video.VideoDriver for WebVideoDriver with fn frame_rgba(self, id) {
   match self.sources.get(id) {
     Some(s) => {
       if s.looping {

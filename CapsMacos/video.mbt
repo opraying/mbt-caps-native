@@ -5,8 +5,6 @@
 pub type MacosVideoDriver = @apple_common.AppleVideoDriver
 
 ///|
-pub fn macos_video_driver(
-  headless~ : Bool = false,
-) -> MacosVideoDriver {
+pub fn macos_video_driver(headless~ : Bool = false) -> MacosVideoDriver {
   @apple_common.AppleVideoDriver::new(headless~)
 }

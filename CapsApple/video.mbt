@@ -23,22 +23,13 @@ pub struct AppleVideoDriver {
 }
 
 ///|
-pub fn AppleVideoDriver::new(
-  headless~ : Bool = false,
-) -> AppleVideoDriver {
+pub fn AppleVideoDriver::new(headless~ : Bool = false) -> AppleVideoDriver {
   let mem = @caps_video.MemoryVideoDriver::new()
-  {
-    headless,
-    mem,
-    fb: mem,
-    next_id: 1,
-    sources: Map([]),
-    error: "",
-  }
+  { headless, mem, fb: mem, next_id: 1, sources: Map([]), error: "", }
 }
 
 ///|
-fn apple_video_fail(
+fn AppleVideoDriver::apple_video_fail(
   self : AppleVideoDriver,
   msg : String,
 ) -> Int32 {
@@ -47,8 +38,8 @@ fn apple_video_fail(
 }
 
 ///|
-fn apple_video_url(
-  self : AppleVideoDriver,
+fn AppleVideoDriver::apple_video_url(
+  _self : AppleVideoDriver,
   src : @caps_video.VideoSource,
   id : Int32,
 ) -> @Foundation.NSURL? {
@@ -58,7 +49,8 @@ fn apple_video_url(
     Bytes(bytes) => {
       let path = "/tmp/caps-video-\{id}.mov"
       let data = @Foundation.NSData::data_with_bytes(
-        bytes, length=bytes.length().to_uint64(),
+        bytes,
+        length=bytes.length().to_uint64(),
       )
       ignore(data.write_to_file(path, atomically=true))
       Some(@Foundation.NSURL::file_path(path))
@@ -81,9 +73,7 @@ fn apple_video_probe_frame(
 }
 
 ///|
-pub impl @caps_video.VideoDriver for AppleVideoDriver with fn is_supported(
-  self,
-) {
+pub impl @caps_video.VideoDriver for AppleVideoDriver with fn is_supported(self) {
   if self.headless {
     return self.fb.is_supported()
   }
@@ -91,9 +81,7 @@ pub impl @caps_video.VideoDriver for AppleVideoDriver with fn is_supported(
 }
 
 ///|
-pub impl @caps_video.VideoDriver for AppleVideoDriver with fn backend_name(
-  self,
-) {
+pub impl @caps_video.VideoDriver for AppleVideoDriver with fn backend_name(self) {
   if self.headless {
     return self.fb.backend_name()
   }
@@ -101,9 +89,7 @@ pub impl @caps_video.VideoDriver for AppleVideoDriver with fn backend_name(
 }
 
 ///|
-pub impl @caps_video.VideoDriver for AppleVideoDriver with fn last_error(
-  self,
-) {
+pub impl @caps_video.VideoDriver for AppleVideoDriver with fn last_error(self) {
   self.error
 }
 
@@ -122,7 +108,8 @@ pub impl @caps_video.VideoDriver for AppleVideoDriver with fn open_source(
     None => return self.apple_video_fail("Video: invalid source URL")
   }
   let asset = @AVFoundation.AVURLAsset::url_asset_with_url(
-    url, options=@Foundation.NSDictionary::new(),
+    url,
+    options=@Foundation.NSDictionary::new(),
   )
   let av_asset = asset.as_avasset()
   let duration = av_asset.duration().seconds()
@@ -138,7 +125,7 @@ pub impl @caps_video.VideoDriver for AppleVideoDriver with fn open_source(
   self.sources[id] = {
     player,
     generator,
-    info: { width: w, height: h, duration },
+    info: { width: w, height: h, duration, },
     looping: false,
   }
   id
@@ -161,10 +148,7 @@ pub impl @caps_video.VideoDriver for AppleVideoDriver with fn close_source(
 }
 
 ///|
-pub impl @caps_video.VideoDriver for AppleVideoDriver with fn info(
-  self,
-  id,
-) {
+pub impl @caps_video.VideoDriver for AppleVideoDriver with fn info(self, id) {
   if self.headless {
     return self.fb.info(id)
   }
@@ -175,10 +159,7 @@ pub impl @caps_video.VideoDriver for AppleVideoDriver with fn info(
 }
 
 ///|
-pub impl @caps_video.VideoDriver for AppleVideoDriver with fn play(
-  self,
-  id,
-) {
+pub impl @caps_video.VideoDriver for AppleVideoDriver with fn play(self, id) {
   if self.headless {
     return self.fb.play(id)
   }
@@ -196,10 +177,7 @@ pub impl @caps_video.VideoDriver for AppleVideoDriver with fn play(
 }
 
 ///|
-pub impl @caps_video.VideoDriver for AppleVideoDriver with fn pause(
-  self,
-  id,
-) {
+pub impl @caps_video.VideoDriver for AppleVideoDriver with fn pause(self, id) {
   if self.headless {
     return self.fb.pause(id)
   }
@@ -250,7 +228,7 @@ pub impl @caps_video.VideoDriver for AppleVideoDriver with fn set_looping(
   }
   match self.sources.get(id) {
     Some(s) => {
-      self.sources[id] = { ..s, looping: on }
+      self.sources[id] = { ..s, looping: on, }
       true
     }
     None => false
@@ -329,16 +307,14 @@ pub impl @caps_video.VideoDriver for AppleVideoDriver with fn is_playing(
 }
 
 ///|
-pub impl @caps_video.VideoDriver for AppleVideoDriver with fn is_ended(
-  self,
-  id,
-) {
+pub impl @caps_video.VideoDriver for AppleVideoDriver with fn is_ended(self, id) {
   if self.headless {
     return self.fb.is_ended(id)
   }
   match self.sources.get(id) {
     Some(s) =>
-      !s.looping && s.info.duration > 0.0 &&
+      !s.looping &&
+      s.info.duration > 0.0 &&
       s.player.current_time().seconds() >= s.info.duration
     None => false
   }
@@ -354,7 +330,8 @@ pub impl @caps_video.VideoDriver for AppleVideoDriver with fn frame_rgba(
   }
   match self.sources.get(id) {
     Some(s) => {
-      if s.looping && s.info.duration > 0.0 &&
+      if s.looping &&
+        s.info.duration > 0.0 &&
         s.player.current_time().seconds() >= s.info.duration {
         s.player.seek_to_time(@CoreMedia.CMTime::new(0L, 600))
         s.player.play()

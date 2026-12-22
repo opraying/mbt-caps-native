@@ -50,7 +50,6 @@ import {
   "opraying/objc2/Objc2Runtime",
   "opraying/objc2/Sqlite3",
   "opraying/objc2/StoreKit",
-  "opraying/objc2/UserNotifications",
   "opraying/webaudio/WebAudio",
   "opraying/webaudio/WebAudioApple",
 }
@@ -484,11 +483,13 @@ pub impl @Nfc.NfcDriver for MacosNfcDriver
 pub struct MacosNotificationDriver {
   headless : Bool
   active : Map[String, Bool]
+  // private fields
 }
 pub fn MacosNotificationDriver::active_count(Self) -> Int32
 pub fn MacosNotificationDriver::close(Self, String) -> Unit
 pub fn MacosNotificationDriver::close_all(Self) -> Unit
-pub fn MacosNotificationDriver::new(headless? : Bool) -> Self
+pub fn MacosNotificationDriver::new(headless? : Bool, wake? : () -> Unit) -> Self
+pub fn MacosNotificationDriver::on_event(Self, (@DesktopIo.NotificationEvent) -> Unit) -> () -> Unit
 pub fn MacosNotificationDriver::show(Self, @DesktopIo.NotificationSpec) -> Unit raise @DesktopIo.DesktopIoError
 pub impl @DesktopIo.NotificationDriver for MacosNotificationDriver
 
@@ -565,7 +566,6 @@ pub struct MacosPushDriver {
   mut apns_token : String?
   pending_token_callbacks : Array[(Result[String, String]) -> Unit]
   listeners : Array[(@Push.PushMessage) -> Unit]
-  categories : Array[@UserNotifications.UNNotificationCategory]
 }
 pub fn MacosPushDriver::new(headless? : Bool) -> Self
 pub fn MacosPushDriver::notify_push_message(Self, @Push.PushMessage) -> Unit
@@ -635,7 +635,7 @@ pub struct MacosWindowManager {
 pub fn MacosWindowManager::apply_document_chrome_update(Self, String, @DesktopIo.DocumentChromeUpdate) -> Bool
 pub fn MacosWindowManager::fit_window_content(Self, String, Double, Double) -> Bool
 pub fn MacosWindowManager::hit_test_mode(Self, String) -> @Window.HitTestMode
-pub fn MacosWindowManager::new(headless? : Bool, fallback_width? : Double, fallback_height? : Double, fallback_scale? : Double) -> Self
+pub fn MacosWindowManager::new(headless? : Bool, fallback_width? : Double, fallback_height? : Double, fallback_scale? : Double, wake? : () -> Unit) -> Self
 pub fn MacosWindowManager::open_window_v2(Self, @Window.WindowSpecV2) -> Result[String, String]
 pub fn MacosWindowManager::panel_spec(Self, String) -> @Window.PanelSpec?
 pub fn MacosWindowManager::secondary_count(Self) -> Int32

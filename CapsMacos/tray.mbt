@@ -5,6 +5,7 @@ pub struct MacosTrayDriver {
   priv headless : Bool
   priv wake : () -> Unit
   priv items : Map[String, @AppKit.SystemTrayItem]
+  priv menu_subs : Map[String, Array[@Objc2Runtime.Subscription]]
 }
 
 ///|
@@ -12,69 +13,55 @@ pub fn MacosTrayDriver::new(
   headless~ : Bool = false,
   wake~ : () -> Unit = fn() { () },
 ) -> MacosTrayDriver {
-  { headless, wake, items: Map([]), }
+  { headless, wake, items: Map([]), menu_subs: Map([]), }
 }
 
 ///|
 fn macos_populate_tray_items(
-  tray : @AppKit.SystemTrayItem,
-  prefix : String,
+  menu : @AppKit.NSMenu,
   items : Array[@caps_tray.TrayMenuItem],
   on_item_click : (String) -> Unit,
-  wake : () -> Unit,
+  subs : Array[@Objc2Runtime.Subscription],
 ) -> Unit {
   for item in items {
-    match item.kind {
-      Separator => tray.add_separator()
+    let checked = match item.kind {
+      Separator => {
+        menu.add_separator()
+        continue
+      }
       Submenu(children~) => {
-        let sub_prefix = if prefix == "" {
-          item.label
-        } else {
-          "\{prefix} › \{item.label}"
-        }
         macos_populate_tray_items(
-          tray, sub_prefix, children, on_item_click, wake,
+          macos_add_submenu(menu, item.label, enabled=item.enabled),
+          children,
+          on_item_click,
+          subs,
         )
+        continue
       }
-      Checkbox(checked~) | Radio(checked~, ..) => {
-        let title = if prefix == "" {
-          item.label
-        } else {
-          "\{prefix}: \{item.label}"
-        }
-        let id = item.id
-        ignore(
-          tray.add_menu_item(
-            title,
-            fn(_mi) {
-              on_item_click(id)
-              wake()
-            },
-            enabled=item.enabled,
-            checked~,
-          ),
-        )
-      }
-      Normal => {
-        let title = if prefix == "" {
-          item.label
-        } else {
-          "\{prefix}: \{item.label}"
-        }
-        let id = item.id
-        ignore(
-          tray.add_menu_item(
-            title,
-            fn(_mi) {
-              on_item_click(id)
-              wake()
-            },
-            enabled=item.enabled,
-            checked=false,
-          ),
-        )
-      }
+      Checkbox(checked~) | Radio(checked~, ..) => checked
+      Normal => false
     }
+    let id = item.id
+    subs.push(
+      macos_add_menu_item(
+        menu,
+        item.label,
+        fn() { on_item_click(id) },
+        accelerator=item.accelerator,
+        enabled=item.enabled,
+        checked~,
+      ),
+    )
+  }
+}
+
+///|
+fn MacosTrayDriver::forget_menu(self : MacosTrayDriver, id : String) -> Unit {
+  if self.menu_subs.get(id) is Some(subs) {
+    for sub in subs {
+      sub.cancel()
+    }
+    self.menu_subs.remove(id)
   }
 }
 
@@ -98,6 +85,7 @@ pub impl @caps_tray.TrayDriver for MacosTrayDriver with fn create(
   match self.items.get(id) {
     Some(prev) => {
       prev.remove()
+      self.forget_menu(id)
       ignore(self.items.remove(id))
     }
     None => ()
@@ -210,8 +198,21 @@ pub impl @caps_tray.TrayDriver for MacosTrayDriver with fn set_menu(
 ) {
   match self.items.get(id) {
     Some(tray) => {
-      tray.clear_menu()
-      macos_populate_tray_items(tray, "", items, on_item_click, self.wake)
+      let wake = self.wake
+      let menu = @AppKit.NSMenu::new_popup()
+      let subs : Array[@Objc2Runtime.Subscription] = []
+      macos_populate_tray_items(
+        menu,
+        items,
+        fn(chosen) {
+          on_item_click(chosen)
+          wake()
+        },
+        subs,
+      )
+      self.forget_menu(id)
+      self.menu_subs.set(id, subs)
+      tray.set_menu(if items.is_empty() { None } else { Some(menu) })
       Ok(())
     }
     None => Err("tray not found: \{id}")
@@ -242,6 +243,7 @@ pub impl @caps_tray.TrayDriver for MacosTrayDriver with fn destroy(self, id) {
   match self.items.get(id) {
     Some(tray) => {
       tray.remove()
+      self.forget_menu(id)
       ignore(self.items.remove(id))
     }
     None => ()
@@ -250,7 +252,10 @@ pub impl @caps_tray.TrayDriver for MacosTrayDriver with fn destroy(self, id) {
 
 ///|
 pub impl @caps_tray.TrayDriver for MacosTrayDriver with fn destroy_all(self) {
-  self.items.each(fn(_k, tray) { tray.remove() })
+  for id, tray in self.items {
+    tray.remove()
+    self.forget_menu(id)
+  }
   self.items.clear()
 }
 

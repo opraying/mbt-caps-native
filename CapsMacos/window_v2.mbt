@@ -244,7 +244,7 @@ pub impl @caps_window.WindowV2Driver for MacosWindowManager with fn open_window_
     spec.window_chrome.map(fn(s) { s.has_prefix("glass") }).unwrap_or(false) {
     ignore(apply_macos_vibrancy_v2(win, spec.window_material))
   }
-  self.windows.set(eff_id, win)
+  self.track(eff_id, win)
   ignore(
     @caps_window.WindowV2Driver::set_window_pointer_events(
       self,

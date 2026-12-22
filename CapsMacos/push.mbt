@@ -7,7 +7,6 @@ pub struct MacosPushDriver {
   mut apns_token : String?
   pending_token_callbacks : Array[(Result[String, String]) -> Unit]
   listeners : Array[(@caps_push.PushMessage) -> Unit]
-  categories : Array[@UserNotifications.UNNotificationCategory]
 }
 
 ///|
@@ -18,7 +17,6 @@ pub fn MacosPushDriver::new(headless~ : Bool = false) -> MacosPushDriver {
     apns_token: None,
     pending_token_callbacks: [],
     listeners: [],
-    categories: [],
   }
 }
 
@@ -94,10 +92,7 @@ pub impl @caps_push.PushDriver for MacosPushDriver with fn register_channel(
         actions=@Foundation.NSArrayOf::empty(),
         intent_identifiers=@Foundation.NSArrayOf::empty(),
       )
-      self.categories.push(cat)
-      center.set_notification_categories(
-        @Foundation.NSSetOf::from_array(self.categories[:]),
-      )
+      macos_add_notification_category(center, spec.id, cat)
       true
     }
     None => false

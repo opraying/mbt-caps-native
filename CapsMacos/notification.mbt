@@ -1,16 +1,23 @@
 ///|
 /// Platform implementation of `opraying/caps` (notification) (MacosNotificationDriver).
 /// Wired into `NativeCapBundle` by `cap_bundle.mbt`.
+///
+/// The system only shows notifications of an app bundle the user has allowed to
+/// send them: `show` asks the first time, and reports a refusal as `Failed`.
 pub struct MacosNotificationDriver {
   headless : Bool
   active : Map[String, Bool]
+  priv wake : () -> Unit
+  priv listeners : Array[(@caps_desktop_io.NotificationEvent) -> Unit]
+  priv delegate : Ref[@UserNotifications.UNUserNotificationCenterDelegate?]
 }
 
 ///|
 pub fn MacosNotificationDriver::new(
   headless~ : Bool = false,
+  wake~ : () -> Unit = fn() { () },
 ) -> MacosNotificationDriver {
-  { headless, active: Map([]), }
+  { headless, active: Map([]), wake, listeners: [], delegate: Ref(None), }
 }
 
 ///|
@@ -25,6 +32,110 @@ pub extend MacosNotificationDriver with @caps_desktop_io.NotificationDriver::{
   show,
   close,
   close_all,
+  on_event,
+}
+
+///|
+/// Categories live in one set per app: setting it replaces those of the others.
+let macos_notification_categories : Map[
+  String,
+  @UserNotifications.UNNotificationCategory,
+] = Map([])
+
+///|
+fn macos_add_notification_category(
+  center : @UserNotifications.UNUserNotificationCenter,
+  id : String,
+  category : @UserNotifications.UNNotificationCategory,
+) -> Unit {
+  macos_notification_categories.set(id, category)
+  center.set_notification_categories(
+    @Foundation.NSSetOf::from_array(
+      macos_notification_categories.values().collect()[:],
+    ),
+  )
+}
+
+///|
+fn MacosNotificationDriver::report(
+  self : MacosNotificationDriver,
+  ev : @caps_desktop_io.NotificationEvent,
+) -> Unit {
+  if !(ev is Action(..)) {
+    self.active.remove(ev.id())
+  }
+  for call in self.listeners.copy() {
+    call(ev)
+  }
+  (self.wake)()
+}
+
+///|
+/// Show notifications while the app is in front too, and hear what the user does
+/// with them.
+fn MacosNotificationDriver::attach(
+  self : MacosNotificationDriver,
+  center : @UserNotifications.UNUserNotificationCenter,
+) -> Unit {
+  guard self.delegate.val is None else { return }
+  let delegate = @UserNotifications.UNUserNotificationCenterDelegate::implement(fn(
+      decl,
+    ) {
+      decl
+      |> @UserNotifications.UNUserNotificationCenterDelegate::on_will_present_notification(fn(
+          _me,
+          _center,
+          _note,
+          done,
+        ) {
+          done(
+            @UserNotifications.UNNotificationPresentationOptions::banner() |
+            @UserNotifications.UNNotificationPresentationOptions::list() |
+            @UserNotifications.UNNotificationPresentationOptions::sound(),
+          )
+        },
+      )
+      |> @UserNotifications.UNUserNotificationCenterDelegate::on_did_receive_notification_response(fn(
+          _me,
+          _center,
+          response,
+          done,
+        ) {
+          let id = response.notification().request().identifier()
+          let action = response.action_identifier()
+          self.report(
+            if Some(action) ==
+              @UserNotifications.un_notification_default_action_identifier() {
+              Clicked(id~)
+            } else if Some(action) ==
+              @UserNotifications.un_notification_dismiss_action_identifier() {
+              Closed(id~, reason="dismissed")
+            } else {
+              Action(id~, action_id=action)
+            },
+          )
+          done()
+        },
+      )
+    },
+  )
+  // The center does not keep its delegate alive.
+  self.delegate.val = Some(delegate)
+  center.set_delegate(Some(delegate))
+}
+
+///|
+pub impl @caps_desktop_io.NotificationDriver for MacosNotificationDriver with fn on_event(
+  self,
+  handler,
+) {
+  self.listeners.push(handler)
+  if !self.headless &&
+    @UserNotifications.UNUserNotificationCenter::current_checked()
+    is Some(center) {
+    self.attach(center)
+  }
+  () => self.listeners.retain(fn(h) { !physical_equal(h, handler) })
 }
 
 ///|
@@ -32,27 +143,81 @@ pub impl @caps_desktop_io.NotificationDriver for MacosNotificationDriver with fn
   self,
   spec,
 ) {
-  self.active.set(spec.id, true)
   if self.headless {
+    self.active.set(spec.id, true)
     return
   }
-  match @UserNotifications.UNUserNotificationCenter::current_checked() {
-    Some(center) => {
-      let content = @UserNotifications.UNMutableNotificationContent::alloc().init()
-      content.set_title(spec.title)
-      content.set_body(spec.body)
-      match spec.subtitle {
-        Some(sub) => content.set_subtitle(sub)
-        None => ()
-      }
-      let req = @UserNotifications.UNNotificationRequest::request_with_identifier(
-        spec.id,
-        content=content.as_unnotificationcontent(),
-      )
-      center.add_notification_request(req, fn(_err) { () })
-    }
-    None => ()
+  guard @UserNotifications.UNUserNotificationCenter::current_checked()
+    is Some(center) else {
+    raise @caps_desktop_io.DesktopIoError::DriverError(
+      "macOS shows notifications of an app bundle only",
+    )
   }
+  self.attach(center)
+  self.active.set(spec.id, true)
+  let content = @UserNotifications.UNMutableNotificationContent::alloc().init()
+  content.set_title(spec.title)
+  content.set_body(spec.body)
+  if spec.subtitle is Some(sub) {
+    content.set_subtitle(sub)
+  }
+  if !spec.silent {
+    content.set_sound(
+      Some(@UserNotifications.UNNotificationSound::default_sound()),
+    )
+  }
+  // A category carries the action buttons, and makes a dismissal known.
+  let category = "caps:" +
+    spec.actions.map(a => "\{a.id}=\{a.label}").join("\n")
+  if !macos_notification_categories.contains(category) {
+    macos_add_notification_category(
+      center,
+      category,
+      @UserNotifications.UNNotificationCategory::category_with_identifier(
+        category,
+        actions=@Foundation.NSArrayOf::from_array(
+          spec.actions.map(a => {
+            @UserNotifications.UNNotificationAction::action_with_identifier_title_options(
+              a.id,
+              a.label,
+              options=@UserNotifications.UNNotificationActionOptions::foreground(),
+            )
+          })[:],
+        ),
+        intent_identifiers=@Foundation.NSArrayOf::empty(),
+        options=@UserNotifications.UNNotificationCategoryOptions::custom_dismiss_action(),
+      ),
+    )
+  }
+  content.set_category_identifier(category)
+  let id = spec.id
+  let request = @UserNotifications.UNNotificationRequest::request_with_identifier(
+    id,
+    content=content.as_unnotificationcontent(),
+  )
+  // Asks the user the first time only.
+  center.request_authorization_with_options(
+    @UserNotifications.UNAuthorizationOptions::alert() |
+    @UserNotifications.UNAuthorizationOptions::sound() |
+    @UserNotifications.UNAuthorizationOptions::badge(),
+    fn(granted, _err) {
+      guard self.active.contains(id) else { return }
+      if !granted {
+        self.report(
+          Failed(
+            id~,
+            reason="Notifications are turned off for this app in System Settings",
+          ),
+        )
+        return
+      }
+      center.add_notification_request(request, fn(err) {
+        if err is Some(err) {
+          self.report(Failed(id~, reason=err.to_string()))
+        }
+      })
+    },
+  )
 }
 
 ///|
@@ -64,15 +229,13 @@ pub impl @caps_desktop_io.NotificationDriver for MacosNotificationDriver with fn
   if self.headless {
     return
   }
-  match @UserNotifications.UNUserNotificationCenter::current_checked() {
-    Some(center) => {
-      let ns_id = @Foundation.ToNSString::to_nsstring(id).as_nsobject()
-      let arr : @Foundation.NSArrayOf[@Foundation.NSString] = @Foundation.NSArrayOf::from_nsarray(
-        @Foundation.NSArray::array_with_objects_count([ns_id]),
-      )
-      center.remove_delivered_notifications_with_identifiers(arr)
-    }
-    None => ()
+  if @UserNotifications.UNUserNotificationCenter::current_checked()
+    is Some(center) {
+    let ns_id = @Foundation.ToNSString::to_nsstring(id).as_nsobject()
+    let arr : @Foundation.NSArrayOf[@Foundation.NSString] = @Foundation.NSArrayOf::from_nsarray(
+      @Foundation.NSArray::array_with_objects_count([ns_id]),
+    )
+    center.remove_delivered_notifications_with_identifiers(arr)
   }
 }
 
@@ -84,9 +247,9 @@ pub impl @caps_desktop_io.NotificationDriver for MacosNotificationDriver with fn
   if self.headless {
     return
   }
-  match @UserNotifications.UNUserNotificationCenter::current_checked() {
-    Some(center) => center.remove_all_delivered_notifications()
-    None => ()
+  if @UserNotifications.UNUserNotificationCenter::current_checked()
+    is Some(center) {
+    center.remove_all_delivered_notifications()
   }
 }
 

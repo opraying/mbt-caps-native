@@ -234,6 +234,7 @@ pub fn macos_cap_bundle(
   @caps_bundle.NativeCapBundle::new(
     core~,
     window_manager=MacosWindowManager::new(
+      wake=eff_wake_fn,
       headless~,
       fallback_width=width,
       fallback_height=height,
@@ -246,7 +247,7 @@ pub fn macos_cap_bundle(
     audio_pcm=@caps_audio_wa.WebAudioPcmDriver::new(audio_out),
     crypto=MacosCryptoDriver::new(),
     dialog~,
-    notification=MacosNotificationDriver::new(headless~),
+    notification=MacosNotificationDriver::new(headless~, wake=eff_wake_fn),
     dnd_host=@caps_desktop_io.DndHost::new(),
     sqlite=AppleSqliteDriver::new(),
     pty=MacosPtyDriver::new(headless~),

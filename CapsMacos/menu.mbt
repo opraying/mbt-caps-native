@@ -37,25 +37,19 @@ fn MacosMenuDriver::build_nsmenu(
     for item in items {
       match item.kind {
         Separator => target.add_separator()
-        Submenu => {
-          let sub_menu = @AppKit.NSMenu::new_popup(title=item.label)
-          populate(sub_menu, item.submenu)
-          let parent_item = @AppKit.NSMenuItem::alloc().init_with_title(
-            item.label,
-            action=None,
-            key_equivalent="",
+        Submenu =>
+          populate(
+            macos_add_submenu(target, item.label, enabled=item.enabled),
+            item.submenu,
           )
-          parent_item.set_enabled(item.enabled)
-          parent_item.set_submenu(Some(sub_menu))
-          target.add_item(parent_item)
-        }
         Checkbox | Radio | Normal => {
           let iid = item.id
-          let sub = target.add_action_item(
+          let sub = macos_add_menu_item(
+            target,
             item.label,
-            fn(_mi) { on_click(iid) },
+            fn() { on_click(iid) },
+            accelerator=item.accelerator,
             enabled=item.enabled,
-            key_equivalent=item.accelerator.unwrap_or(""),
             checked=item.checked,
           )
           self.subs.push(sub)

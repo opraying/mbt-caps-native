@@ -15,6 +15,9 @@ pub struct MacosWindowManager {
   priv painted_rects : Map[String, Array[@caps_window.DisplayRect]]
   priv painted_timers : Map[String, @Foundation.NSTimer]
   priv state_store : @caps_window.WindowStateStore
+  priv wake : () -> Unit
+  priv close_subs : Map[String, @Objc2Runtime.Subscription]
+  priv close_listeners : Array[(String) -> Unit]
 }
 
 ///|
@@ -23,6 +26,7 @@ pub fn MacosWindowManager::new(
   fallback_width~ : Double = 720.0,
   fallback_height~ : Double = 480.0,
   fallback_scale~ : Double = 1.0,
+  wake~ : () -> Unit = fn() { () },
 ) -> MacosWindowManager {
   {
     headless,
@@ -47,7 +51,58 @@ pub fn MacosWindowManager::new(
     painted_rects: Map([]),
     painted_timers: Map([]),
     state_store: @caps_window.WindowStateStore::in_memory(),
+    wake,
+    close_subs: Map([]),
+    close_listeners: [],
   }
+}
+
+///|
+/// Keep `win` under `id` until it closes, whoever closes it.
+fn MacosWindowManager::track(
+  self : MacosWindowManager,
+  id : String,
+  win : @AppKit.NSWindow,
+) -> Unit {
+  self.windows.set(id, win)
+  self.close_subs.set(
+    id,
+    @Foundation.NSNotificationCenter::default_center().on_notification(
+      @AppKit.ns_window_will_close_notification().unwrap_or(
+        "NSWindowWillCloseNotification",
+      ),
+      object=win.as_nsobject(),
+      fn(_) {
+        guard self.windows.contains(id) else { return }
+        self.forget(id)
+        for call in self.close_listeners.copy() {
+          call(id)
+        }
+        (self.wake)()
+      },
+    ),
+  )
+}
+
+///|
+fn MacosWindowManager::forget(self : MacosWindowManager, id : String) -> Unit {
+  self.stop_painted_timer(id)
+  self.pointer_modes.remove(id)
+  self.painted_rects.remove(id)
+  self.windows.remove(id)
+  if self.close_subs.get(id) is Some(sub) {
+    sub.cancel()
+    self.close_subs.remove(id)
+  }
+}
+
+///|
+pub impl @caps_window.WindowManagerDriver for MacosWindowManager with fn on_window_closed(
+  self,
+  handler,
+) {
+  self.close_listeners.push(handler)
+  () => self.close_listeners.retain(fn(h) { !physical_equal(h, handler) })
 }
 
 ///|
@@ -199,7 +254,7 @@ pub impl @caps_window.WindowManagerDriver for MacosWindowManager with fn open_wi
   if !self.headless && spec.visible {
     win.show_window(make_key=true)
   }
-  self.windows.set(eff_id, win)
+  self.track(eff_id, win)
   Ok(eff_id)
 }
 
@@ -208,12 +263,9 @@ pub impl @caps_window.WindowManagerDriver for MacosWindowManager with fn close_w
   self,
   id,
 ) {
-  self.stop_painted_timer(id)
-  ignore(self.pointer_modes.remove(id))
-  ignore(self.painted_rects.remove(id))
   match self.windows.get(id) {
     Some(win) => {
-      ignore(self.windows.remove(id))
+      self.forget(id)
       win.close_window()
       true
     }
@@ -319,12 +371,9 @@ pub impl @caps_window.WindowManagerDriver for MacosWindowManager with fn list_wi
 pub impl @caps_window.WindowManagerDriver for MacosWindowManager with fn close_all_secondary(
   self,
 ) {
-  self.painted_timers.each(fn(_k, t) { t.invalidate() })
-  self.painted_timers.clear()
-  self.pointer_modes.clear()
-  self.painted_rects.clear()
-  self.windows.each(fn(_k, win) { win.close_window() })
-  self.windows.clear()
+  for id in self.windows.keys().collect() {
+    ignore(@caps_window.WindowManagerDriver::close_window(self, id))
+  }
 }
 
 ///|

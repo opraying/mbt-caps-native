@@ -138,8 +138,11 @@ pub fn MacosCapBridge::sys_locale(_self : MacosCapBridge) -> String {
 }
 
 ///|
+/// The version number, as in "15.4.1".
 pub fn MacosCapBridge::sys_os_version(_self : MacosCapBridge) -> String {
-  @Foundation.NSProcessInfo::process_info().operating_system_version_string()
+  let v = @Foundation.NSProcessInfo::process_info().operating_system_version()
+  let patch = if v.patch_version == 0L { "" } else { ".\{v.patch_version}" }
+  "\{v.major_version}.\{v.minor_version}\{patch}"
 }
 
 ///|

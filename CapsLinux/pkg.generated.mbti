@@ -488,6 +488,7 @@ pub impl @PrintPdf.PrintPdfDriver for LinuxPrintPdfDriver
 
 pub struct LinuxProcessDriver {
   headless : Bool
+  posix : @Process.PosixProcessDriver
   fallback : @Process.MemoryProcessDriver
 }
 pub fn LinuxProcessDriver::new(headless? : Bool) -> Self

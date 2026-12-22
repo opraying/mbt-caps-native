@@ -549,6 +549,7 @@ pub impl @PrintPdf.PrintPdfDriver for MacosPrintPdfDriver
 
 pub struct MacosProcessDriver {
   headless : Bool
+  posix : @Process.PosixProcessDriver
   fallback : @Process.MemoryProcessDriver
 }
 pub fn MacosProcessDriver::new(headless? : Bool) -> Self
@@ -611,6 +612,7 @@ pub struct MacosShareDriver {
   inbound_queue : Array[@Share.SharedInboundItem]
   inbound_listeners : Map[Int32, (@Share.SharedInboundItem) -> Unit]
   mut next_listener_id : Int32
+  mut picker : @AppKit.NSSharingServicePicker?
 }
 pub fn MacosShareDriver::fallback(Self) -> @Share.MemoryShareDriver
 pub fn MacosShareDriver::new(headless? : Bool) -> Self

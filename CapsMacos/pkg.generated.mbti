@@ -105,7 +105,7 @@ pub fn macos_set_window_document_state(@AppKit.NSWindow, String?, Bool) -> Unit
 
 pub fn macos_should_reduce_motion() -> Bool
 
-pub fn macos_speech_driver(headless? : Bool) -> @CapsApple.AppleSpeechDriver
+pub fn macos_speech_driver(headless? : Bool, wake? : () -> Unit) -> @CapsApple.AppleSpeechDriver
 
 pub fn macos_updater_driver(headless? : Bool) -> @Updater.NativeUpdaterDriver
 
@@ -384,7 +384,7 @@ pub struct MacosEyedropperProvider {
 pub fn MacosEyedropperProvider::cancel(Self) -> Unit
 pub fn MacosEyedropperProvider::is_sampling(Self) -> Bool
 pub fn MacosEyedropperProvider::is_supported(Self) -> Bool
-pub fn MacosEyedropperProvider::new(headless? : Bool) -> Self
+pub fn MacosEyedropperProvider::new(headless? : Bool, wake? : () -> Unit) -> Self
 pub fn MacosEyedropperProvider::pick_color(Self) -> @DesktopIo.EyedropperResult
 pub fn MacosEyedropperProvider::pick_color_async(Self, (@DesktopIo.EyedropperResult) -> Unit) -> Unit
 pub async fn MacosEyedropperProvider::pick_color_coro(Self) -> @DesktopIo.EyedropperResult
@@ -500,8 +500,9 @@ pub struct MacosPermissionDriver {
   headless : Bool
   fallback : @Permissions.MemoryPermissionDriver
   mut guide_panel : @AppKit.NSWindow?
+  // private fields
 }
-pub fn MacosPermissionDriver::new(headless? : Bool) -> Self
+pub fn MacosPermissionDriver::new(headless? : Bool, wake? : () -> Unit) -> Self
 pub impl @Permissions.PermissionDriver for MacosPermissionDriver
 
 pub struct MacosPhotosDriver {

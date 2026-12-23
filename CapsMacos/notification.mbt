@@ -61,7 +61,7 @@ fn MacosNotificationDriver::report(
   self : MacosNotificationDriver,
   ev : @caps_desktop_io.NotificationEvent,
 ) -> Unit {
-  if !(ev is Action(..)) {
+  if !(ev is (Action(..) | Shown(..))) {
     self.active.remove(ev.id())
   }
   for call in self.listeners.copy() {
@@ -180,7 +180,6 @@ pub impl @caps_desktop_io.NotificationDriver for MacosNotificationDriver with fn
             @UserNotifications.UNNotificationAction::action_with_identifier_title_options(
               a.id,
               a.label,
-              options=@UserNotifications.UNNotificationActionOptions::foreground(),
             )
           })[:],
         ),
@@ -212,9 +211,13 @@ pub impl @caps_desktop_io.NotificationDriver for MacosNotificationDriver with fn
         return
       }
       center.add_notification_request(request, fn(err) {
-        if err is Some(err) {
-          self.report(Failed(id~, reason=err.to_string()))
-        }
+        self.report(
+          match err {
+            Some(err) =>
+              Failed(id~, reason=@apple_common.apple_error_message(err))
+            None => Shown(id~)
+          },
+        )
       })
     },
   )

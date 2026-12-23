@@ -4,6 +4,9 @@
 pub type MacosSpeechDriver = @apple_common.AppleSpeechDriver
 
 ///|
-pub fn macos_speech_driver(headless~ : Bool = false) -> MacosSpeechDriver {
-  @apple_common.AppleSpeechDriver::new(headless~, runtime_available=true)
+pub fn macos_speech_driver(
+  headless~ : Bool = false,
+  wake~ : () -> Unit = fn() { () },
+) -> MacosSpeechDriver {
+  @apple_common.AppleSpeechDriver::new(headless~, runtime_available=true, wake~)
 }

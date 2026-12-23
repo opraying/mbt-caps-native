@@ -27,6 +27,7 @@ import {
   "opraying/objc2/Foundation",
   "opraying/objc2/HealthKit",
   "opraying/objc2/Network",
+  "opraying/objc2/Objc2Runtime",
 }
 
 // Values
@@ -40,9 +41,13 @@ pub fn apple_decode_utf8_lossy(Bytes) -> String
 
 pub fn apple_ensure_dir(String) -> Result[Unit, String]
 
+pub fn apple_error_message(@Objc2Runtime.CocoaError) -> String
+
 pub fn apple_has_app_bundle() -> Bool
 
 pub fn apple_hex_encode(Bytes) -> String
+
+pub fn apple_info_has(String) -> Bool
 
 pub fn apple_is_safe_rel_path(String) -> Bool
 
@@ -228,8 +233,9 @@ pub struct AppleSpeechDriver {
   mut audio_engine : @AVFAudio.AVAudioEngine?
   mut stt_request : @opraying/objc2/Speech.SFSpeechAudioBufferRecognitionRequest?
   mut stt_task : @opraying/objc2/Speech.SFSpeechRecognitionTask?
+  // private fields
 }
-pub fn AppleSpeechDriver::new(headless? : Bool, runtime_available? : Bool) -> Self
+pub fn AppleSpeechDriver::new(headless? : Bool, runtime_available? : Bool, wake? : () -> Unit) -> Self
 pub impl @opraying/caps/Speech.SpeechDriver for AppleSpeechDriver
 
 pub struct AppleVideoDriver {

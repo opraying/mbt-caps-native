@@ -3,6 +3,7 @@
 /// Wired into `NativeCapBundle` by `cap_bundle.mbt`.
 pub struct MacosEyedropperProvider {
   priv headless : Bool
+  priv wake : () -> Unit
   priv mut sampler : @AppKit.NSColorSampler?
   priv mut wait_sem : @Dispatch.DispatchSemaphore?
 }
@@ -10,8 +11,9 @@ pub struct MacosEyedropperProvider {
 ///|
 pub fn MacosEyedropperProvider::new(
   headless~ : Bool = false,
+  wake~ : () -> Unit = fn() { () },
 ) -> MacosEyedropperProvider {
-  { headless, sampler: None, wait_sem: None, }
+  { headless, wake, sampler: None, wait_sem: None, }
 }
 
 ///|
@@ -110,6 +112,17 @@ pub extend MacosEyedropperProvider with @caps_desktop_io.EyedropperProvider::{
   is_supported,
   pick_color,
   cancel,
+}
+
+///|
+pub impl @caps_desktop_io.EyedropperProvider for MacosEyedropperProvider with fn pick(
+  self,
+  on_done,
+) {
+  self.pick_color_async(fn(res) {
+    on_done(res)
+    (self.wake)()
+  })
 }
 
 ///|

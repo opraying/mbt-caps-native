@@ -58,6 +58,8 @@ import {
   "opraying/objc2/PDFKit",
   "opraying/objc2/ScreenCaptureKit",
   "opraying/objc2/ServiceManagement",
+  "opraying/objc2/IOKit",
+  "opraying/objc2/Network",
   "opraying/objc2/AppKit",
   "opraying/webaudio/WebAudio",
   "opraying/webaudio/WebAudioApple",
@@ -92,7 +94,7 @@ supported_targets = "native"
 options(
   link: {
     "native": {
-      "cc-link-flags": "-framework AppKit -framework EventKit -framework Contacts -framework HealthKit -framework GameKit -framework PDFKit -framework MapKit -framework ScreenCaptureKit -framework ServiceManagement -framework CoreText -framework Foundation -framework CoreFoundation -framework QuartzCore -framework CoreGraphics -framework ImageIO -framework Photos -framework CoreVideo -framework Metal -framework IOSurface -framework AudioToolbox -framework CoreMIDI -framework LocalAuthentication -framework Security -framework StoreKit -framework UniformTypeIdentifiers -framework UserNotifications -framework WebKit -framework AVFoundation -framework AVFAudio -framework AuthenticationServices -framework CoreBluetooth -framework CoreLocation -framework CoreMedia -framework GameController -framework MediaPlayer -framework Speech -framework Vision -framework PassKit -framework MetricKit -framework DeviceCheck -framework AppTrackingTransparency -framework BackgroundAssets -lsqlite3 -lobjc",
+      "cc-link-flags": "-framework AppKit -framework EventKit -framework Contacts -framework HealthKit -framework GameKit -framework PDFKit -framework MapKit -framework ScreenCaptureKit -framework ServiceManagement -framework IOKit -framework Network -framework CoreText -framework Foundation -framework CoreFoundation -framework QuartzCore -framework CoreGraphics -framework ImageIO -framework Photos -framework CoreVideo -framework Metal -framework IOSurface -framework AudioToolbox -framework CoreMIDI -framework LocalAuthentication -framework Security -framework StoreKit -framework UniformTypeIdentifiers -framework UserNotifications -framework WebKit -framework AVFoundation -framework AVFAudio -framework AuthenticationServices -framework CoreBluetooth -framework CoreLocation -framework CoreMedia -framework GameController -framework MediaPlayer -framework Speech -framework Vision -framework PassKit -framework MetricKit -framework DeviceCheck -framework AppTrackingTransparency -framework BackgroundAssets -lsqlite3 -lobjc",
     },
   },
 )

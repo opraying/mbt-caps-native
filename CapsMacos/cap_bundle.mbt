@@ -277,7 +277,7 @@ pub fn macos_cap_bundle(
     auth=MacosAuthDriver::new(headless~),
     bluetooth=macos_ble_driver(headless~),
     nfc=MacosNfcDriver::new(headless~),
-    power=MacosPowerDriver::new(headless~),
+    power=MacosPowerDriver::new(headless~, wake=eff_wake_fn),
     background=MacosBackgroundDriver::new(headless~),
     speech=macos_speech_driver(headless~),
     now_playing=macos_now_playing_driver(headless~),

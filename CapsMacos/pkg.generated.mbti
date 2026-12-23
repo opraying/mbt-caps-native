@@ -530,8 +530,9 @@ pub struct MacosPowerDriver {
   fallback : &@Power.PowerDriver
   mut display_activity : @Foundation.NSObject?
   mut system_activity : @Foundation.NSObject?
+  // private fields
 }
-pub fn MacosPowerDriver::new(headless? : Bool) -> Self
+pub fn MacosPowerDriver::new(headless? : Bool, wake? : () -> Unit) -> Self
 pub fn MacosPowerDriver::notify_lifecycle(Self, @Power.PowerLifecycleEvent) -> Unit
 pub fn MacosPowerDriver::notify_network_change(Self, @Power.NetworkStatus) -> Unit
 pub impl @Power.PowerDriver for MacosPowerDriver

@@ -228,6 +228,7 @@ pub impl @caps_window.WindowV2Driver for MacosWindowManager with fn open_window_
     )
     w
   }
+  win.set_tabbing_mode(@AppKit.NSWindowTabbingMode::disallowed())
   let wants_chromeless = spec.window_chrome == Some("macos") ||
     spec.window_chrome.map(fn(s) { s.has_prefix("glass") }).unwrap_or(false) ||
     spec.titlebar_style == @caps_window.TitleBarStyle::Hidden ||

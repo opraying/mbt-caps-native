@@ -85,6 +85,44 @@ fn MacosWindowManager::track(
 }
 
 ///|
+/// How far a window is put from the one it would cover.
+const CASCADE_STEP : Double = 24.0
+
+///|
+/// Down and to the right until `win` does not start where another one does.
+fn MacosWindowManager::cascade(
+  self : MacosWindowManager,
+  win : @AppKit.NSWindow,
+) -> Unit {
+  let top_left = fn(w : @AppKit.NSWindow) {
+    let f = w.frame()
+    (f.origin.x, f.origin.y + f.size.height)
+  }
+  let taken = self.windows.values().map(top_left).collect()
+  let (x0, y0) = top_left(win)
+  let mut step = 0.0
+  while taken
+        .iter()
+        .any(fn(t) {
+          (t.0 - x0 - step).abs() < 1.0 && (t.1 - y0 + step).abs() < 1.0
+        }) {
+    step += CASCADE_STEP
+  }
+  if step > 0.0 {
+    let f = win.frame()
+    win.set_frame(
+      @CoreFoundation.CGRect::new(
+        f.origin.x + step,
+        f.origin.y - step,
+        f.size.width,
+        f.size.height,
+      ),
+      display=false,
+    )
+  }
+}
+
+///|
 fn MacosWindowManager::forget(self : MacosWindowManager, id : String) -> Unit {
   self.stop_painted_timer(id)
   self.pointer_modes.remove(id)
@@ -231,6 +269,11 @@ pub impl @caps_window.WindowManagerDriver for MacosWindowManager with fn open_wi
     floating=spec.floating,
     center_on_screen=center,
   )
+  // A window was asked for: "Prefer tabs" would make it a tab of the last one.
+  win.set_tabbing_mode(@AppKit.NSWindowTabbingMode::disallowed())
+  if center {
+    self.cascade(win)
+  }
   let wants_chromeless = spec.window_chrome == Some("macos") ||
     spec.window_chrome.map(fn(s) { s.has_prefix("glass") }).unwrap_or(false) ||
     spec.titlebar_style == "hidden" ||

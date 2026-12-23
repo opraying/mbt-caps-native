@@ -37,6 +37,28 @@ test "a tray submenu is a menu of its own, and its items report their ids" {
 }
 
 ///|
+test "macOS secondary windows without a place do not cover each other" {
+  let manager = MacosWindowManager::new(headless=true)
+  let open = id => {
+    ignore(
+      @caps_window.WindowManagerDriver::open_window(
+        manager,
+        @caps_window.SecondaryWindowSpec::new(id),
+      ),
+    )
+    let win = manager.windows.get(id).unwrap()
+    assert_true(win.tabbing_mode() == @AppKit.NSWindowTabbingMode::disallowed())
+    win.frame().origin
+  }
+  let a = open("a")
+  let b = open("b")
+  let c = open("c")
+  assert_eq((b.x - a.x, b.y - a.y), (24.0, -24.0))
+  assert_eq((c.x - a.x, c.y - a.y), (48.0, -48.0))
+  @caps_window.WindowManagerDriver::close_all_secondary(manager)
+}
+
+///|
 test "a macOS secondary window the user closes is forgotten and reported" {
   let manager = MacosWindowManager::new(headless=true)
   let closed : Array[String] = []

@@ -255,7 +255,11 @@ pub fn macos_cap_bundle(
     app_links~,
     single_instance=MacosSingleInstanceDriver::new(headless~),
     login_item=MacosLoginItemDriver::new(headless~),
-    menu=MacosMenuDriver::new(headless~, window_fn=eff_window_fn),
+    menu=MacosMenuDriver::new(
+      headless~,
+      window_fn=eff_window_fn,
+      wake=eff_wake_fn,
+    ),
     camera=MacosCameraDriver::new(headless~),
     biometrics=MacosBiometricsDriver::new(headless~),
     haptics=MacosHapticsDriver::new(headless~),

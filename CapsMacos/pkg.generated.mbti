@@ -462,9 +462,10 @@ pub struct MacosMenuDriver {
   headless : Bool
   window_fn : () -> @AppKit.NSWindow?
   menus : Map[String, @AppKit.NSMenu]
-  subs : Array[@Objc2Runtime.Subscription]
+  subs : Map[String, Array[@Objc2Runtime.Subscription]]
+  wake : () -> Unit
 }
-pub fn MacosMenuDriver::new(headless? : Bool, window_fn? : () -> @AppKit.NSWindow?) -> Self
+pub fn MacosMenuDriver::new(headless? : Bool, window_fn? : () -> @AppKit.NSWindow?, wake? : () -> Unit) -> Self
 pub impl @Menu.MenuDriver for MacosMenuDriver
 
 pub struct MacosNetProxyDriver {

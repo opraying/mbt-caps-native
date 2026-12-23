@@ -61,3 +61,35 @@ test "a macOS secondary window the user closes is forgotten and reported" {
   assert_eq(manager.secondary_count(), 0)
   stop()
 }
+
+///|
+test "a menu set again has only its new entries, and they wake the app" {
+  let woken = Ref(0)
+  let driver = MacosMenuDriver::new(headless=true, wake=() => woken.val += 1)
+  let chosen : Array[String] = []
+  let set = fn(id : String) {
+    @caps_menu.MenuDriver::set_dock_menu(
+      driver,
+      @caps_menu.MenuSpec::new("dock", [
+        @caps_menu.MenuItemSpec::new(id, "Entry"),
+        @caps_menu.MenuItemSpec::new("more", "More", kind=Submenu, submenu=[
+          @caps_menu.MenuItemSpec::new(id + "-inner", "Inner"),
+        ]),
+      ]),
+      id => chosen.push(id),
+    )
+  }
+  assert_eq(set("one"), Ok(()))
+  assert_eq(set("two"), Ok(()))
+  assert_eq(driver.subs.get("dock").unwrap().length(), 2)
+  let menu = driver.menus.get("dock").unwrap()
+  menu.perform_action_for_item_at_index(0L)
+  menu
+  .item_at_index(1L)
+  .unwrap()
+  .submenu()
+  .unwrap()
+  .perform_action_for_item_at_index(0L)
+  assert_eq(chosen, ["two", "two-inner"])
+  assert_eq(woken.val, 2)
+}

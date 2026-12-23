@@ -237,6 +237,7 @@ pub struct MacosCapBridge {
   io_blobs : Map[Int32, Bytes]
   io_next_blob : @ref.Ref[Int32]
   io_ws : Map[Int32, @Foundation.NSURLSessionWebSocketTask]
+  // private fields
 }
 pub fn MacosCapBridge::clipboard_has_image(Self) -> Bool
 pub fn MacosCapBridge::clipboard_read_rgba(Self) -> (Int32, Int32, Bytes)?
@@ -262,6 +263,7 @@ pub fn MacosCapBridge::net_poll(Self) -> String?
 pub fn MacosCapBridge::net_start(Self, String, Bytes) -> Int32
 pub fn MacosCapBridge::net_take_buffer(Self, Int32) -> Bytes?
 pub fn MacosCapBridge::new(app_id? : String, headless? : Bool, wake? : () -> Unit, window_fn? : () -> @AppKit.NSWindow?) -> Self
+pub fn MacosCapBridge::secondary_window(Self, String) -> @AppKit.NSWindow?
 pub fn MacosCapBridge::secret_delete(Self, String) -> Result[Bool, String]
 pub fn MacosCapBridge::secret_get(Self, String) -> Result[String?, String]
 pub fn MacosCapBridge::secret_set(Self, String, String) -> Result[Unit, String]

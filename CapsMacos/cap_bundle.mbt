@@ -219,6 +219,7 @@ pub fn macos_cap_bundle(
     },
     dirty_ref~,
     wake_fn=eff_wake_fn,
+    utc_offset_ms=macos_utc_offset_ms,
   )
   let audio_out = MacosAudioOutputDriver::new(headless~)
   let audio_codec = macos_audio_codec()
@@ -231,15 +232,17 @@ pub fn macos_cap_bundle(
         input_driver=audio_input,
       ) : &@caps_audio.AudioGraphDriver)
   }
+  let window_manager = MacosWindowManager::new(
+    wake=eff_wake_fn,
+    headless~,
+    fallback_width=width,
+    fallback_height=height,
+    fallback_scale=scale,
+  )
+  caps.secondary_window_fn = fn(id) { window_manager.windows.get(id) }
   @caps_bundle.NativeCapBundle::new(
     core~,
-    window_manager=MacosWindowManager::new(
-      wake=eff_wake_fn,
-      headless~,
-      fallback_width=width,
-      fallback_height=height,
-      fallback_scale=scale,
-    ),
+    window_manager~,
     tray=MacosTrayDriver::new(headless~, wake=eff_wake_fn),
     hotkeys=MacosHotkeyDriver::new(wake=eff_wake_fn),
     audio=make_audio(),

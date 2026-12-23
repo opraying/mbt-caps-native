@@ -34,3 +34,15 @@ fn macos_vfx_material_code(name : String) -> Int32 {
     _ => @AppKit.NSVisualEffectMaterialUnderWindowBackground.to_int()
   }
 }
+
+///|
+/// The zone the user has set now, not the one the app was started in.
+fn macos_utc_offset_ms(at_ms : Double) -> Double {
+  let date = @Foundation.NSDate::date_with_time_interval_since1970(
+    at_ms / 1000.0,
+  )
+  @Foundation.NSTimeZone::local_time_zone()
+  .seconds_from_gmt_for_date(date)
+  .to_double() *
+  1000.0
+}

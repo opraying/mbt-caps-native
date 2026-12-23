@@ -58,6 +58,7 @@ pub struct MacosCapBridge {
   headless : Bool
   mut wake : () -> Unit
   mut window_fn : () -> @AppKit.NSWindow?
+  priv mut secondary_window_fn : (String) -> @AppKit.NSWindow?
   fallback_clip : Ref[String]
   fallback_secrets : Map[String, String]
   net_next : Ref[Int32]
@@ -86,6 +87,7 @@ pub fn MacosCapBridge::new(
     headless,
     wake,
     window_fn,
+    secondary_window_fn: fn(_) { None },
     fallback_clip: Ref(""),
     fallback_secrets: Map([]),
     net_next: Ref(1),
@@ -117,6 +119,15 @@ pub fn MacosCapBridge::set_window_provider(
   window_fn : () -> @AppKit.NSWindow?,
 ) -> Unit {
   self.window_fn = window_fn
+}
+
+///|
+/// The further window `id` opened through the capabilities, while it is open.
+pub fn MacosCapBridge::secondary_window(
+  self : MacosCapBridge,
+  id : String,
+) -> @AppKit.NSWindow? {
+  (self.secondary_window_fn)(id)
 }
 
 ///|

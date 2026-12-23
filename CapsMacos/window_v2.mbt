@@ -442,6 +442,41 @@ pub impl @caps_window.WindowManagerDriver for MacosWindowManager with fn set_app
 }
 
 ///|
+/// The app's first window, not one opened through this driver, a popover or a
+/// panel. A window in the Dock counts.
+fn MacosWindowManager::own_main_window(
+  self : MacosWindowManager,
+) -> @AppKit.NSWindow? {
+  let further = self.windows.values().map(fn(w) { w.window_number() }).collect()
+  for w in @AppKit.NSApplication::shared_application().windows().to_array() {
+    if (w.is_miniaturized() || w.can_become_main_window()) &&
+      !further.contains(w.window_number()) {
+      return Some(w)
+    }
+  }
+  None
+}
+
+///|
+pub impl @caps_window.WindowManagerDriver for MacosWindowManager with fn activate_app(
+  self,
+) {
+  if self.headless {
+    return false
+  }
+  let app = @AppKit.NSApplication::shared_application()
+  app.unhide()
+  if self.own_main_window() is Some(win) {
+    if win.is_miniaturized() {
+      win.deminiaturize()
+    }
+    win.make_key_and_order_front()
+  }
+  app.activate_ignoring_other_apps(true)
+  true
+}
+
+///|
 let macos_panel_specs : Map[String, @caps_window.PanelSpec] = Map([])
 
 ///|
